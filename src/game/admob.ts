@@ -14,81 +14,82 @@ export type AdRewardPlacement =
 export interface AdUnitSpec {
   placement: AdRewardPlacement;
   label: string;
-  unitId: string; // Google official test rewarded unit ID format placeholder
+  unitId: string; // Unity Ads Placement ID
   durationSec: number;
   rewardSummary: string;
 }
 
-// Official Google AdMob test unit IDs (safe for development; replace server/build-config IDs for production Android)
-export const ADMOB_TEST_CONFIG = {
-  appId: 'ca-app-pub-3940256099942544~3347511713',
-  rewardedUnitId: 'ca-app-pub-3940256099942544/5224354917',
-  interstitialUnitId: 'ca-app-pub-3940256099942544/1033173712',
-  bannerUnitId: 'ca-app-pub-3940256099942544/6300978111',
-  mode: 'SIMULATED_TEST_MODE' as const,
+// Unity Ads configuration for Crypto Empire (Game ID 800562433)
+export const UNITY_ADS_CONFIG = {
+  provider: 'Unity Ads' as const,
+  gameId: '800562433',
+  rewardedPlacementId: 'BP_Rewarded_Android',
+  interstitialPlacementId: 'BP_Interstitial_Android',
+  bannerPlacementId: 'BP_Banner_Android',
+  mode: 'UNITY_ADS_ANDROID' as const,
 };
 
 export const REWARDED_PLACEMENTS: Record<AdRewardPlacement, AdUnitSpec> = {
   double_production: {
     placement: 'double_production',
     label: '2x Production Boost',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: '+15 minutes of 2x coin output across all floors',
   },
   overdrive: {
     placement: 'overdrive',
     label: '3x Power Surge',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: '+5 minutes of 3x turbine & rig speed (stacks with 2x)',
   },
   gem_drop: {
     placement: 'gem_drop',
     label: 'Free Gem Crate',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: '+15 Premium Gems (10m cooldown)',
   },
   sat_drop: {
     placement: 'sat_drop',
     label: 'Piggy SAT Drop',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: '+25 SAT (€0.0025 value · 3m cooldown)',
   },
   coin_vault: {
     placement: 'coin_vault',
     label: 'Gold Bank Vault',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: 'Instant +10 min of mining output (min 250 Coins · 5m cooldown)',
   },
   lucky_chest: {
     placement: 'lucky_chest',
     label: 'Lucky Mystery Chest',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: 'Bundle: +15 SAT, +8 Gems & +250 Coins (8m cooldown)',
   },
   quest_double: {
     placement: 'quest_double',
     label: '2x Quest Reward',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: 'Double your active Mission SAT reward (+1→+2 or +2→+4 SAT)',
   },
   mission_double: {
     placement: 'mission_double',
     label: 'Double Mission Reward',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: 'Claim 2x Coins, Gems, XP, and virtual HUB points',
   },
   offline_double: {
     placement: 'offline_double',
     label: '2x Offline Earnings',
-    unitId: ADMOB_TEST_CONFIG.rewardedUnitId,
+    unitId: UNITY_ADS_CONFIG.rewardedPlacementId,
     durationSec: 5,
     rewardSummary: 'Double your collected offline coins & crypto',
   },
@@ -123,16 +124,58 @@ export function recordInterstitialShown(state: GameState, nowMs: number = Date.n
   };
 }
 
-interface AndroidAdMobBridge {
+interface AndroidNativeAdsBridge {
   isAvailable?: () => boolean;
+  getProvider?: () => string;
+  getStatus?: () => string;
   showRewarded?: (requestId: string) => void;
   showInterstitial?: (requestId: string) => void;
+  setBannerVisible?: (visible: boolean) => void;
+}
+
+function getNativeAdsBridge(): AndroidNativeAdsBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const win = window as unknown as {
+    AndroidUnityAds?: AndroidNativeAdsBridge;
+    AndroidAdMob?: AndroidNativeAdsBridge;
+  };
+  return win.AndroidUnityAds || win.AndroidAdMob;
 }
 
 export function isNativeAndroidAdMobAvailable(): boolean {
-  if (typeof window === 'undefined') return false;
-  const bridge = (window as unknown as { AndroidAdMob?: AndroidAdMobBridge }).AndroidAdMob;
+  const bridge = getNativeAdsBridge();
   return Boolean(bridge?.isAvailable?.());
+}
+
+export function getNativeAdDiagnostic(): string | null {
+  const bridge = getNativeAdsBridge();
+  if (!bridge?.isAvailable?.() || !bridge.getStatus) return null;
+  try {
+    return bridge.getStatus() || null;
+  } catch {
+    return null;
+  }
+}
+
+export function setNativeBannerVisible(visible: boolean): void {
+  const bridge = getNativeAdsBridge();
+  if (!bridge?.isAvailable?.() || !bridge.setBannerVisible) return;
+  bridge.setBannerVisible(visible);
+}
+
+export function subscribeNativeBannerHeight(onHeightChange: (heightDp: number) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const win = window as unknown as {
+    __onNativeBannerHeight?: (heightDp: number) => void;
+  };
+  win.__onNativeBannerHeight = (heightDp: number) => {
+    onHeightChange(Math.max(0, Number(heightDp) || 0));
+  };
+  return () => {
+    if (win.__onNativeBannerHeight) {
+      delete win.__onNativeBannerHeight;
+    }
+  };
 }
 
 export function triggerNativeAndroidAd(
@@ -141,11 +184,10 @@ export function triggerNativeAndroidAd(
 ): boolean {
   if (typeof window === 'undefined') return false;
   const win = window as unknown as {
-    AndroidAdMob?: AndroidAdMobBridge;
     __onNativeAdMobResult?: (requestId: string, completed: boolean, reason: string) => void;
     __nativeAdCallbacks?: Record<string, (completed: boolean, reason: string) => void>;
   };
-  const bridge = win.AndroidAdMob;
+  const bridge = getNativeAdsBridge();
   if (!bridge?.isAvailable?.()) return false;
 
   const requestId = `ad_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;

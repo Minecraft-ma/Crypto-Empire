@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { canShowInterstitial, recordInterstitialShown, type AdRewardPlacement } from './game/admob';
+import {
+  canShowInterstitial,
+  recordInterstitialShown,
+  setNativeBannerVisible,
+  subscribeNativeBannerHeight,
+  type AdRewardPlacement,
+} from './game/admob';
 import { soundEngine } from './game/audio';
 import {
   createCloudWithdrawalRequest,
@@ -52,6 +58,7 @@ import {
   OfflineEarningsModal,
   SettingsModal,
   StatsModal,
+  UpdateAvailableModal,
 } from './components/Modals';
 import { ResearchView } from './components/ResearchView';
 import { ShopView } from './components/ShopView';
@@ -59,6 +66,14 @@ import { TitleScreen } from './components/TitleScreen';
 import { TopResourceBar } from './components/TopResourceBar';
 import { TUTORIAL_STORAGE_KEY, TutorialOverlay } from './components/TutorialOverlay';
 import { UpgradesExchangeView } from './components/UpgradesExchangeView';
+import {
+  checkForApkUpdate,
+  getInstalledAppVersion,
+  isNativeAndroidUpdaterAvailable,
+  launchApkUpdateDownload,
+  triggerWebPwaUpdateCheck,
+  type ApkUpdateInfo,
+} from './game/updater';
 
 interface PendingAd {
   mode: 'rewarded' | 'interstitial';
@@ -95,6 +110,7 @@ export default function App() {
     }
   });
   const [tutorialStep, setTutorialStep] = useState(0);
+  const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [cloudStatus, setCloudStatus] = useState<string>('LOCAL ONLY');
   const [cloudWithdrawals, setCloudWithdrawals] = useState<CloudWithdrawalDoc[]>([]);
@@ -109,6 +125,7 @@ export default function App() {
   });
   const [pendingAd, setPendingAd] = useState<PendingAd | null>(null);
   const [sessionInterstitials, setSessionInterstitials] = useState(0);
+  const [nativeBannerHeight, setNativeBannerHeight] = useState(0);
   const [toast, setToast] = useState<string | null>(
     initialLoad.tamperWarning ? initialLoad.tamperWarning : null
   );
@@ -141,6 +158,34 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  // Automatic APK update check on Android startup (silent unless a newer release exists)
+  useEffect(() => {
+    if (!isNativeAndroidUpdaterAvailable()) return;
+    let active = true;
+    const t = window.setTimeout(() => {
+      void checkForApkUpdate().then((info) => {
+        if (active && info.hasUpdate) {
+          setApkUpdate(info);
+        }
+      });
+    }, 1800);
+    return () => {
+      active = false;
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  // Sync Unity Ads Banner (BP_Banner_Android) on native Android APK
+  useEffect(() => {
+    const unsub = subscribeNativeBannerHeight(setNativeBannerHeight);
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    const shouldShow = screen === 'playing' && !state.admob.adFreePassOwned;
+    setNativeBannerVisible(shouldShow);
+  }, [screen, state.admob.adFreePassOwned]);
 
   // Firebase Auth listener & initial cloud hydration
   useEffect(() => {
@@ -310,6 +355,29 @@ export default function App() {
     setShowTutorial(true);
     soundEngine.playClick();
   }, []);
+
+  const handleCheckUpdates = useCallback(async () => {
+    if (isNativeAndroidUpdaterAvailable()) {
+      showToast('Checking GitHub Releases...');
+      const info = await checkForApkUpdate();
+      if (info.hasUpdate) {
+        setShowSettings(false);
+        setApkUpdate(info);
+      } else if (info.error) {
+        showToast('Could not check updates right now');
+      } else {
+        showToast(`Up to date (v${info.currentVersion})`);
+      }
+      return;
+    }
+    const status = await triggerWebPwaUpdateCheck();
+    if (status === 'updated') {
+      showToast('New version downloaded — reloading...');
+      window.setTimeout(() => window.location.reload(), 900);
+    } else {
+      showToast(`Latest web version active (v${getInstalledAppVersion()})`);
+    }
+  }, [showToast]);
 
   const handleStartGame = useCallback(() => {
     document.body.dataset.state = 'playing';
@@ -517,7 +585,7 @@ export default function App() {
         gameRepository.save(next, now);
         return next;
       });
-      showToast('2x Mission reward claimed via AdMob');
+      showToast('2x Mission reward claimed via Unity Ads');
     } else if (placement === 'quest_double') {
       const withAd = grantAdMobReward(stateRef.current, 'quest_double', now).state;
       const res = claimActiveQuest(withAd, true, now);
@@ -537,7 +605,7 @@ export default function App() {
         gameRepository.save(next, now);
         return next;
       });
-      showToast('2x Offline earnings collected via AdMob');
+      showToast('2x Offline earnings collected via Unity Ads');
     } else {
       setState((prev) => {
         const res = grantAdMobReward(prev, placement, now);
@@ -549,6 +617,15 @@ export default function App() {
 
     setPendingAd(null);
   }, [offlineReport, pendingAd, showToast]);
+
+  const handleAdSkip = useCallback(() => {
+    setPendingAd((curr) => {
+      if (curr) {
+        showToast(curr.mode === 'rewarded' ? 'Ad skipped — no reward granted' : 'Ad closed');
+      }
+      return null;
+    });
+  }, [showToast]);
 
   const handleOfflineClaim = useCallback(
     (doubled: boolean) => {
@@ -617,7 +694,11 @@ export default function App() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col overflow-hidden bg-[#324254]">
+    <div
+      className={`w-full h-full flex flex-col overflow-hidden bg-[#324254] ${
+        nativeBannerHeight > 0 ? 'pb-[50px]' : ''
+      }`}
+    >
       <TopResourceBar
         state={state}
         nowMs={nowMs}
@@ -762,12 +843,7 @@ export default function App() {
           placement={pendingAd.placement}
           runtimeConfig={runtimeConfig}
           onComplete={handleAdComplete}
-          onSkip={() => {
-            setPendingAd(null);
-            showToast(
-              pendingAd.mode === 'rewarded' ? 'Ad skipped — no reward granted' : 'Ad closed'
-            );
-          }}
+          onSkip={handleAdSkip}
         />
       )}
 
@@ -790,6 +866,19 @@ export default function App() {
           onSyncNow={() => void pushCloudSync(true)}
           onExportBackup={handleExportBackup}
           onReplayTutorial={handleReplayTutorial}
+          appVersion={getInstalledAppVersion()}
+          onCheckUpdates={() => void handleCheckUpdates()}
+        />
+      )}
+
+      {apkUpdate && (
+        <UpdateAvailableModal
+          info={apkUpdate}
+          onDownload={() => {
+            launchApkUpdateDownload(apkUpdate.apkUrl);
+            setApkUpdate(null);
+          }}
+          onClose={() => setApkUpdate(null)}
         />
       )}
 

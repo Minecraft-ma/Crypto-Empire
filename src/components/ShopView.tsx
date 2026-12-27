@@ -259,7 +259,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 Free Ad Rewards
               </h3>
               <span className="hidden sm:inline text-[10px] font-mono-num text-[#7DD3FC]">
-                {runtimeConfig?.admobMode === 'LIVE' ? 'AdMob Live · SSV Active' : 'AdMob Ready · SSV Active'}
+                Unity Ads · ID 800562433
               </span>
             </div>
 

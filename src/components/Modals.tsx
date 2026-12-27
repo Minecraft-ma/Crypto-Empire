@@ -1,10 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Clock, Cloud, Download, HelpCircle, LogOut, PlaySquare, Tv, X } from 'lucide-react';
-import { REWARDED_PLACEMENTS, triggerNativeAndroidAd, type AdRewardPlacement } from '../game/admob';
+import React, { useEffect, useRef, useState } from 'react';
+import { Clock, Cloud, Download, HelpCircle, LogOut, PlaySquare, RefreshCw, Tv, X } from 'lucide-react';
+import {
+  getNativeAdDiagnostic,
+  REWARDED_PLACEMENTS,
+  triggerNativeAndroidAd,
+  UNITY_ADS_CONFIG,
+  type AdRewardPlacement,
+} from '../game/admob';
 import type { CloudWithdrawalDoc } from '../game/cloudRepository';
 import { FLOORS } from '../game/data';
 import { formatDuration, formatNumber, formatRate } from '../game/format';
 import type { GameState, OfflineEarningsReport, RuntimeConfig } from '../game/types';
+import type { ApkUpdateInfo } from '../game/updater';
 import { CoinIcon } from './CryptoIcons';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -90,11 +97,16 @@ export const AdMobModal: React.FC<{
   runtimeConfig: RuntimeConfig | null;
   onComplete: () => void;
   onSkip: () => void;
-}> = ({ mode, placement, runtimeConfig, onComplete, onSkip }) => {
+}> = ({ mode, placement, runtimeConfig: _runtimeConfig, onComplete, onSkip }) => {
   const spec = placement ? REWARDED_PLACEMENTS[placement] : undefined;
   const totalSec = mode === 'rewarded' ? spec?.durationSec ?? 5 : 3;
   const [secondsLeft, setSecondsLeft] = useState(totalSec);
   const [nativeActive, setNativeActive] = useState(false);
+  const [nativeStatus, setNativeStatus] = useState<string | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+  const onSkipRef = useRef(onSkip);
+  onSkipRef.current = onSkip;
 
   useEffect(() => {
     let cancelled = false;
@@ -102,9 +114,12 @@ export const AdMobModal: React.FC<{
       if (cancelled) return;
       setNativeActive(false);
       if (completed) {
-        onComplete();
-      } else if (reason !== 'not_ready') {
-        onSkip();
+        onCompleteRef.current();
+      } else if (reason.startsWith('not_ready')) {
+        const detail = reason.includes(':') ? reason.split(':').slice(1).join(':') : '';
+        setNativeStatus(detail || getNativeAdDiagnostic() || 'Loading Unity ad...');
+      } else {
+        onSkipRef.current();
       }
     });
     if (launchedNative) {
@@ -113,7 +128,7 @@ export const AdMobModal: React.FC<{
     return () => {
       cancelled = true;
     };
-  }, [mode, placement, onComplete, onSkip]);
+  }, [mode, placement]);
 
   useEffect(() => {
     setSecondsLeft(totalSec);
@@ -161,9 +176,15 @@ export const AdMobModal: React.FC<{
               ? spec?.rewardSummary
               : 'Short break between mining runs. Upgrade to Ad-Free Empire Pass to disable break ads.'}
           </p>
-          {runtimeConfig?.admobMode !== 'LIVE' && (
-            <div className="text-[10px] font-pixel text-[#7E8EA3] pt-1">
-              AdMob SDK ready · Connect live unit IDs on server for revenue
+          <div className="text-[10px] font-pixel text-[#7E8EA3] pt-1">
+            Unity Ads · Game {UNITY_ADS_CONFIG.gameId} ·{' '}
+            {mode === 'rewarded'
+              ? UNITY_ADS_CONFIG.rewardedPlacementId
+              : UNITY_ADS_CONFIG.interstitialPlacementId}
+          </div>
+          {nativeStatus && (
+            <div className="text-[10px] font-mono-num text-[#FBBF24] bg-[#1A130C]/90 border border-[#6E5120] px-2.5 py-1 inline-block">
+              {nativeStatus}
             </div>
           )}
         </div>
@@ -222,6 +243,8 @@ export const SettingsModal: React.FC<{
   onSyncNow: () => void;
   onExportBackup: () => void;
   onReplayTutorial: () => void;
+  appVersion: string;
+  onCheckUpdates: () => void;
 }> = ({
   state,
   userEmail,
@@ -234,6 +257,8 @@ export const SettingsModal: React.FC<{
   onSyncNow,
   onExportBackup,
   onReplayTutorial,
+  appVersion,
+  onCheckUpdates,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
 
@@ -360,6 +385,25 @@ export const SettingsModal: React.FC<{
 
             <button
               type="button"
+              data-testid="check-updates-button"
+              onClick={onCheckUpdates}
+              className="game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-between px-3 gap-1.5"
+            >
+              <span className="flex items-center gap-1.5">
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>CHECK FOR UPDATES</span>
+              </span>
+              <span className="text-[9px] opacity-85">v{appVersion}</span>
+            </button>
+
+            {getNativeAdDiagnostic() && (
+              <div className="p-2 bg-[#181411] border border-[#3E352D] text-[10px] font-mono-num text-[#BAE6FD] break-words">
+                Unity Ads: {getNativeAdDiagnostic()}
+              </div>
+            )}
+
+            <button
+              type="button"
               data-testid="replay-tutorial-button"
               onClick={onReplayTutorial}
               className="game-btn btn-gold w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
@@ -423,7 +467,7 @@ export const StatsModal: React.FC<{
     ['Research Completed', `${state.stats.totalResearchCompleted}`],
     ['Prestige Resets', `${state.stats.totalPrestigeCount}`],
     ['Offline Coins Claimed', formatNumber(state.stats.totalOfflineCollected)],
-    ['AdMob Rewarded Ads', `${state.admob.rewardedAdsWatched}`],
+    ['Unity Rewarded Ads', `${state.admob.rewardedAdsWatched}`],
     ['Time Played', formatDuration(state.stats.totalTimePlayedSec)],
   ];
 
@@ -658,6 +702,66 @@ export const CashOutModal: React.FC<{
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+/* ---------------- APK UPDATE MODAL ---------------- */
+export const UpdateAvailableModal: React.FC<{
+  info: ApkUpdateInfo;
+  onDownload: () => void;
+  onClose: () => void;
+}> = ({ info, onDownload, onClose }) => {
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Update Available"
+    >
+      <div className="w-full max-w-sm pixel-panel-gold p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <RefreshCw className="w-4 h-4 text-[#8BF03B]" />
+            <h2 className="font-display text-sm text-[#FFE29A]">UPDATE READY</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close update modal"
+            onClick={onClose}
+            className="game-btn btn-cream w-7 h-7 flex items-center justify-center"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <p className="text-xs font-pixel text-[#FFF9E6] leading-relaxed">
+          A newer Crypto Empire version is available (v{info.remoteVersion}). Your saved empire and SAT balance stay safe when you update.
+        </p>
+
+        <div className="px-3 py-2 bg-[#1A130C] border border-[#8A6424] flex items-center justify-between text-[10px] font-pixel text-[#FFE29A]">
+          <span>Installed: v{info.currentVersion}</span>
+          <span className="text-[#8BF03B]">New: v{info.remoteVersion}</span>
+        </div>
+
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="game-btn btn-cream flex-1 h-9 text-[10px] font-pixel font-bold"
+          >
+            LATER
+          </button>
+          <button
+            type="button"
+            onClick={onDownload}
+            className="game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>UPDATE NOW</span>
+          </button>
+        </div>
       </div>
     </div>
   );

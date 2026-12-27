@@ -4,8 +4,10 @@
     <string name="title_activity_main">Crypto Empire</string>
     <string name="package_name">com.cryptoempire.tycoon</string>
     <string name="custom_url_scheme">com.cryptoempire.tycoon</string>
-    <!-- Google Official Test AdMob IDs — swap with your live AdMob Console IDs for Play Store release -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_rewarded_unit_id">ca-app-pub-3940256099942544/5224354917</string>
-    <string name="admob_interstitial_unit_id">ca-app-pub-3940256099942544/1033173712</string>
+    <!-- Unity Ads Configuration (Crypto Empire) -->
+    <string name="unity_game_id">800562433</string>
+    <string name="unity_rewarded_placement_id">BP_Rewarded_Android</string>
+    <string name="unity_interstitial_placement_id">BP_Interstitial_Android</string>
+    <string name="unity_banner_placement_id">BP_Banner_Android</string>
+    <bool name="unity_test_mode">false</bool>
 </resources>

@@ -25,7 +25,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Compute build version
+        id: ver
+        run: |
+          CODE=$((1 + GITHUB_RUN_NUMBER))
+          NAME="1.0.${CODE}"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies & sync Capacitor web assets
+        env:
+          VITE_APP_VERSION: ${{ steps.ver.outputs.name }}
+          VITE_APP_BUILD: ${{ steps.ver.outputs.code }}
+          VITE_GITHUB_REPO: ${{ github.repository }}
         run: |
           if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps --no-audit --no-fund; fi
           npm run build
@@ -43,27 +55,37 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon -PversionCodeOverride=${{ steps.ver.outputs.code }} -PversionNameOverride=${{ steps.ver.outputs.name }}
 
-      - name: Copy APK to root as CryptoEmpire.apk
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk CryptoEmpire.apk
+      - name: Package CryptoEmpire.apk and version.json
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk CryptoEmpire.apk
+          cat <<EOF > version.json
+          {
+            "versionCode": ${{ steps.ver.outputs.code }},
+            "versionName": "${{ steps.ver.outputs.name }}",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/apk-latest/CryptoEmpire.apk"
+          }
+          EOF
 
       - name: Upload CryptoEmpire APK artifact (ZIP)
         uses: actions/upload-artifact@v4
         with:
           name: CryptoEmpire-debug-apk
-          path: CryptoEmpire.apk
+          path: |
+            CryptoEmpire.apk
+            version.json
           if-no-files-found: error
 
-      - name: Publish direct CryptoEmpire.apk to GitHub Releases (no ZIP)
+      - name: Publish direct CryptoEmpire.apk and version.json to GitHub Releases
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest CryptoEmpire.apk --clobber
+            gh release upload apk-latest CryptoEmpire.apk version.json --clobber
           else
-            gh release create apk-latest CryptoEmpire.apk \
+            gh release create apk-latest CryptoEmpire.apk version.json \
               --title "Crypto Empire Android APK" \
-              --notes "Direct Android APK download (no ZIP). Tap CryptoEmpire.apk below to download and install."
+              --notes "Latest Android APK (v${{ steps.ver.outputs.name }}) with auto-update metadata."
           fi
