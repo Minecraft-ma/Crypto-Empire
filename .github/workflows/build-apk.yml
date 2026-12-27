@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -42,9 +45,25 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload CryptoEmpire APK artifact
+      - name: Copy APK to root as CryptoEmpire.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CryptoEmpire.apk
+
+      - name: Upload CryptoEmpire APK artifact (ZIP)
         uses: actions/upload-artifact@v4
         with:
           name: CryptoEmpire-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: CryptoEmpire.apk
           if-no-files-found: error
+
+      - name: Publish direct CryptoEmpire.apk to GitHub Releases (no ZIP)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest CryptoEmpire.apk --clobber
+          else
+            gh release create apk-latest CryptoEmpire.apk \
+              --title "Crypto Empire Android APK" \
+              --notes "Direct Android APK download (no ZIP). Tap CryptoEmpire.apk below to download and install."
+          fi
