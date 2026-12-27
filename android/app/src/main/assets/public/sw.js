@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "f9784f8a734f6a304b51663ad4fd3849"
   }, {
     "url": "index.html",
-    "revision": "303e660ccbef41419f4125c08970dba3"
+    "revision": "ce04a28b114148bed7d39442e32237a9"
   }, {
     "url": "icon.svg",
     "revision": "18757d490bdb5d4344ebfd161f436f86"
@@ -155,10 +155,10 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/tex_granite_foundry_1798378951053-4BLCX6Od.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DGKrXwyA.js",
+    "url": "assets/index-h90hnCmy.css",
     "revision": null
   }, {
-    "url": "assets/index-CtS55cOt.css",
+    "url": "assets/index-CaDLXxun.js",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_2026-12-27-14-49-26-838_com.fumbgames.bitcoinminor_0b1397c1.jpg",

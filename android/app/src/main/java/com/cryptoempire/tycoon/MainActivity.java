@@ -79,7 +79,7 @@ public class MainActivity extends BridgeActivity {
 
     private void notifyWeb(String requestId, boolean completed, String reason) {
         runOnUiThread(() -> {
-            WebView webView = getBridge().getWebView();
+            WebView webView = getBridge() != null ? getBridge().getWebView() : null;
             if (webView == null) return;
             String js = "window.__onNativeAdMobResult && window.__onNativeAdMobResult("
                 + JSONObject.quote(requestId)
