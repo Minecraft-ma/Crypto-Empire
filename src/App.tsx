@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  browserPopupRedirectResolver,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   canShowInterstitial,
   recordInterstitialShown,
@@ -245,10 +251,20 @@ export default function App() {
 
   const handleSignIn = useCallback(async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
       showToast('Signed in — cloud save active');
-    } catch {
-      showToast('Sign-in cancelled or blocked');
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
+      if (isNativeAndroidUpdaterAvailable() || code === 'auth/unauthorized-domain') {
+        showToast(
+          'Add "localhost" in Firebase Authorized Domains or sign in via Web/PWA to sync'
+        );
+      } else {
+        showToast('Sign-in cancelled or blocked');
+      }
     }
   }, [showToast]);
 

@@ -68,17 +68,7 @@ jobs:
           }
           EOF
 
-      - name: Upload CryptoEmpire APK artifact (ZIP)
-        uses: actions/upload-artifact@v4
-        with:
-          name: CryptoEmpire-debug-apk
-          path: |
-            CryptoEmpire.apk
-            version.json
-          if-no-files-found: error
-
       - name: Publish direct CryptoEmpire.apk and version.json to GitHub Releases
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -89,3 +79,12 @@ jobs:
               --title "Crypto Empire Android APK" \
               --notes "Latest Android APK (v${{ steps.ver.outputs.name }}) with auto-update metadata."
           fi
+
+      - name: Show direct APK download link in workflow summary
+        run: |
+          {
+            echo "## Crypto Empire APK Ready (v${{ steps.ver.outputs.name }})"
+            echo ""
+            echo "Direct APK download (no ZIP):"
+            echo "- https://github.com/${{ github.repository }}/releases/download/apk-latest/CryptoEmpire.apk"
+          } >> "$GITHUB_STEP_SUMMARY"
