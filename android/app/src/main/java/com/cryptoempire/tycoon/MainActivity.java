@@ -31,8 +31,8 @@ public class MainActivity extends BridgeActivity {
             });
         });
 
-        WebView webView = getBridge().getWebView();
-        if (webView != null) {
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebView webView = getBridge().getWebView();
             webView.addJavascriptInterface(new NativeAdMobBridge(), "AndroidAdMob");
         }
     }
