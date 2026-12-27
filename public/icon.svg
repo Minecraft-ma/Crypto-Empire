@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#233342"/>
+  <rect x="1" y="1" width="14" height="14" fill="#3B2918"/>
+  <rect x="2" y="2" width="12" height="12" fill="#2A1C10"/>
+  <!-- Gold pixel coin -->
+  <rect x="5" y="3" width="6" height="10" fill="#D97706"/>
+  <rect x="4" y="4" width="8" height="8" fill="#F5A623"/>
+  <rect x="3" y="5" width="10" height="6" fill="#F5A623"/>
+  <rect x="5" y="4" width="6" height="8" fill="#FFE066"/>
+  <rect x="4" y="5" width="8" height="6" fill="#FFE066"/>
+  <!-- Crisp Bitcoin-style B emblem -->
+  <rect x="6" y="5" width="1" height="6" fill="#7C2D12"/>
+  <rect x="7" y="4" width="1" height="1" fill="#7C2D12"/>
+  <rect x="7" y="11" width="1" height="1" fill="#7C2D12"/>
+  <rect x="7" y="5" width="2" height="1" fill="#7C2D12"/>
+  <rect x="7" y="7" width="2" height="1" fill="#7C2D12"/>
+  <rect x="7" y="10" width="2" height="1" fill="#7C2D12"/>
+  <rect x="9" y="6" width="1" height="1" fill="#7C2D12"/>
+  <rect x="9" y="8" width="1" height="2" fill="#7C2D12"/>
+  <!-- Pixel highlight -->
+  <rect x="4" y="5" width="1" height="2" fill="#FFF9E6"/>
+  <rect x="5" y="4" width="1" height="1" fill="#FFF9E6"/>
+</svg>

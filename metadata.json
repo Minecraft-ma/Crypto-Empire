@@ -1,0 +1,6 @@
+{
+  "name": "Crypto Empire",
+  "description": "Landscape idle cryptocurrency mining tycoon featuring 20 underground floors, workers, research tree, simulated crypto exchange, prestige tokens, offline earnings, and simulated AdMob rewards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

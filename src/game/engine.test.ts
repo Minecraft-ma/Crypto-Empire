@@ -1,0 +1,341 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  advanceSimulation,
+  applyManualTap,
+  applyOfflineEarnings,
+  buyPrestigeUpgrade,
+  calculateOfflineEarnings,
+  calculatePrestigeTokensEarned,
+  claimActiveQuest,
+  claimMission,
+  createInitialState,
+  exchangeCryptoToCoins,
+  getActiveQuest,
+  getFloorProductionPerSec,
+  getSatValueEur,
+  getTotalProductionPerSec,
+  getUpgradeCostForLevels,
+  grantAdMobReward,
+  performPrestigeReset,
+  recruitWorker,
+  requestSatWithdrawal,
+  startResearch,
+  finishResearchInstantly,
+  tickCryptoMarket,
+  unlockFloor,
+  upgradeFloor,
+  validateSaveEnvelope,
+  wrapSaveEnvelope,
+} from './engine';
+import { canShowInterstitial, recordInterstitialShown } from './admob';
+
+test('initial state starts with Floor 1 unlocked and valid positive production', () => {
+  const s = createInitialState(1000);
+  assert.equal(s.floors[1].unlocked, true);
+  assert.equal(s.floors[2].unlocked, false);
+  assert.ok(getFloorProductionPerSec(s, 1, 1000) > 0);
+  assert.equal(getFloorProductionPerSec(s, 2, 1000), 0);
+});
+
+test('upgrading Floor 1 deducts cost, increments level, and increases CPS', () => {
+  const s0 = { ...createInitialState(1000), coins: 500 };
+  const cost = getUpgradeCostForLevels(s0, 1, 1);
+  const cps0 = getTotalProductionPerSec(s0, 1000);
+
+  const s1 = upgradeFloor(s0, 1, 1);
+  assert.equal(s1.floors[1].level, 2);
+  assert.equal(s1.coins, 500 - cost);
+  assert.ok(getTotalProductionPerSec(s1, 1000) > cps0);
+  assert.equal(s1.stats.totalUpgradesBought, 1);
+});
+
+test('unlocking Floor 2 enforces prerequisite and cost', () => {
+  const poor = createInitialState(1000);
+  assert.equal(unlockFloor(poor, 2, 1000).floors[2].unlocked, false);
+
+  const rich = { ...createInitialState(1000), coins: 500 };
+  assert.equal(unlockFloor(rich, 3, 1000).floors[3].unlocked, false); // skip blocked
+
+  const unlocked = unlockFloor(rich, 2, 1000);
+  assert.equal(unlocked.floors[2].unlocked, true);
+  assert.equal(unlocked.floors[2].level, 1);
+});
+
+test('manual tap earns coins and increments tap counter', () => {
+  const s0 = createInitialState(1000);
+  const { state: s1, earned } = applyManualTap(s0, 1000);
+  assert.ok(earned > 0);
+  assert.equal(s1.coins, s0.coins + earned);
+  assert.equal(s1.stats.totalTaps, 1);
+});
+
+test('offline earnings respect cap and reject backwards clock jumps', () => {
+  const base = createInitialState(1_000_000);
+  // 24 hours later -> capped to 8 hours
+  const report = calculateOfflineEarnings(base, 1_000_000 + 24 * 3600 * 1000);
+  assert.equal(report.wasClockAnomaly, false);
+  assert.equal(report.cappedSec, 8 * 3600);
+  assert.ok(report.totalEarnings > 0);
+
+  // Backwards clock tamper
+  const tamper = calculateOfflineEarnings(base, 1_000_000 - 10 * 60 * 1000);
+  assert.equal(tamper.wasClockAnomaly, true);
+  assert.equal(tamper.totalEarnings, 0);
+
+  // Double by ad doubles applied earnings
+  const appliedDouble = applyOfflineEarnings(base, report, true, 1_000_000 + 3600 * 1000);
+  assert.equal(appliedDouble.coins, base.coins + report.totalEarnings * 2);
+});
+
+test('crypto market stays bounded and exchange converts simulated currency into coins', () => {
+  let s = createInitialState(1000);
+  for (let i = 0; i < 20; i++) {
+    s = tickCryptoMarket(s, 1000 + i * 15000, i + 1);
+    assert.ok(s.market.rates.BTC >= 120 * 0.65 && s.market.rates.BTC <= 120 * 1.55);
+  }
+  s = { ...s, cryptoBalances: { ...s.cryptoBalances, BTC: 2.5 } };
+  const before = s.coins;
+  const ex = exchangeCryptoToCoins(s, 'BTC', 1);
+  assert.ok(ex.coinsReceived > 0);
+  assert.equal(ex.state.coins, before + ex.coinsReceived);
+  assert.equal(ex.state.cryptoBalances.BTC, 0);
+  assert.equal(ex.state.stats.totalCryptoExchanged, 1);
+});
+
+test('worker recruitment boosts floor production and research completes instantly with gems', () => {
+  let s = { ...createInitialState(1000), coins: 5000, gems: 50 };
+  const baseCps = getTotalProductionPerSec(s, 1000);
+  s = recruitWorker(s, 'w_marco');
+  assert.ok(s.workers.w_marco);
+  assert.ok(getTotalProductionPerSec(s, 1000) > baseCps);
+
+  s = startResearch(s, 'r_pickaxe_sync', 1000);
+  assert.equal(s.activeResearch?.id, 'r_pickaxe_sync');
+  s = finishResearchInstantly(s);
+  assert.equal(s.activeResearch, null);
+  assert.ok(s.completedResearch.includes('r_pickaxe_sync'));
+});
+
+test('mission claiming grants rewards once and records virtual HUB history', () => {
+  let s = createInitialState(1000);
+  s = { ...s, stats: { ...s.stats, totalUpgradesBought: 1 } };
+  const claimed = claimMission(s, 'a_first_upgrade', false, 2000);
+  assert.ok(claimed.claimedMissions.includes('a_first_upgrade'));
+  assert.equal(claimed.hubPoints, 10);
+  assert.equal(claimed.hubHistory.length, 1);
+  assert.equal(claimed.hubHistory[0].status, 'recorded_virtual');
+
+  // Cannot double claim
+  const reclaimed = claimMission(claimed, 'a_first_upgrade', true, 3000);
+  assert.equal(reclaimed.hubPoints, 10);
+});
+
+test('prestige calculates tokens, resets run state, preserves permanent tokens and workers', () => {
+  let s = { ...createInitialState(1000), coins: 250_000, runCoinsEarned: 250_000, lifetimeCoins: 250_000 };
+  s = recruitWorker(s, 'w_marco');
+  s = unlockFloor(s, 2, 1000);
+
+  const tokens = calculatePrestigeTokensEarned(s);
+  assert.ok(tokens > 0);
+
+  let next = performPrestigeReset(s, 5000);
+  assert.equal(next.empireTokens, tokens);
+  assert.equal(next.floors[2].unlocked, false);
+  assert.ok(next.workers.w_marco);
+  assert.equal(next.stats.totalPrestigeCount, 1);
+
+  next = buyPrestigeUpgrade(next, 'p_speed');
+  assert.equal(next.prestigeLevels.p_speed, 1);
+});
+
+test('save integrity checksum detects tampered balances', () => {
+  const s = createInitialState(1000);
+  const env = wrapSaveEnvelope(s, 1000);
+  assert.equal(validateSaveEnvelope(env).valid, true);
+
+  const tampered = { ...env, payload: { ...env.payload, coins: 999_999_999 } };
+  assert.equal(validateSaveEnvelope(tampered).valid, false);
+});
+
+test('AdMob rewarded boosts stack production and interstitial policy honors cooldown & ad-free pass', () => {
+  const now = 500_000;
+  let s = { ...createInitialState(now), stats: { ...createInitialState(now).stats, totalTimePlayedSec: 120 } };
+  const baseCps = getTotalProductionPerSec(s, now);
+
+  s = grantAdMobReward(s, 'double_production', now).state;
+  assert.equal(getTotalProductionPerSec(s, now), baseCps * 2);
+
+  s = grantAdMobReward(s, 'overdrive', now).state;
+  assert.equal(getTotalProductionPerSec(s, now), baseCps * 6);
+  assert.equal(s.admob.rewardedAdsWatched, 2);
+
+  assert.equal(canShowInterstitial(s, now, 0), true);
+  s = recordInterstitialShown(s, now);
+  assert.equal(canShowInterstitial(s, now + 30_000, 1), false);
+  assert.equal(canShowInterstitial(s, now + 4 * 60_000, 1), true);
+
+  const adFree = { ...s, admob: { ...s.admob, adFreePassOwned: true } };
+  assert.equal(canShowInterstitial(adFree, now + 10 * 60_000, 0), false);
+});
+
+test('advanceSimulation ticks coins and completes timed research', () => {
+  const now = 10_000;
+  let s = { ...createInitialState(now), coins: 500 };
+  s = startResearch(s, 'r_pickaxe_sync', now);
+  const end = s.activeResearch!.endsAt;
+  const after = advanceSimulation(s, 0.5, end + 100);
+  assert.ok(after.coins > s.coins);
+  assert.equal(after.activeResearch, null);
+  assert.ok(after.completedResearch.includes('r_pickaxe_sync'));
+});
+
+test('endless quests grant 1 or 2 SAT and advance sequentially (with 2x ad option)', () => {
+  let s = createInitialState(1000);
+  const q1 = getActiveQuest(s);
+  assert.equal(q1.index, 1);
+  assert.equal(q1.metric, 'taps');
+  assert.equal(q1.rewardSat, 1);
+
+  // Cannot claim early
+  assert.equal(claimActiveQuest(s, false, 2000).satGained, 0);
+
+  for (let i = 0; i < q1.target; i++) {
+    s = applyManualTap(s, 1000 + i * 100).state;
+  }
+  const claimed = claimActiveQuest(s, true, 5000);
+  assert.equal(claimed.satGained, 2);
+  assert.equal(claimed.state.satPoints, 2);
+  assert.equal(claimed.state.questIndex, 2);
+  assert.equal(getActiveQuest(claimed.state).metric, 'coins');
+  assert.equal(getSatValueEur(claimed.state.satPoints), 0.0002);
+});
+
+test('new AdMob placements grant SAT, Vault coins, and Lucky Chest with cooldowns', () => {
+  const now = 2_000_000;
+  let s = createInitialState(now);
+  const coins0 = s.coins;
+  const gems0 = s.gems;
+
+  s = grantAdMobReward(s, 'sat_drop', now).state;
+  assert.equal(s.satPoints, 25);
+  // Cooldown blocks second immediate SAT grant
+  s = grantAdMobReward(s, 'sat_drop', now + 1000).state;
+  assert.equal(s.satPoints, 25);
+
+  s = grantAdMobReward(s, 'coin_vault', now).state;
+  assert.ok(s.coins >= coins0 + 250);
+
+  s = grantAdMobReward(s, 'lucky_chest', now).state;
+  assert.equal(s.satPoints, 40);
+  assert.equal(s.gems, gems0 + 8);
+});
+
+test('SAT withdrawal enforces €5.00 (50,000 SAT) threshold and logs pending_review request', () => {
+  const low = { ...createInitialState(1000), satPoints: 49_999 };
+  const denied = requestSatWithdrawal(low, 'PayPal', 'player@example.com', 2000);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.state.satPoints, 49_999);
+
+  const ready = { ...createInitialState(1000), satPoints: 50_000 };
+  const badAddr = requestSatWithdrawal(ready, 'PayPal', 'a', 2000);
+  assert.equal(badAddr.ok, false);
+
+  const ok = requestSatWithdrawal(ready, 'SEPA EUR', 'FR76 3000 0000 1234', 3000);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.state.satPoints, 0);
+  assert.equal(ok.state.withdrawHistory.length, 1);
+  assert.equal(ok.state.withdrawHistory[0].amountEur, 5);
+  assert.equal(ok.state.withdrawHistory[0].status, 'pending_review');
+});
+
+test('SAT coin quest target stays fixed when boosts or upgrades activate', () => {
+  const now = 5_000;
+  let s = createInitialState(now);
+  // Finish Mission #1 (taps)
+  const q1 = getActiveQuest(s);
+  for (let i = 0; i < q1.target; i++) {
+    s = applyManualTap(s, now + i * 50).state;
+  }
+  s = claimActiveQuest(s, false, now + 1000).state;
+
+  const q2Before = getActiveQuest(s);
+  assert.equal(q2Before.metric, 'coins');
+
+  // Activate 2x + 3x boosts and buy an upgrade
+  s = { ...s, coins: 10_000 };
+  s = grantAdMobReward(s, 'double_production', now + 2000).state;
+  s = grantAdMobReward(s, 'overdrive', now + 2000).state;
+  s = upgradeFloor(s, 1, 10);
+
+  const q2After = getActiveQuest(s);
+  assert.equal(q2After.target, q2Before.target);
+});
+
+test('full 4-quest SAT cycle advances sequentially from Mission #1 through Mission #5', () => {
+  const now = 10_000;
+  let s = createInitialState(now);
+
+  // Mission #1: taps (+1 SAT)
+  const q1 = getActiveQuest(s);
+  for (let i = 0; i < q1.target; i++) s = applyManualTap(s, now).state;
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 1);
+  assert.equal(getActiveQuest(s).index, 2);
+
+  // Mission #2: coins (+1 SAT)
+  const q2 = getActiveQuest(s);
+  assert.equal(q2.metric, 'coins');
+  s = { ...s, coins: s.coins + q2.target + 500, lifetimeCoins: s.lifetimeCoins + q2.target + 500 };
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 2);
+  assert.equal(getActiveQuest(s).index, 3);
+
+  // Mission #3: upgrades (+2 SAT)
+  const q3 = getActiveQuest(s);
+  assert.equal(q3.metric, 'upgrades');
+  for (let i = 0; i < q3.target; i++) s = upgradeFloor(s, 1, 1);
+  assert.ok(getActiveQuest(s).progress >= q3.target);
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 4);
+  assert.equal(getActiveQuest(s).index, 4);
+
+  // Mission #4: watch 1 rewarded ad (+2 SAT)
+  const q4 = getActiveQuest(s);
+  assert.equal(q4.metric, 'ads');
+  s = grantAdMobReward(s, 'double_production', now).state;
+  assert.equal(getActiveQuest(s).progress, 1);
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 6);
+  assert.equal(getActiveQuest(s).index, 5);
+  assert.equal(getActiveQuest(s).metric, 'taps');
+});
+
+test('prestige preserves questBaseCoins equal to lifetimeCoins and save loader clamps drifted quest bases', () => {
+  const s = {
+    ...createInitialState(1000),
+    coins: 250_000,
+    runCoinsEarned: 250_000,
+    lifetimeCoins: 250_000,
+    questIndex: 2,
+    questBaseCoins: 250_000,
+  };
+  const afterPrestige = performPrestigeReset(s, 5000);
+  assert.equal(afterPrestige.questBaseCoins, afterPrestige.lifetimeCoins);
+  assert.equal(getActiveQuest(afterPrestige).progress, 0);
+
+  const drifted = {
+    ...createInitialState(1000),
+    questBaseTaps: 99,
+    questBaseCoins: 99999,
+    questBaseUpgrades: 50,
+    questBaseAds: 10,
+  };
+  const env = wrapSaveEnvelope(drifted, 1000);
+  const loaded = validateSaveEnvelope(env);
+  assert.equal(loaded.valid, true);
+  assert.equal(loaded.state!.questBaseTaps, 0);
+  assert.equal(loaded.state!.questBaseCoins, drifted.lifetimeCoins);
+  assert.equal(loaded.state!.questBaseUpgrades, 0);
+  assert.equal(loaded.state!.questBaseAds, 0);
+});

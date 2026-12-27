@@ -1,0 +1,245 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Safety Net: Default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Security Primitives ----
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'minecraft23.man@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // ---- Validation Blueprints (Anti-Update-Gap) ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.role == 'player'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'version', 'checksum', 'coins', 'lifetimeCoins',
+          'gems', 'satPoints', 'level', 'floorsUnlocked', 'stateData',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'version', 'checksum', 'coins', 'lifetimeCoins',
+          'gems', 'satPoints', 'level', 'floorsUnlocked', 'stateData',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.version is int && data.version >= 1 && data.version <= 100
+        && data.checksum is string && data.checksum.size() >= 1 && data.checksum.size() <= 64
+        && isValidNumberRange(data.coins, 0, 1000000000000000)
+        && isValidNumberRange(data.lifetimeCoins, 0, 1000000000000000)
+        && isValidNumberRange(data.gems, 0, 1000000000)
+        && isValidNumberRange(data.satPoints, 0, 1000000000)
+        && data.level is int && data.level >= 1 && data.level <= 10000
+        && data.floorsUnlocked is int && data.floorsUnlocked >= 1 && data.floorsUnlocked <= 20
+        && data.stateData is map && data.stateData.keys().size() <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWithdrawal(data) {
+      return data.keys().hasAll([
+          'ownerId', 'amountSat', 'amountEur', 'method',
+          'destination', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'amountSat', 'amountEur', 'method',
+          'destination', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.amountSat is int && data.amountSat >= 50000 && data.amountSat <= 10000000
+        && isValidNumberRange(data.amountEur, 5.0, 1000.0)
+        && data.amountEur >= (data.amountSat * 0.0001) - 0.01
+        && data.amountEur <= (data.amountSat * 0.0001) + 0.01
+        && data.method in ['PayPal', 'SEPA EUR', 'Bitcoin']
+        && data.destination is string && data.destination.size() >= 4 && data.destination.size() <= 160
+        && data.status in ['pending_review', 'paid', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'level', 'lifetimeCoins',
+          'floorsUnlocked', 'prestigeCount', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'level', 'lifetimeCoins',
+          'floorsUnlocked', 'prestigeCount', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+        && data.level is int && data.level >= 1 && data.level <= 10000
+        && isValidNumberRange(data.lifetimeCoins, 0, 1000000000000000)
+        && data.floorsUnlocked is int && data.floorsUnlocked >= 1 && data.floorsUnlocked <= 20
+        && data.prestigeCount is int && data.prestigeCount >= 0 && data.prestigeCount <= 100000
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Health Check Document ----
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Admin Registry (Read-only to self, managed out-of-band) ----
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && adminUid == request.auth.uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ---- Private User Profiles (PII Isolated) ----
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().role == 'player'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && userId == request.auth.uid
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+
+      // ---- Cloud Saves Subcollection (Master Gate checks parent /users/{userId}) ----
+      match /saves/{saveId} {
+        allow get: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && userId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && userId == request.auth.uid
+          && isValidCloudSave(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && userId == request.auth.uid
+          && isValidCloudSave(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'version', 'checksum', 'coins', 'lifetimeCoins',
+            'gems', 'satPoints', 'level', 'floorsUnlocked',
+            'stateData', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(saveId)
+          && userId == request.auth.uid;
+      }
+    }
+
+    // ---- Immutable Withdrawal Request Ledger ----
+    match /withdrawals/{withdrawalId} {
+      allow get: if isVerifiedUser()
+        && isValidId(withdrawalId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(withdrawalId)
+        && isValidWithdrawal(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending_review'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isAdmin()
+        && isValidId(withdrawalId)
+        && isValidWithdrawal(incoming())
+        && existing().status == 'pending_review'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---- Public Non-PII Leaderboard ----
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && (userId == request.auth.uid || existing().isPublic == true);
+      allow list: if isSignedIn()
+        && existing().isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidLeaderboardEntry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'level', 'lifetimeCoins',
+          'floorsUnlocked', 'prestigeCount', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+    }
+  }
+}

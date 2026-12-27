@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pixel-display: "Press Start 2P", monospace;
+  --font-pixel: "Silkscreen", monospace;
+  --font-pixel-num: "VT323", monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: #2c3e50;
+    color: #fff8e7;
+    font-family: "Silkscreen", monospace;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    image-rendering: pixelated;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: "Silkscreen", monospace;
+  }
+
+  button:focus-visible,
+  [role="tab"]:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #ffe066;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: -0.02em;
+}
+
+.font-pixel {
+  font-family: "Silkscreen", monospace;
+}
+
+.font-mono-num {
+  font-family: "VT323", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Bright sunlit pixel-brick backdrop for secondary screens */
+.pixel-stone-bg {
+  background-color: #3d4854;
+  background-image:
+    linear-gradient(180deg, rgba(18, 24, 32, 0.34) 0%, rgba(18, 24, 32, 0.56) 100%),
+    url('/src/assets/images/tex_granite_foundry_1798378951053.jpg');
+  background-size: auto, 480px auto;
+  background-repeat: repeat;
+  image-rendering: pixelated;
+}
+
+.pixel-stone-bg h2,
+.pixel-stone-bg h3 {
+  text-shadow: 2px 2px 0 #140f0a;
+}
+
+.pixel-stone-bg .text-\[\#9E9283\] {
+  color: #e2d7c3;
+}
+
+/* Chunky sky-to-mine chrome bars */
+.pixel-topbar {
+  background: linear-gradient(180deg, #324a5e 0%, #233342 100%);
+  border-bottom: 3px solid #16110a;
+  box-shadow:
+    inset 0 2px 0 #5b7e99,
+    0 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.pixel-bottombar {
+  background: linear-gradient(180deg, #4b3824 0%, #312315 100%);
+  border-top: 3px solid #171008;
+  box-shadow: inset 0 2px 0 #8a683e;
+}
+
+/* Tactile riveted timber-stone bay control panel */
+.mine-control-bay {
+  background-color: #4f3a29;
+  background-image:
+    linear-gradient(180deg, rgba(112, 82, 56, 0.86) 0%, rgba(72, 50, 34, 0.9) 100%),
+    url('/src/assets/images/tex_granite_foundry_1798378951053.jpg');
+  background-size: auto, 240px auto;
+  background-repeat: repeat;
+  box-shadow:
+    inset 2px 2px 0 #a37d57,
+    inset -2px -2px 0 #2e1e11;
+}
+
+/* Gold-beveled dark resource plaque (top bar & floor level counters) */
+.pixel-plaque {
+  background: linear-gradient(180deg, #2d251e 0%, #1c1612 100%);
+  border: 2px solid #120b05;
+  box-shadow:
+    inset 0 0 0 2px #f2b738,
+    inset 2px 3px 0 #ffe48a,
+    inset -2px -3px 0 #b87616;
+}
+
+/* Crisp warm stone / slate arcade frames — bright, textured, high readability */
+.pixel-panel {
+  background-color: #364150;
+  border: 2px solid #16110b;
+  box-shadow:
+    inset 2px 2px 0 #6c7e96,
+    inset -2px -2px 0 #212833;
+}
+
+.pixel-panel-dark {
+  background-color: #29313d;
+  border: 2px solid #140f09;
+  box-shadow:
+    inset 2px 2px 0 #1b212a,
+    inset -2px -2px 0 #4a5768;
+}
+
+.pixel-panel-gold {
+  background-color: #4a3921;
+  border: 2px solid #160e05;
+  box-shadow:
+    inset 2px 2px 0 #f7c348,
+    inset -2px -2px 0 #8e5d17;
+}
+
+.pixel-panel-green {
+  background-color: #1f4726;
+  border: 2px solid #0c1f0e;
+  box-shadow:
+    inset 2px 2px 0 #70e338,
+    inset -2px -2px 0 #122c17;
+}
+
+.pixel-panel-blue {
+  background-color: #1e3f5a;
+  border: 2px solid #0b1c29;
+  box-shadow:
+    inset 2px 2px 0 #5bc8f5,
+    inset -2px -2px 0 #132a3d;
+}
+
+.pixel-panel-orange {
+  background-color: #522e19;
+  border: 2px solid #1d0e06;
+  box-shadow:
+    inset 2px 2px 0 #fb9b3e,
+    inset -2px -2px 0 #321b0e;
+}
+
+/* Crisp chunky arcade buttons */
+.game-btn {
+  border: 2px solid #171007;
+  border-radius: 0px;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.36),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.32);
+  transition: transform 60ms steps(2), filter 80ms steps(2);
+}
+
+.game-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.game-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.28),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.16);
+}
+
+.game-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+  filter: grayscale(0.35);
+}
+
+/* Juicy lime-green upgrade / boost button */
+.btn-lime {
+  background: linear-gradient(180deg, #8bf03b 0%, #57c71e 100%);
+  color: #122b04;
+  border: 2px solid #102405;
+  box-shadow:
+    inset 2px 2px 0 #d5ff99,
+    inset -2px -3px 0 #327e0d;
+}
+
+/* Bright cream/parchment button (reference bottom nav & utility tiles) */
+.btn-cream {
+  background: linear-gradient(180deg, #fff9e6 0%, #f0dcab 100%);
+  color: #2b1d0d;
+  border: 2px solid #1c1206;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -3px 0 #c9a15a;
+}
+
+/* Vibrant golden active button */
+.btn-gold {
+  background: linear-gradient(180deg, #ffe26a 0%, #f2a922 100%);
+  color: #221404;
+  border: 2px solid #1b1105;
+  box-shadow:
+    inset 2px 2px 0 #fff5bd,
+    inset -2px -3px 0 #b8700e;
+}
+
+/* Bright sky-blue action button */
+.btn-sky {
+  background: linear-gradient(180deg, #7be0ff 0%, #28a5e0 100%);
+  color: #062133;
+  border: 2px solid #081e2d;
+  box-shadow:
+    inset 2px 2px 0 #ccf3ff,
+    inset -2px -3px 0 #166a94;
+}
+
+/* Pixel-styled scrollbar */
+.mine-scroll::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+.mine-scroll::-webkit-scrollbar-track {
+  background: #2b2117;
+  border-left: 2px solid #140d07;
+}
+
+.mine-scroll::-webkit-scrollbar-thumb {
+  background: #c9973b;
+  border: 2px solid #2b2117;
+  box-shadow: inset 2px 2px 0 #f7d572;
+}
+
+.mine-scroll::-webkit-scrollbar-thumb:hover {
+  background: #e0ae4c;
+}
+
+/* Stepped pixel floating coin text */
+@keyframes pixelFloatUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -30px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -42px);
+  }
+}
+
+.float-coin-pop {
+  animation: pixelFloatUp 600ms steps(6) forwards;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-coin-pop {
+    animation-duration: 1ms;
+  }
+}

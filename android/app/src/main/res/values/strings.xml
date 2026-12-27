@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Crypto Empire</string>
+    <string name="title_activity_main">Crypto Empire</string>
+    <string name="package_name">com.cryptoempire.tycoon</string>
+    <string name="custom_url_scheme">com.cryptoempire.tycoon</string>
+    <!-- Google Official Test AdMob IDs — swap with your live AdMob Console IDs for Play Store release -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="admob_rewarded_unit_id">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="admob_interstitial_unit_id">ca-app-pub-3940256099942544/1033173712</string>
+</resources>

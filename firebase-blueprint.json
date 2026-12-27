@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated player account metadata (PII isolated to owner/admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["player"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "CloudSave": {
+      "title": "CloudSave",
+      "description": "Player's native Firestore cloud save snapshot with checksum and core numeric progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer" },
+        "checksum": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "coins": { "type": "number" },
+        "lifetimeCoins": { "type": "number" },
+        "gems": { "type": "number" },
+        "satPoints": { "type": "number" },
+        "level": { "type": "integer" },
+        "floorsUnlocked": { "type": "integer" },
+        "stateData": { "type": "object", "description": "Native Firestore map mirroring GameState." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "version", "checksum", "coins", "lifetimeCoins", "gems", "satPoints", "level", "floorsUnlocked", "stateData", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Immutable audit ledger entry for player SAT withdrawal requests (>= 50,000 SAT / €5.00).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountSat": { "type": "integer" },
+        "amountEur": { "type": "number" },
+        "method": { "type": "string", "enum": ["PayPal", "SEPA EUR", "Bitcoin"] },
+        "destination": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending_review", "paid", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "amountSat", "amountEur", "method", "destination", "status", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII ranking entry visible to signed-in players.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "level": { "type": "integer" },
+        "lifetimeCoins": { "type": "number" },
+        "floorsUnlocked": { "type": "integer" },
+        "prestigeCount": { "type": "integer" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "level", "lifetimeCoins", "floorsUnlocked", "prestigeCount", "isPublic", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profile documents scoped strictly to owner and verified admin."
+    },
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/CloudSave" },
+      "description": "Owner-only cloud save subcollection synced automatically across devices."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Withdrawal request ledger; owner creates and reads own, only admin updates status, never deleted."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Non-PII global leaderboard entries readable by signed-in users where isPublic == true."
+    }
+  }
+}

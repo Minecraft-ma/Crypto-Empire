@@ -1,0 +1,1448 @@
+import {
+  CRYPTO_CURRENCIES,
+  FLOORS,
+  MISSIONS,
+  PRESTIGE_UPGRADES,
+  RESEARCH_NODES,
+  SHOP_OFFERS,
+  WORKERS,
+} from './data';
+import type {
+  CryptoCurrencyDef,
+  ActiveQuest,
+  FloorDefinition,
+  FloorState,
+  GameState,
+  MissionDef,
+  OfflineEarningsReport,
+  ResearchDef,
+  SaveEnvelope,
+  ShopOfferDef,
+  WithdrawRequest,
+  WorkerDef,
+} from './types';
+
+export const SAVE_VERSION = 1;
+export const BASE_OFFLINE_CAP_HOURS = 8;
+export const MAX_OFFLINE_CLOCK_DRIFT_MS = 60_000; // 1 min future drift tolerance
+export const MIN_OFFLINE_SEC_FOR_MODAL = 20;
+export const MAX_SAFE_COIN_VALUE = 1e30;
+export const PRESTIGE_BASE_THRESHOLD = 200_000;
+export const GEM_DROP_COOLDOWN_MS = 10 * 60_000;
+export const SAT_DROP_COOLDOWN_MS = 3 * 60_000;
+export const COIN_VAULT_COOLDOWN_MS = 5 * 60_000;
+export const LUCKY_CHEST_COOLDOWN_MS = 8 * 60_000;
+export const SAT_VALUE_EUR = 0.0001; // 1 SAT = €0.0001
+export const SAT_WITHDRAW_MIN = 50_000; // 50,000 SAT = €5.00 minimum withdrawal
+
+export function getFloorDef(floorId: number): FloorDefinition | undefined {
+  return FLOORS.find((f) => f.id === floorId);
+}
+
+export function getCryptoDef(symbol: string): CryptoCurrencyDef | undefined {
+  return CRYPTO_CURRENCIES.find((c) => c.id === symbol);
+}
+
+export function getWorkerDef(id: string): WorkerDef | undefined {
+  return WORKERS.find((w) => w.id === id);
+}
+
+export function getResearchDef(id: string): ResearchDef | undefined {
+  return RESEARCH_NODES.find((r) => r.id === id);
+}
+
+export function getTodayKey(nowMs: number): string {
+  const d = new Date(nowMs);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(
+    d.getUTCDate()
+  ).padStart(2, '0')}`;
+}
+
+export function createInitialState(nowMs: number = Date.now()): GameState {
+  const floors: Record<number, FloorState> = {};
+  for (const f of FLOORS) {
+    floors[f.id] = {
+      id: f.id,
+      unlocked: f.id === 1,
+      level: f.id === 1 ? 1 : 0,
+      lastPulseAt: nowMs,
+    };
+  }
+
+  const cryptoBalances: Record<string, number> = {};
+  const rates: Record<string, number> = {};
+  for (const c of CRYPTO_CURRENCIES) {
+    cryptoBalances[c.id] = 0;
+    rates[c.id] = c.baseRate;
+  }
+
+  const prestigeLevels: Record<string, number> = {};
+  for (const p of PRESTIGE_UPGRADES) {
+    prestigeLevels[p.id] = 0;
+  }
+
+  return {
+    version: SAVE_VERSION,
+    playerName: 'Lead Miner',
+    coins: 10,
+    lifetimeCoins: 10,
+    runCoinsEarned: 10,
+    gems: 10,
+    hubPoints: 0,
+    satPoints: 0,
+    lifetimeSatEarned: 0,
+    questIndex: 1,
+    questBaseCoins: 10,
+    questBaseTaps: 0,
+    questBaseUpgrades: 0,
+    questBaseAds: 0,
+    withdrawHistory: [],
+    empireTokens: 0,
+    xp: 0,
+    level: 1,
+    floors,
+    cryptoBalances,
+    market: {
+      rates,
+      previousRates: { ...rates },
+      lastTickAt: nowMs,
+    },
+    workers: {},
+    completedResearch: [],
+    activeResearch: null,
+    claimedMissions: [],
+    missionDoubledIds: [],
+    prestigeLevels,
+    hubHistory: [],
+    ownedCosmetics: ['industrial'],
+    ownedOffers: [],
+    boosts: {
+      doubleProductionUntil: 0,
+      overdriveUntil: 0,
+      gemDropCooldownUntil: 0,
+      satDropCooldownUntil: 0,
+      coinVaultCooldownUntil: 0,
+      luckyChestCooldownUntil: 0,
+    },
+    admob: {
+      rewardedAdsWatched: 0,
+      interstitialsShown: 0,
+      lastInterstitialAt: 0,
+      adFreePassOwned: false,
+      lastAdEventNote: null,
+    },
+    settings: {
+      sfxEnabled: true,
+      musicEnabled: true,
+      muted: false,
+      compactNumbers: true,
+      buyAmount: 1,
+      activeTheme: 'industrial',
+    },
+    stats: {
+      totalTaps: 0,
+      totalUpgradesBought: 0,
+      totalCryptoExchanged: 0,
+      totalResearchCompleted: 0,
+      totalPrestigeCount: 0,
+      totalTimePlayedSec: 0,
+      totalOfflineCollected: 0,
+      highestCoinsPerSec: 0,
+      sessionCoinsEarned: 0,
+      sessionStartAt: nowMs,
+    },
+    lastSavedAt: nowMs,
+    dailyResetKey: getTodayKey(nowMs),
+  };
+}
+
+// Deterministic non-cryptographic integrity checksum for local save tamper detection
+export function computeSaveChecksum(state: GameState): string {
+  const canonical = [
+    state.version,
+    Math.floor(state.coins),
+    Math.floor(state.lifetimeCoins),
+    Math.floor(state.gems),
+    Math.floor(state.hubPoints),
+    Math.floor(state.empireTokens),
+    state.level,
+    Object.values(state.floors)
+      .map((f) => `${f.id}:${f.unlocked ? 1 : 0}:${f.level}`)
+      .join(','),
+    state.completedResearch.slice().sort().join(','),
+    state.claimedMissions.slice().sort().join(','),
+    state.stats.totalPrestigeCount,
+  ].join('|');
+
+  let hash = 2166136261;
+  for (let i = 0; i < canonical.length; i++) {
+    hash ^= canonical.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+export function wrapSaveEnvelope(state: GameState, nowMs: number = Date.now()): SaveEnvelope {
+  const payload: GameState = {
+    ...state,
+    lastSavedAt: nowMs,
+  };
+  return {
+    payload,
+    checksum: computeSaveChecksum(payload),
+    savedAt: nowMs,
+  };
+}
+
+export function validateSaveEnvelope(raw: unknown): {
+  valid: boolean;
+  state: GameState | null;
+  reason?: string;
+} {
+  if (!raw || typeof raw !== 'object') {
+    return { valid: false, state: null, reason: 'Invalid save structure' };
+  }
+  const env = raw as Partial<SaveEnvelope>;
+  if (!env.payload || typeof env.checksum !== 'string') {
+    return { valid: false, state: null, reason: 'Missing save payload or checksum' };
+  }
+
+  const p = env.payload;
+  if (
+    !Number.isFinite(p.coins) ||
+    p.coins < 0 ||
+    p.coins > MAX_SAFE_COIN_VALUE ||
+    !Number.isFinite(p.lifetimeCoins) ||
+    p.lifetimeCoins < 0
+  ) {
+    return { valid: false, state: null, reason: 'Balance out of safe bounds' };
+  }
+
+  const expected = computeSaveChecksum(p);
+  if (expected !== env.checksum) {
+    return { valid: false, state: null, reason: 'Save checksum mismatch' };
+  }
+
+  // Merge missing keys safely for forward compatibility
+  const fresh = createInitialState(p.lastSavedAt || Date.now());
+  const merged: GameState = {
+    ...fresh,
+    ...p,
+    floors: { ...fresh.floors, ...p.floors },
+    cryptoBalances: { ...fresh.cryptoBalances, ...p.cryptoBalances },
+    market: {
+      ...fresh.market,
+      ...p.market,
+      rates: { ...fresh.market.rates, ...(p.market?.rates || {}) },
+      previousRates: { ...fresh.market.previousRates, ...(p.market?.previousRates || {}) },
+    },
+    prestigeLevels: { ...fresh.prestigeLevels, ...p.prestigeLevels },
+    boosts: { ...fresh.boosts, ...p.boosts },
+    admob: { ...fresh.admob, ...p.admob },
+    settings: { ...fresh.settings, ...p.settings },
+    stats: { ...fresh.stats, ...p.stats },
+    satPoints: Number.isFinite(p.satPoints) && p.satPoints >= 0 ? Math.min(1e9, p.satPoints) : 0,
+    lifetimeSatEarned:
+      Number.isFinite(p.lifetimeSatEarned) && p.lifetimeSatEarned >= 0 ? p.lifetimeSatEarned : 0,
+    questIndex: Number.isFinite(p.questIndex) && p.questIndex >= 1 ? Math.floor(p.questIndex) : 1,
+    questBaseCoins: Number.isFinite(p.questBaseCoins)
+      ? Math.max(0, Math.min(p.questBaseCoins, p.lifetimeCoins))
+      : p.lifetimeCoins,
+    questBaseTaps: Number.isFinite(p.questBaseTaps)
+      ? Math.max(0, Math.min(p.questBaseTaps, p.stats?.totalTaps || 0))
+      : p.stats?.totalTaps || 0,
+    questBaseUpgrades: Number.isFinite(p.questBaseUpgrades)
+      ? Math.max(0, Math.min(p.questBaseUpgrades, p.stats?.totalUpgradesBought || 0))
+      : p.stats?.totalUpgradesBought || 0,
+    questBaseAds: Number.isFinite(p.questBaseAds)
+      ? Math.max(0, Math.min(p.questBaseAds, p.admob?.rewardedAdsWatched || 0))
+      : p.admob?.rewardedAdsWatched || 0,
+    withdrawHistory: Array.isArray(p.withdrawHistory)
+      ? p.withdrawHistory.slice(0, 20).map((w) => {
+          const rawMethod = String(w.method || 'PayPal').replace(' (Sim)', '');
+          const method: WithdrawRequest['method'] =
+            rawMethod === 'SEPA EUR' || rawMethod === 'Bitcoin' ? rawMethod : 'PayPal';
+          const status: WithdrawRequest['status'] =
+            w.status === 'paid' || w.status === 'rejected' ? w.status : 'pending_review';
+          return { ...w, method, status };
+        })
+      : [],
+  };
+  return { valid: true, state: merged };
+}
+
+export function getResearchBonusSum(state: GameState, bonusType: ResearchDef['bonusType']): number {
+  let sum = 0;
+  for (const id of state.completedResearch) {
+    const def = getResearchDef(id);
+    if (def && def.bonusType === bonusType) {
+      sum += def.bonusValue;
+    }
+  }
+  return sum;
+}
+
+export function getEnergyDiscountMultiplier(state: GameState): number {
+  const discount = Math.min(0.45, getResearchBonusSum(state, 'energy_discount'));
+  return 1 - discount;
+}
+
+export function getPrestigeEffect(
+  state: GameState,
+  effectKey: 'mining_speed' | 'starting_capital' | 'offline_income' | 'production_multiplier' | 'research_speed'
+): number {
+  const def = PRESTIGE_UPGRADES.find((u) => u.effectKey === effectKey);
+  if (!def) return 0;
+  const lvl = state.prestigeLevels[def.id] || 0;
+  return lvl * def.effectPerLevel;
+}
+
+export function getWorkerAmplifier(state: GameState): number {
+  return 1 + getResearchBonusSum(state, 'worker_boost');
+}
+
+export function getWorkerEffectiveBonus(state: GameState, workerId: string): number {
+  const ws = state.workers[workerId];
+  const def = getWorkerDef(workerId);
+  if (!ws || !def) return 0;
+  const promotionMult = 1 + ws.promotion * 0.5;
+  return (def.bonusPercent / 100) * ws.level * promotionMult * getWorkerAmplifier(state);
+}
+
+export function getGlobalWorkerProductionMultiplier(state: GameState): number {
+  let mult = 1;
+  for (const w of Object.values(state.workers)) {
+    const def = getWorkerDef(w.id);
+    if (def && def.bonusScope === 'global') {
+      mult += getWorkerEffectiveBonus(state, w.id);
+    }
+  }
+  return mult;
+}
+
+export function getFloorWorkerMultiplier(state: GameState, floorId: number): number {
+  let mult = 1;
+  for (const w of Object.values(state.workers)) {
+    const def = getWorkerDef(w.id);
+    if (def && def.bonusScope === 'floor' && w.assignedFloorId === floorId) {
+      mult += getWorkerEffectiveBonus(state, w.id);
+    }
+  }
+  return mult;
+}
+
+export function getActiveBoostMultiplier(state: GameState, nowMs: number = Date.now()): number {
+  let mult = 1;
+  if (state.boosts.doubleProductionUntil > nowMs) mult *= 2;
+  if (state.boosts.overdriveUntil > nowMs) mult *= 3;
+  return mult;
+}
+
+export function getResearchSpeedMultiplier(state: GameState): number {
+  let mult = 1 + getResearchBonusSum(state, 'research_speed') + getPrestigeEffect(state, 'research_speed');
+  for (const w of Object.values(state.workers)) {
+    const def = getWorkerDef(w.id);
+    if (def && def.bonusScope === 'research') {
+      mult += getWorkerEffectiveBonus(state, w.id);
+    }
+  }
+  return mult;
+}
+
+export function getFloorProductionPerSec(
+  state: GameState,
+  floorId: number,
+  nowMs: number = Date.now()
+): number {
+  const fState = state.floors[floorId];
+  const fDef = getFloorDef(floorId);
+  if (!fState || !fDef || !fState.unlocked || fState.level <= 0) return 0;
+
+  // Every 15 levels awards a milestone x1.35 throughput bump
+  const milestoneCount = Math.floor(fState.level / 15);
+  const milestoneMult = Math.pow(1.35, milestoneCount);
+
+  let categoryMult = 1;
+  if (fDef.machineCategory === 'basic_gpu' || fDef.machineCategory === 'advanced_gpu') {
+    categoryMult += getResearchBonusSum(state, 'gpu_boost');
+  } else if (fDef.machineCategory === 'asic' || fDef.machineCategory === 'server') {
+    categoryMult += getResearchBonusSum(state, 'asic_boost');
+  } else {
+    categoryMult += getResearchBonusSum(state, 'quantum_boost');
+  }
+
+  const researchAll = 1 + getResearchBonusSum(state, 'all_production');
+  const prestigeSpeed = 1 + getPrestigeEffect(state, 'mining_speed');
+  const prestigeMult = 1 + getPrestigeEffect(state, 'production_multiplier');
+  const tokenPassive = 1 + state.empireTokens * 0.03;
+  const globalWorkers = getGlobalWorkerProductionMultiplier(state);
+  const floorWorkers = getFloorWorkerMultiplier(state, floorId);
+  const boostMult = getActiveBoostMultiplier(state, nowMs);
+
+  return (
+    fDef.baseProduction *
+    fState.level *
+    milestoneMult *
+    categoryMult *
+    researchAll *
+    prestigeSpeed *
+    prestigeMult *
+    tokenPassive *
+    globalWorkers *
+    floorWorkers *
+    boostMult
+  );
+}
+
+export function getTotalProductionPerSec(state: GameState, nowMs: number = Date.now()): number {
+  let total = 0;
+  for (const f of FLOORS) {
+    total += getFloorProductionPerSec(state, f.id, nowMs);
+  }
+  return total;
+}
+
+export function getUpgradeCostForLevels(
+  state: GameState,
+  floorId: number,
+  quantity: number
+): number {
+  const fState = state.floors[floorId];
+  const fDef = getFloorDef(floorId);
+  if (!fState || !fDef || !fState.unlocked || quantity <= 0) return 0;
+
+  const discount = getEnergyDiscountMultiplier(state);
+  let sum = 0;
+  for (let i = 0; i < quantity; i++) {
+    const lvl = fState.level + i;
+    sum += fDef.baseUpgradeCost * Math.pow(fDef.costGrowth, Math.max(0, lvl - 1)) * discount;
+  }
+  return Math.ceil(sum);
+}
+
+export function getMaxAffordableUpgrades(state: GameState, floorId: number): number {
+  const fState = state.floors[floorId];
+  const fDef = getFloorDef(floorId);
+  if (!fState || !fDef || !fState.unlocked) return 0;
+
+  const discount = getEnergyDiscountMultiplier(state);
+  let budget = state.coins;
+  let count = 0;
+  while (count < 250) {
+    const nextCost = Math.ceil(
+      fDef.baseUpgradeCost * Math.pow(fDef.costGrowth, Math.max(0, fState.level + count - 1)) * discount
+    );
+    if (budget < nextCost) break;
+    budget -= nextCost;
+    count++;
+  }
+  return count;
+}
+
+export function getResolvedBuyQuantity(
+  state: GameState,
+  floorId: number,
+  overrideAmount?: 1 | 10 | 100 | 'max'
+): { quantity: number; cost: number; canAfford: boolean } {
+  const mode = overrideAmount ?? state.settings.buyAmount;
+  if (mode === 'max') {
+    const maxCount = getMaxAffordableUpgrades(state, floorId);
+    if (maxCount <= 0) {
+      return { quantity: 1, cost: getUpgradeCostForLevels(state, floorId, 1), canAfford: false };
+    }
+    return {
+      quantity: maxCount,
+      cost: getUpgradeCostForLevels(state, floorId, maxCount),
+      canAfford: true,
+    };
+  }
+  const cost = getUpgradeCostForLevels(state, floorId, mode);
+  return { quantity: mode, cost, canAfford: state.coins >= cost };
+}
+
+export function xpNeededForLevel(level: number): number {
+  return Math.floor(180 * Math.pow(1.52, Math.max(0, level - 1)));
+}
+
+export function grantXp(state: GameState, amount: number): GameState {
+  if (amount <= 0) return state;
+  let xp = state.xp + Math.floor(amount);
+  let level = state.level;
+  let gems = state.gems;
+
+  while (xp >= xpNeededForLevel(level)) {
+    xp -= xpNeededForLevel(level);
+    level += 1;
+    gems += 2; // modest level-up reward
+  }
+
+  return { ...state, xp, level, gems };
+}
+
+export function getTapPower(state: GameState, nowMs: number = Date.now()): number {
+  const prod = getTotalProductionPerSec(state, nowMs);
+  const tapResearch = 1 + getResearchBonusSum(state, 'tap_power');
+  const base = Math.max(1, prod * 0.12 + state.level * 0.75);
+  return Math.max(1, Math.ceil(base * tapResearch));
+}
+
+export function applyManualTap(state: GameState, nowMs: number = Date.now()): {
+  state: GameState;
+  earned: number;
+} {
+  const earned = getTapPower(state, nowMs);
+  let next: GameState = {
+    ...state,
+    coins: state.coins + earned,
+    lifetimeCoins: state.lifetimeCoins + earned,
+    runCoinsEarned: state.runCoinsEarned + earned,
+    stats: {
+      ...state.stats,
+      totalTaps: state.stats.totalTaps + 1,
+      sessionCoinsEarned: state.stats.sessionCoinsEarned + earned,
+    },
+  };
+  next = grantXp(next, 2);
+  return { state: next, earned };
+}
+
+export function unlockFloor(state: GameState, floorId: number, nowMs: number = Date.now()): GameState {
+  const fDef = getFloorDef(floorId);
+  const fState = state.floors[floorId];
+  if (!fDef || !fState || fState.unlocked) return state;
+  if (floorId > 1 && !state.floors[floorId - 1]?.unlocked) return state;
+  if (state.coins < fDef.unlockCost) return state;
+
+  let next: GameState = {
+    ...state,
+    coins: state.coins - fDef.unlockCost,
+    floors: {
+      ...state.floors,
+      [floorId]: {
+        ...fState,
+        unlocked: true,
+        level: 1,
+        lastPulseAt: nowMs,
+      },
+    },
+  };
+  next = grantXp(next, 25 + floorId * 6);
+  return next;
+}
+
+export function upgradeFloor(
+  state: GameState,
+  floorId: number,
+  amountOverride?: 1 | 10 | 100 | 'max'
+): GameState {
+  const fState = state.floors[floorId];
+  if (!fState || !fState.unlocked) return state;
+
+  const { quantity, cost, canAfford } = getResolvedBuyQuantity(state, floorId, amountOverride);
+  if (!canAfford || quantity <= 0) return state;
+
+  let next: GameState = {
+    ...state,
+    coins: Math.max(0, state.coins - cost),
+    floors: {
+      ...state.floors,
+      [floorId]: {
+        ...fState,
+        level: fState.level + quantity,
+      },
+    },
+    stats: {
+      ...state.stats,
+      totalUpgradesBought: state.stats.totalUpgradesBought + quantity,
+    },
+  };
+  next = grantXp(next, quantity * 4);
+  return next;
+}
+
+export function getUnlockedFloorCount(state: GameState): number {
+  let count = 0;
+  for (const f of FLOORS) {
+    if (state.floors[f.id]?.unlocked) count++;
+  }
+  return count;
+}
+
+export function getCryptoProductionPerSec(
+  state: GameState,
+  symbol: string,
+  nowMs: number = Date.now()
+): number {
+  const cDef = getCryptoDef(symbol);
+  if (!cDef) return 0;
+  if (getUnlockedFloorCount(state) < cDef.unlockFloor) return 0;
+
+  let matchingFloorProd = 0;
+  for (const f of FLOORS) {
+    if (f.coinSymbol === symbol && state.floors[f.id]?.unlocked) {
+      matchingFloorProd += getFloorProductionPerSec(state, f.id, nowMs);
+    }
+  }
+  const baseProd = matchingFloorProd > 0 ? matchingFloorProd : getTotalProductionPerSec(state, nowMs) * 0.25;
+  const cryptoBonus = 1 + getResearchBonusSum(state, 'crypto_rate');
+  return (Math.log10(Math.max(10, baseProd + 10)) * cDef.productionShare * cryptoBonus) / 2;
+}
+
+export function advanceSimulation(
+  state: GameState,
+  dtSec: number,
+  nowMs: number = Date.now()
+): GameState {
+  const clampedDt = Math.max(0, Math.min(dtSec, 1));
+  if (clampedDt === 0) return state;
+
+  const cps = getTotalProductionPerSec(state, nowMs);
+  const earnedCoins = cps * clampedDt;
+
+  const nextCrypto = { ...state.cryptoBalances };
+  for (const c of CRYPTO_CURRENCIES) {
+    const rate = getCryptoProductionPerSec(state, c.id, nowMs);
+    if (rate > 0) {
+      nextCrypto[c.id] = (nextCrypto[c.id] || 0) + rate * clampedDt;
+    }
+  }
+
+  // Check active research completion
+  let activeResearch = state.activeResearch;
+  let completedResearch = state.completedResearch;
+  let totalResearchCompleted = state.stats.totalResearchCompleted;
+  let xpToAdd = 0;
+
+  if (activeResearch && nowMs >= activeResearch.endsAt) {
+    if (!completedResearch.includes(activeResearch.id)) {
+      completedResearch = [...completedResearch, activeResearch.id];
+      totalResearchCompleted += 1;
+      xpToAdd += 45;
+    }
+    activeResearch = null;
+  }
+
+  let next: GameState = {
+    ...state,
+    coins: Math.min(MAX_SAFE_COIN_VALUE, state.coins + earnedCoins),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, state.lifetimeCoins + earnedCoins),
+    runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, state.runCoinsEarned + earnedCoins),
+    cryptoBalances: nextCrypto,
+    activeResearch,
+    completedResearch,
+    stats: {
+      ...state.stats,
+      totalTimePlayedSec: state.stats.totalTimePlayedSec + clampedDt,
+      sessionCoinsEarned: state.stats.sessionCoinsEarned + earnedCoins,
+      highestCoinsPerSec: Math.max(state.stats.highestCoinsPerSec, cps),
+      totalResearchCompleted,
+    },
+  };
+
+  if (xpToAdd > 0) {
+    next = grantXp(next, xpToAdd);
+  }
+
+  // Tick simulated crypto market every 12 seconds
+  if (nowMs - state.market.lastTickAt >= 12_000) {
+    next = tickCryptoMarket(next, nowMs);
+  }
+
+  return next;
+}
+
+export function tickCryptoMarket(
+  state: GameState,
+  nowMs: number = Date.now(),
+  seedOverride?: number
+): GameState {
+  const rates: Record<string, number> = { ...state.market.rates };
+  const previousRates: Record<string, number> = { ...state.market.rates };
+
+  CRYPTO_CURRENCIES.forEach((c, idx) => {
+    const current = rates[c.id] ?? c.baseRate;
+    const rawRand =
+      seedOverride !== undefined
+        ? Math.abs(Math.sin(seedOverride * 12.9898 + idx * 78.233))
+        : Math.random();
+    const wave = (rawRand * 2 - 1) * c.volatility;
+    // Mean-reverting pull keeps simulated rates balanced within 0.65x..1.55x baseRate
+    const meanPull = ((c.baseRate - current) / c.baseRate) * 0.25;
+    const nextRate = current * (1 + wave + meanPull);
+    const minRate = c.baseRate * 0.65;
+    const maxRate = c.baseRate * 1.55;
+    rates[c.id] = Number(Math.max(minRate, Math.min(maxRate, nextRate)).toFixed(2));
+  });
+
+  return {
+    ...state,
+    market: {
+      rates,
+      previousRates,
+      lastTickAt: nowMs,
+    },
+  };
+}
+
+export function exchangeCryptoToCoins(
+  state: GameState,
+  symbol: string,
+  fraction: number = 1
+): { state: GameState; coinsReceived: number; cryptoSold: number } {
+  const balance = state.cryptoBalances[symbol] || 0;
+  const rate = state.market.rates[symbol] || 0;
+  const clampedFraction = Math.max(0, Math.min(1, fraction));
+  const sold = balance * clampedFraction;
+  if (sold <= 0.0001 || rate <= 0) {
+    return { state, coinsReceived: 0, cryptoSold: 0 };
+  }
+
+  // Scale value modestly by empire tier so late-game trading remains exciting
+  const empireScale = Math.max(1, Math.sqrt(getTotalProductionPerSec(state) + 1) * 0.45);
+  const coinsReceived = Math.max(1, Math.floor(sold * rate * empireScale));
+
+  let next: GameState = {
+    ...state,
+    coins: Math.min(MAX_SAFE_COIN_VALUE, state.coins + coinsReceived),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, state.lifetimeCoins + coinsReceived),
+    runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, state.runCoinsEarned + coinsReceived),
+    cryptoBalances: {
+      ...state.cryptoBalances,
+      [symbol]: Math.max(0, balance - sold),
+    },
+    stats: {
+      ...state.stats,
+      totalCryptoExchanged: state.stats.totalCryptoExchanged + 1,
+      sessionCoinsEarned: state.stats.sessionCoinsEarned + coinsReceived,
+    },
+  };
+  next = grantXp(next, 18);
+  return { state: next, coinsReceived, cryptoSold: sold };
+}
+
+export function recruitWorker(state: GameState, workerId: string): GameState {
+  const def = getWorkerDef(workerId);
+  if (!def || state.workers[workerId]) return state;
+  if (state.coins < def.hireCostCoins || state.gems < def.hireCostGems) return state;
+
+  // Auto-assign floor workers to the highest unlocked floor lacking a worker
+  let autoFloor: number | null = null;
+  if (def.bonusScope === 'floor') {
+    const taken = new Set(
+      Object.values(state.workers)
+        .map((w) => w.assignedFloorId)
+        .filter((id): id is number => id !== null)
+    );
+    const unlockedIds = FLOORS.filter((f) => state.floors[f.id]?.unlocked).map((f) => f.id);
+    autoFloor = unlockedIds.find((id) => !taken.has(id)) ?? unlockedIds[0] ?? 1;
+  }
+
+  let next: GameState = {
+    ...state,
+    coins: state.coins - def.hireCostCoins,
+    gems: state.gems - def.hireCostGems,
+    workers: {
+      ...state.workers,
+      [workerId]: {
+        id: workerId,
+        level: 1,
+        promotion: 0,
+        assignedFloorId: autoFloor,
+      },
+    },
+  };
+  next = grantXp(next, 30);
+  return next;
+}
+
+export function getWorkerLevelCost(workerId: string, currentLevel: number): number {
+  const def = getWorkerDef(workerId);
+  if (!def) return 0;
+  const base = def.hireCostCoins > 0 ? def.hireCostCoins * 0.9 : 50000;
+  return Math.ceil(base * Math.pow(1.65, Math.max(0, currentLevel - 1)));
+}
+
+export function levelUpWorker(state: GameState, workerId: string): GameState {
+  const ws = state.workers[workerId];
+  if (!ws) return state;
+  const cost = getWorkerLevelCost(workerId, ws.level);
+  if (state.coins < cost) return state;
+
+  return {
+    ...state,
+    coins: state.coins - cost,
+    workers: {
+      ...state.workers,
+      [workerId]: {
+        ...ws,
+        level: ws.level + 1,
+      },
+    },
+  };
+}
+
+export function getWorkerPromoteGemCost(currentPromotion: number): number {
+  return 25 + currentPromotion * 35;
+}
+
+export function promoteWorker(state: GameState, workerId: string): GameState {
+  const ws = state.workers[workerId];
+  if (!ws || ws.promotion >= 3) return state;
+  const gemCost = getWorkerPromoteGemCost(ws.promotion);
+  if (state.gems < gemCost) return state;
+
+  return {
+    ...state,
+    gems: state.gems - gemCost,
+    workers: {
+      ...state.workers,
+      [workerId]: {
+        ...ws,
+        promotion: ws.promotion + 1,
+      },
+    },
+  };
+}
+
+export function assignWorkerToFloor(
+  state: GameState,
+  workerId: string,
+  floorId: number | null
+): GameState {
+  const ws = state.workers[workerId];
+  if (!ws) return state;
+  if (floorId !== null && !state.floors[floorId]?.unlocked) return state;
+
+  return {
+    ...state,
+    workers: {
+      ...state.workers,
+      [workerId]: {
+        ...ws,
+        assignedFloorId: floorId,
+      },
+    },
+  };
+}
+
+export function canStartResearch(state: GameState, researchId: string): boolean {
+  const def = getResearchDef(researchId);
+  if (!def) return false;
+  if (state.completedResearch.includes(researchId)) return false;
+  if (state.activeResearch !== null) return false;
+  if (state.coins < def.costCoins) return false;
+  return def.prerequisites.every((p) => state.completedResearch.includes(p));
+}
+
+export function startResearch(
+  state: GameState,
+  researchId: string,
+  nowMs: number = Date.now()
+): GameState {
+  if (!canStartResearch(state, researchId)) return state;
+  const def = getResearchDef(researchId)!;
+  const speed = getResearchSpeedMultiplier(state);
+  const adjustedMs = Math.max(2000, Math.round((def.durationSec * 1000) / speed));
+
+  return {
+    ...state,
+    coins: state.coins - def.costCoins,
+    activeResearch: {
+      id: researchId,
+      startedAt: nowMs,
+      endsAt: nowMs + adjustedMs,
+    },
+  };
+}
+
+export function finishResearchInstantly(state: GameState): GameState {
+  if (!state.activeResearch) return state;
+  const def = getResearchDef(state.activeResearch.id);
+  if (!def || state.gems < def.costGemsInstant) return state;
+
+  const already = state.completedResearch.includes(def.id);
+  let next: GameState = {
+    ...state,
+    gems: state.gems - def.costGemsInstant,
+    completedResearch: already ? state.completedResearch : [...state.completedResearch, def.id],
+    activeResearch: null,
+    stats: {
+      ...state.stats,
+      totalResearchCompleted: state.stats.totalResearchCompleted + (already ? 0 : 1),
+    },
+  };
+  next = grantXp(next, 45);
+  return next;
+}
+
+export function getMissionProgress(state: GameState, mission: MissionDef): number {
+  switch (mission.metric) {
+    case 'upgrades_bought':
+      return state.stats.totalUpgradesBought;
+    case 'coins_earned_session':
+      return state.stats.sessionCoinsEarned;
+    case 'lifetime_coins':
+      return state.lifetimeCoins;
+    case 'floors_unlocked':
+      return getUnlockedFloorCount(state);
+    case 'workers_recruited':
+      return Object.keys(state.workers).length;
+    case 'research_completed':
+      return state.stats.totalResearchCompleted;
+    case 'crypto_exchanged':
+      return state.stats.totalCryptoExchanged;
+    case 'manual_taps':
+      return state.stats.totalTaps;
+    case 'prestige_count':
+      return state.stats.totalPrestigeCount;
+    case 'ads_watched':
+      return state.admob.rewardedAdsWatched;
+    default:
+      return 0;
+  }
+}
+
+export function claimMission(
+  state: GameState,
+  missionId: string,
+  doubledByAd: boolean = false,
+  nowMs: number = Date.now()
+): GameState {
+  const mission = MISSIONS.find((m) => m.id === missionId);
+  if (!mission) return state;
+  if (state.claimedMissions.includes(missionId)) return state;
+  if (getMissionProgress(state, mission) < mission.target) return state;
+
+  const mult = doubledByAd ? 2 : 1;
+  const rewardHub = mission.rewardHub * mult;
+  const hubHistory =
+    rewardHub > 0
+      ? [
+          {
+            id: `hub_${missionId}_${nowMs}`,
+            timestamp: nowMs,
+            source: `Mission: ${mission.title}${doubledByAd ? ' (2x Ad)' : ''}`,
+            amount: rewardHub,
+            status: 'recorded_virtual' as const,
+          },
+          ...state.hubHistory,
+        ].slice(0, 50)
+      : state.hubHistory;
+
+  let next: GameState = {
+    ...state,
+    coins: state.coins + mission.rewardCoins * mult,
+    lifetimeCoins: state.lifetimeCoins + mission.rewardCoins * mult,
+    runCoinsEarned: state.runCoinsEarned + mission.rewardCoins * mult,
+    gems: state.gems + mission.rewardGems * mult,
+    hubPoints: state.hubPoints + rewardHub,
+    hubHistory,
+    claimedMissions: [...state.claimedMissions, missionId],
+    missionDoubledIds: doubledByAd
+      ? [...state.missionDoubledIds, missionId]
+      : state.missionDoubledIds,
+  };
+  next = grantXp(next, mission.rewardXp * mult);
+  return next;
+}
+
+export function getOfflineCapHours(state: GameState): number {
+  return BASE_OFFLINE_CAP_HOURS + getResearchBonusSum(state, 'offline_cap_hours');
+}
+
+export function getOfflineBonusMultiplier(state: GameState): number {
+  let mult = 1 + getResearchBonusSum(state, 'offline_rate') + getPrestigeEffect(state, 'offline_income');
+  for (const w of Object.values(state.workers)) {
+    const def = getWorkerDef(w.id);
+    if (def && def.bonusScope === 'offline') {
+      mult += getWorkerEffectiveBonus(state, w.id);
+    }
+  }
+  return mult;
+}
+
+export function calculateOfflineEarnings(
+  state: GameState,
+  nowMs: number = Date.now()
+): OfflineEarningsReport {
+  const rawElapsedMs = nowMs - state.lastSavedAt;
+  const capHours = getOfflineCapHours(state);
+  const capSec = capHours * 3600;
+
+  // Reject impossible backwards clock jumps (anti-tamper guard)
+  if (rawElapsedMs < -MAX_OFFLINE_CLOCK_DRIFT_MS) {
+    return {
+      elapsedSec: 0,
+      cappedSec: 0,
+      capHours,
+      baseEarnings: 0,
+      bonusMultiplier: 1,
+      totalEarnings: 0,
+      wasClockAnomaly: true,
+      anomalyReason: 'System clock moved backward relative to last save. Offline payout skipped.',
+      cryptoEarned: {},
+    };
+  }
+
+  const elapsedSec = Math.max(0, Math.floor(rawElapsedMs / 1000));
+  const cappedSec = Math.min(elapsedSec, capSec);
+  const cps = getTotalProductionPerSec(state, state.lastSavedAt);
+  const baseEfficiency = 0.45; // tougher idle rate while app is closed
+  const bonusMultiplier = getOfflineBonusMultiplier(state);
+  const baseEarnings = Math.floor(cps * cappedSec * baseEfficiency);
+  const totalEarnings = Math.min(MAX_SAFE_COIN_VALUE, Math.floor(baseEarnings * bonusMultiplier));
+
+  const cryptoEarned: Record<string, number> = {};
+  for (const c of CRYPTO_CURRENCIES) {
+    const rate = getCryptoProductionPerSec(state, c.id, state.lastSavedAt);
+    const amt = rate * cappedSec * 0.5;
+    if (amt >= 0.001) {
+      cryptoEarned[c.id] = Number(amt.toFixed(4));
+    }
+  }
+
+  return {
+    elapsedSec,
+    cappedSec,
+    capHours,
+    baseEarnings,
+    bonusMultiplier,
+    totalEarnings,
+    wasClockAnomaly: false,
+    anomalyReason: null,
+    cryptoEarned,
+  };
+}
+
+export function applyOfflineEarnings(
+  state: GameState,
+  report: OfflineEarningsReport,
+  doubledByAd: boolean = false,
+  nowMs: number = Date.now()
+): GameState {
+  const mult = doubledByAd ? 2 : 1;
+  const coinsGained = Math.floor(report.totalEarnings * mult);
+  const nextCrypto = { ...state.cryptoBalances };
+  for (const [sym, amt] of Object.entries(report.cryptoEarned)) {
+    nextCrypto[sym] = (nextCrypto[sym] || 0) + amt * mult;
+  }
+
+  return {
+    ...state,
+    coins: Math.min(MAX_SAFE_COIN_VALUE, state.coins + coinsGained),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, state.lifetimeCoins + coinsGained),
+    runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, state.runCoinsEarned + coinsGained),
+    cryptoBalances: nextCrypto,
+    lastSavedAt: nowMs,
+    stats: {
+      ...state.stats,
+      totalOfflineCollected: state.stats.totalOfflineCollected + coinsGained,
+      sessionCoinsEarned: state.stats.sessionCoinsEarned + coinsGained,
+    },
+  };
+}
+
+export function calculatePrestigeTokensEarned(state: GameState): number {
+  if (state.runCoinsEarned < PRESTIGE_BASE_THRESHOLD) return 0;
+  return Math.max(1, Math.floor(Math.sqrt(state.runCoinsEarned / PRESTIGE_BASE_THRESHOLD) * 2));
+}
+
+export function performPrestigeReset(state: GameState, nowMs: number = Date.now()): GameState {
+  const tokensEarned = calculatePrestigeTokensEarned(state);
+  if (tokensEarned <= 0) return state;
+
+  const startingCapital = 10 + getPrestigeEffect(state, 'starting_capital');
+  const fresh = createInitialState(nowMs);
+
+  return {
+    ...fresh,
+    playerName: state.playerName,
+    coins: startingCapital,
+    lifetimeCoins: state.lifetimeCoins,
+    runCoinsEarned: 0,
+    gems: state.gems,
+    hubPoints: state.hubPoints,
+    hubHistory: state.hubHistory,
+    satPoints: state.satPoints,
+    lifetimeSatEarned: state.lifetimeSatEarned,
+    questIndex: state.questIndex,
+    questBaseCoins: state.lifetimeCoins,
+    questBaseTaps: state.stats.totalTaps,
+    questBaseUpgrades: state.stats.totalUpgradesBought,
+    questBaseAds: state.admob.rewardedAdsWatched,
+    withdrawHistory: state.withdrawHistory,
+    empireTokens: state.empireTokens + tokensEarned,
+    xp: state.xp,
+    level: state.level,
+    workers: state.workers, // retain recruited workers
+    prestigeLevels: state.prestigeLevels,
+    claimedMissions: state.claimedMissions,
+    missionDoubledIds: state.missionDoubledIds,
+    ownedCosmetics: state.ownedCosmetics,
+    ownedOffers: state.ownedOffers,
+    admob: state.admob,
+    settings: state.settings,
+    stats: {
+      ...state.stats,
+      totalPrestigeCount: state.stats.totalPrestigeCount + 1,
+      sessionCoinsEarned: 0,
+    },
+    lastSavedAt: nowMs,
+  };
+}
+
+export function getPrestigeUpgradeCost(upgradeId: string, currentLevel: number): number {
+  const def = PRESTIGE_UPGRADES.find((u) => u.id === upgradeId);
+  if (!def) return 99999;
+  return def.baseCost + currentLevel * def.costStep;
+}
+
+export function buyPrestigeUpgrade(state: GameState, upgradeId: string): GameState {
+  const def = PRESTIGE_UPGRADES.find((u) => u.id === upgradeId);
+  if (!def) return state;
+  const lvl = state.prestigeLevels[upgradeId] || 0;
+  if (lvl >= def.maxLevel) return state;
+  const cost = getPrestigeUpgradeCost(upgradeId, lvl);
+  if (state.empireTokens < cost) return state;
+
+  return {
+    ...state,
+    empireTokens: state.empireTokens - cost,
+    prestigeLevels: {
+      ...state.prestigeLevels,
+      [upgradeId]: lvl + 1,
+    },
+  };
+}
+
+export function applyShopOffer(
+  state: GameState,
+  offerId: string,
+  nowMs: number = Date.now()
+): { state: GameState; ok: boolean; message: string } {
+  const offer: ShopOfferDef | undefined = SHOP_OFFERS.find((o) => o.id === offerId);
+  if (!offer) return { state, ok: false, message: 'Offer unavailable.' };
+
+  if (offer.cosmeticId && state.ownedCosmetics.includes(offer.cosmeticId)) {
+    return {
+      state: {
+        ...state,
+        settings: { ...state.settings, activeTheme: offer.cosmeticId as GameState['settings']['activeTheme'] },
+      },
+      ok: true,
+      message: `Equipped ${offer.title}.`,
+    };
+  }
+
+  if (offer.grantsAdFree && state.admob.adFreePassOwned) {
+    return { state, ok: false, message: 'Ad-Free Empire Pass already owned.' };
+  }
+
+  const gemDelta = offer.gemsGrant || 0;
+  if (gemDelta < 0 && state.gems < Math.abs(gemDelta)) {
+    return { state, ok: false, message: 'Not enough Gems for this item.' };
+  }
+
+  const hubDelta = offer.hubGrant || 0;
+  const coinsDelta = offer.coinsGrant || 0;
+  const boostMs = (offer.boostMinutes || 0) * 60_000;
+  const currentDouble = Math.max(nowMs, state.boosts.doubleProductionUntil);
+
+  const hubHistory =
+    hubDelta > 0
+      ? [
+          {
+            id: `hub_shop_${offer.id}_${nowMs}`,
+            timestamp: nowMs,
+            source: `Shop: ${offer.title}`,
+            amount: hubDelta,
+            status: 'recorded_virtual' as const,
+          },
+          ...state.hubHistory,
+        ].slice(0, 50)
+      : state.hubHistory;
+
+  const ownedCosmetics =
+    offer.cosmeticId && !state.ownedCosmetics.includes(offer.cosmeticId)
+      ? [...state.ownedCosmetics, offer.cosmeticId]
+      : state.ownedCosmetics;
+
+  const next: GameState = {
+    ...state,
+    coins: state.coins + coinsDelta,
+    lifetimeCoins: state.lifetimeCoins + coinsDelta,
+    runCoinsEarned: state.runCoinsEarned + coinsDelta,
+    gems: state.gems + gemDelta,
+    hubPoints: state.hubPoints + hubDelta,
+    hubHistory,
+    ownedCosmetics,
+    ownedOffers: state.ownedOffers.includes(offer.id)
+      ? state.ownedOffers
+      : [...state.ownedOffers, offer.id],
+    boosts: {
+      ...state.boosts,
+      doubleProductionUntil: boostMs > 0 ? currentDouble + boostMs : state.boosts.doubleProductionUntil,
+    },
+    admob: {
+      ...state.admob,
+      adFreePassOwned: state.admob.adFreePassOwned || Boolean(offer.grantsAdFree),
+    },
+    settings: offer.cosmeticId
+      ? { ...state.settings, activeTheme: offer.cosmeticId as GameState['settings']['activeTheme'] }
+      : state.settings,
+  };
+
+  return {
+    state: next,
+    ok: true,
+    message: offer.cosmeticId
+      ? `Unlocked & equipped ${offer.title}.`
+      : `Purchased: ${offer.title}.`,
+  };
+}
+
+export function getSatValueEur(satPoints: number): number {
+  return Math.max(0, satPoints) * SAT_VALUE_EUR;
+}
+
+export function getActiveQuest(state: GameState): ActiveQuest {
+  const idx = Math.max(1, state.questIndex || 1);
+  const slot = (idx - 1) % 4;
+  const tier = Math.floor((idx - 1) / 4);
+  const scale = Math.pow(1.45, Math.min(tier, 20));
+  const rewardCoins = Math.round(60 * scale);
+  const rewardXp = 25 + Math.min(tier * 10, 120);
+
+  if (slot === 0) {
+    const target = Math.min(120, 10 + tier * 5);
+    const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
+    return {
+      index: idx,
+      title: `Mission #${idx}`,
+      detail: `Tap Bays ${target}x`,
+      metric: 'taps',
+      progress,
+      target,
+      rewardSat: 1,
+      rewardCoins,
+      rewardXp,
+    };
+  }
+  if (slot === 1) {
+    // Deterministic boost-immune target so activating 2x/3x ads or upgrading never pushes the goal away
+    const target = Math.max(45, Math.round(45 * Math.pow(1.75, Math.min(tier, 24))));
+    const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
+    return {
+      index: idx,
+      title: `Mission #${idx}`,
+      detail: `Earn ${target.toLocaleString()} Coins`,
+      metric: 'coins',
+      progress,
+      target,
+      rewardSat: 1,
+      rewardCoins: Math.round(rewardCoins * 1.3),
+      rewardXp,
+    };
+  }
+  if (slot === 2) {
+    const target = Math.min(25, 3 + tier * 2);
+    const progress = Math.max(0, state.stats.totalUpgradesBought - (state.questBaseUpgrades || 0));
+    return {
+      index: idx,
+      title: `Mission #${idx}`,
+      detail: `Upgrade ${target}x`,
+      metric: 'upgrades',
+      progress,
+      target,
+      rewardSat: 2,
+      rewardCoins: Math.round(rewardCoins * 1.6),
+      rewardXp: rewardXp + 15,
+    };
+  }
+  const target = 1;
+  const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
+  return {
+    index: idx,
+    title: `Mission #${idx}`,
+    detail: 'Watch 1 Rewarded Ad',
+    metric: 'ads',
+    progress,
+    target,
+    rewardSat: 2,
+    rewardCoins: Math.round(rewardCoins * 2),
+    rewardXp: rewardXp + 20,
+  };
+}
+
+export function claimActiveQuest(
+  state: GameState,
+  doubledByAd: boolean = false,
+  nowMs: number = Date.now()
+): { state: GameState; satGained: number; coinsGained: number } {
+  const q = getActiveQuest(state);
+  if (q.progress < q.target) {
+    return { state, satGained: 0, coinsGained: 0 };
+  }
+  const mult = doubledByAd ? 2 : 1;
+  const satGained = q.rewardSat * mult;
+  const coinsGained = q.rewardCoins * mult;
+
+  let next: GameState = {
+    ...state,
+    coins: Math.min(MAX_SAFE_COIN_VALUE, state.coins + coinsGained),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, state.lifetimeCoins + coinsGained),
+    runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, state.runCoinsEarned + coinsGained),
+    satPoints: state.satPoints + satGained,
+    lifetimeSatEarned: state.lifetimeSatEarned + satGained,
+    questIndex: state.questIndex + 1,
+    questBaseCoins: state.lifetimeCoins + coinsGained,
+    questBaseTaps: state.stats.totalTaps,
+    questBaseUpgrades: state.stats.totalUpgradesBought,
+    questBaseAds: state.admob.rewardedAdsWatched,
+    lastSavedAt: nowMs,
+  };
+  next = grantXp(next, q.rewardXp * mult);
+  return { state: next, satGained, coinsGained };
+}
+
+export function requestSatWithdrawal(
+  state: GameState,
+  method: WithdrawRequest['method'],
+  address: string,
+  nowMs: number = Date.now()
+): { state: GameState; ok: boolean; message: string } {
+  const cleanAddr = address.trim();
+  if (state.satPoints < SAT_WITHDRAW_MIN) {
+    return {
+      state,
+      ok: false,
+      message: `Need ${SAT_WITHDRAW_MIN.toLocaleString()} SAT (€5.00) minimum to request withdrawal.`,
+    };
+  }
+  if (!cleanAddr || cleanAddr.length < 4) {
+    return { state, ok: false, message: 'Enter a valid destination email or address.' };
+  }
+  const amountSat = Math.floor(state.satPoints);
+  const amountEur = Number((amountSat * SAT_VALUE_EUR).toFixed(4));
+  const req: WithdrawRequest = {
+    id: `wd_${nowMs}`,
+    timestamp: nowMs,
+    amountSat,
+    amountEur,
+    method,
+    address: cleanAddr,
+    status: 'pending_review',
+  };
+  return {
+    state: {
+      ...state,
+      satPoints: state.satPoints - amountSat,
+      withdrawHistory: [req, ...state.withdrawHistory].slice(0, 20),
+    },
+    ok: true,
+    message: `Withdrawal queued for review: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`,
+  };
+}
+
+export function grantAdMobReward(
+  state: GameState,
+  rewardType:
+    | 'double_production'
+    | 'overdrive'
+    | 'gem_drop'
+    | 'sat_drop'
+    | 'coin_vault'
+    | 'lucky_chest'
+    | 'quest_double'
+    | 'mission_double'
+    | 'offline_double',
+  nowMs: number = Date.now()
+): { state: GameState; summary: string } {
+  let next: GameState = {
+    ...state,
+    admob: {
+      ...state.admob,
+      rewardedAdsWatched: state.admob.rewardedAdsWatched + 1,
+      lastAdEventNote: `Rewarded ad completed (${rewardType.replace('_', ' ')})`,
+    },
+  };
+
+  let summary = 'Reward granted.';
+
+  if (rewardType === 'double_production') {
+    const base = Math.max(nowMs, next.boosts.doubleProductionUntil);
+    next = {
+      ...next,
+      boosts: { ...next.boosts, doubleProductionUntil: base + 15 * 60_000 },
+    };
+    summary = '2x Production Boost extended by 15 minutes.';
+  } else if (rewardType === 'overdrive') {
+    const base = Math.max(nowMs, next.boosts.overdriveUntil);
+    next = {
+      ...next,
+      boosts: { ...next.boosts, overdriveUntil: base + 5 * 60_000 },
+    };
+    summary = '3x Power Surge active for 5 minutes.';
+  } else if (rewardType === 'gem_drop') {
+    if (nowMs >= next.boosts.gemDropCooldownUntil) {
+      next = {
+        ...next,
+        gems: next.gems + 15,
+        boosts: { ...next.boosts, gemDropCooldownUntil: nowMs + GEM_DROP_COOLDOWN_MS },
+      };
+      summary = '+15 Gems credited from AdMob Rewarded Drop.';
+    } else {
+      summary = 'Gem drop is on cooldown; ad count updated.';
+    }
+  } else if (rewardType === 'sat_drop') {
+    if (nowMs >= next.boosts.satDropCooldownUntil) {
+      next = {
+        ...next,
+        satPoints: next.satPoints + 25,
+        lifetimeSatEarned: next.lifetimeSatEarned + 25,
+        boosts: { ...next.boosts, satDropCooldownUntil: nowMs + SAT_DROP_COOLDOWN_MS },
+      };
+      summary = '+25 SAT (€0.0025) credited to wallet.';
+    } else {
+      summary = 'SAT drop is on cooldown; ad count updated.';
+    }
+  } else if (rewardType === 'coin_vault') {
+    if (nowMs >= next.boosts.coinVaultCooldownUntil) {
+      const bonus = Math.max(250, Math.floor(getTotalProductionPerSec(next, nowMs) * 600));
+      next = {
+        ...next,
+        coins: Math.min(MAX_SAFE_COIN_VALUE, next.coins + bonus),
+        lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, next.lifetimeCoins + bonus),
+        runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, next.runCoinsEarned + bonus),
+        boosts: { ...next.boosts, coinVaultCooldownUntil: nowMs + COIN_VAULT_COOLDOWN_MS },
+      };
+      summary = `+${bonus.toLocaleString()} Coins claimed from Gold Bank Vault.`;
+    } else {
+      summary = 'Bank Vault is on cooldown; ad count updated.';
+    }
+  } else if (rewardType === 'lucky_chest') {
+    if (nowMs >= next.boosts.luckyChestCooldownUntil) {
+      next = {
+        ...next,
+        coins: Math.min(MAX_SAFE_COIN_VALUE, next.coins + 250),
+        lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, next.lifetimeCoins + 250),
+        runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, next.runCoinsEarned + 250),
+        gems: next.gems + 8,
+        satPoints: next.satPoints + 15,
+        lifetimeSatEarned: next.lifetimeSatEarned + 15,
+        boosts: { ...next.boosts, luckyChestCooldownUntil: nowMs + LUCKY_CHEST_COOLDOWN_MS },
+      };
+      summary = 'Lucky Chest: +15 SAT, +8 Gems & +250 Coins!';
+    } else {
+      summary = 'Lucky Chest is on cooldown; ad count updated.';
+    }
+  } else if (rewardType === 'quest_double') {
+    summary = 'Quest SAT reward doubled via AdMob Rewarded Video.';
+  } else if (rewardType === 'mission_double') {
+    summary = 'Mission reward doubled via AdMob Rewarded Video.';
+  } else if (rewardType === 'offline_double') {
+    summary = 'Offline earnings doubled via AdMob Rewarded Video.';
+  }
+
+  return { state: next, summary };
+}

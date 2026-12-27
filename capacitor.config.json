@@ -1,0 +1,12 @@
+{
+  "appId": "com.cryptoempire.tycoon",
+  "appName": "Crypto Empire",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#233342",
+    "allowMixedContent": false
+  }
+}
