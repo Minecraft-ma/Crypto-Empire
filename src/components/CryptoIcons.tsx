@@ -74,17 +74,12 @@ export function EmpireLogoEmblem({ className = 'w-80' }: { className?: string })
   return (
     <div className={`${className} flex flex-col gap-2.5 sm:gap-3`} aria-label="Crypto Empire">
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#2C2014] border-2 sm:border-3 border-[#140C05] shadow-[inset_2px_2px_0_#FFE380,inset_-2px_-2px_0_#A66D14] flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 12 12" className="w-8 h-8 sm:w-10 sm:h-10 pixelated" aria-hidden="true">
-            <rect x="2" y="8" width="2" height="2" fill="#8C6239" />
-            <rect x="4" y="6" width="2" height="2" fill="#8C6239" />
-            <rect x="6" y="4" width="2" height="2" fill="#B88E56" />
-            <rect x="4" y="2" width="5" height="2" fill="#FFE066" />
-            <rect x="8" y="3" width="2" height="5" fill="#F2A922" />
-            <rect x="7" y="2" width="2" height="1" fill="#FFF9D6" />
-            <rect x="2" y="2" width="2" height="1" fill="#F2A922" />
-          </svg>
-        </div>
+        <img
+          src="/logo.png"
+          alt="Crypto Empire Logo"
+          referrerPolicy="no-referrer"
+          className="w-14 h-14 sm:w-20 sm:h-20 rounded-md border-2 sm:border-3 border-[#140C05] shadow-[0_4px_0_#140C05,0_0_16px_rgba(255,214,70,0.45)] object-cover shrink-0 pixelated"
+        />
         <div className="font-display text-2xl sm:text-5xl text-[#FFF9E6] leading-none drop-shadow-[3px_3px_0_#1A1006]">
           CRYPTO
         </div>

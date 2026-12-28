@@ -1282,12 +1282,16 @@ export function getActiveQuest(state: GameState): ActiveQuest {
   const slot = (idx - 1) % SAT_QUEST_CYCLE_LENGTH;
   const stepInCycle = slot + 1;
   const tier = Math.floor((idx - 1) / SAT_QUEST_CYCLE_LENGTH);
-  const scale = Math.pow(1.45, Math.min(tier, 20));
+  const floorsBonus = Math.max(0, getUnlockedFloorCount(state) - 1);
+  const prestigeBonus = Math.min(20, Math.max(0, state.stats.totalPrestigeCount || 0));
+  // Combined progression difficulty: scales with completed cycles, unlocked bays & prestiges
+  const diff = tier + Math.floor(floorsBonus / 2) + prestigeBonus;
+  const scale = Math.pow(1.65, Math.min(diff, 22));
   const rewardCoins = Math.round(75 * scale);
-  const rewardXp = 25 + Math.min(tier * 10, 120);
+  const rewardXp = 25 + Math.min(diff * 12, 160);
 
   if (slot === 0) {
-    const target = Math.min(120, 10 + tier * 5);
+    const target = Math.min(350, 12 + diff * 12 + tier * 8);
     const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
     return {
       index: idx,
@@ -1304,7 +1308,7 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 1) {
-    const target = Math.max(60, Math.round(60 * Math.pow(1.85, Math.min(tier, 24))));
+    const target = Math.max(80, Math.round(80 * Math.pow(2.35, Math.min(diff, 24))));
     const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
     return {
       index: idx,
@@ -1321,7 +1325,7 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 2) {
-    const target = Math.min(25, 3 + tier * 2);
+    const target = Math.min(60, 3 + diff * 3 + tier * 2);
     const progress = Math.max(0, state.stats.totalUpgradesBought - (state.questBaseUpgrades || 0));
     return {
       index: idx,
@@ -1338,14 +1342,14 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 3) {
-    const target = 1;
+    const target = Math.min(6, 1 + Math.floor(diff / 2));
     const progress = Math.max(0, state.stats.totalCryptoExchanged - (state.questBaseExchanges || 0));
     return {
       index: idx,
       stepInCycle,
       cycleLength: SAT_QUEST_CYCLE_LENGTH,
       title: `SAT #${idx} (4/8)`,
-      detail: 'Trade Crypto Once',
+      detail: target === 1 ? 'Trade Crypto Once' : `Trade Crypto ${target}x`,
       metric: 'exchange',
       progress,
       target,
@@ -1355,8 +1359,10 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 4) {
-    const target = 1;
-    const allDone = state.completedResearch.length >= RESEARCH_NODES.length;
+    const rawTarget = Math.min(3, 1 + Math.floor(diff / 3));
+    const availableFromBase = Math.max(0, RESEARCH_NODES.length - (state.questBaseResearch || 0));
+    const allDone = availableFromBase <= 0;
+    const target = allDone ? 1 : Math.min(rawTarget, availableFromBase);
     const progress = allDone
       ? target
       : Math.max(0, getResearchProgressCount(state) - (state.questBaseResearch || 0));
@@ -1365,7 +1371,11 @@ export function getActiveQuest(state: GameState): ActiveQuest {
       stepInCycle,
       cycleLength: SAT_QUEST_CYCLE_LENGTH,
       title: `SAT #${idx} (5/8)`,
-      detail: allDone ? 'Lab Mastered!' : 'Start 1 Lab Research',
+      detail: allDone
+        ? 'Lab Mastered!'
+        : target === 1
+        ? 'Start 1 Lab Research'
+        : `Start ${target} Lab Research`,
       metric: 'research',
       progress,
       target,
@@ -1375,14 +1385,14 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 5) {
-    const target = 1;
+    const target = Math.min(5, 1 + Math.floor(diff / 2));
     const progress = Math.max(0, getWorkerActionCount(state) - (state.questBaseWorkers || 0));
     return {
       index: idx,
       stepInCycle,
       cycleLength: SAT_QUEST_CYCLE_LENGTH,
       title: `SAT #${idx} (6/8)`,
-      detail: 'Hire or Level 1 Crew',
+      detail: target === 1 ? 'Hire or Level 1 Crew' : `Hire or Level Crew ${target}x`,
       metric: 'workers',
       progress,
       target,
@@ -1392,14 +1402,14 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 6) {
-    const target = 1;
+    const target = Math.min(3, 1 + Math.floor(diff / 4));
     const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
     return {
       index: idx,
       stepInCycle,
       cycleLength: SAT_QUEST_CYCLE_LENGTH,
       title: `SAT #${idx} (7/8)`,
-      detail: 'Watch 1 Rewarded Ad',
+      detail: target === 1 ? 'Watch 1 Rewarded Ad' : `Watch ${target} Rewarded Ads`,
       metric: 'ads',
       progress,
       target,
@@ -1408,7 +1418,7 @@ export function getActiveQuest(state: GameState): ActiveQuest {
       rewardXp: rewardXp + 25,
     };
   }
-  const target = Math.min(150, 20 + tier * 8);
+  const target = Math.min(500, 25 + diff * 20 + tier * 15);
   const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
   return {
     index: idx,

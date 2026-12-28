@@ -20,6 +20,7 @@ import {
 } from './game/admob';
 import { soundEngine } from './game/audio';
 import {
+  classifyFirestoreError,
   createCloudWithdrawalRequest,
   ensureUserProfile,
   fetchUserWithdrawals,
@@ -273,7 +274,7 @@ export default function App() {
   const [tutorialStep, setTutorialStep] = useState(0);
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [cloudStatus, setCloudStatus] = useState<string>('LOCAL ONLY');
+  const [cloudStatus, setCloudStatus] = useState<string>('CONNECTING...');
   const [cloudWithdrawals, setCloudWithdrawals] = useState<CloudWithdrawalDoc[]>([]);
   const [runtimeConfig, setRuntimeConfig] = useState<RuntimeConfig | null>(null);
   const [offlineReport, setOfflineReport] = useState<OfflineEarningsReport | null>(() => {
@@ -380,7 +381,7 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (!u) {
-        setCloudStatus('LOCAL ONLY');
+        setCloudStatus('SIGN IN REQUIRED');
         setCloudWithdrawals([]);
         return;
       }
@@ -393,11 +394,15 @@ export default function App() {
         await ensureUserProfile(u, stateRef.current.playerName);
         const cloudState = await loadCloudSave(u.uid);
         const local = stateRef.current;
-        if (
+        const cloudIsAhead = Boolean(
           cloudState &&
-          (cloudState.lifetimeCoins > local.lifetimeCoins ||
-            cloudState.questIndex > local.questIndex)
-        ) {
+            (cloudState.lifetimeCoins > local.lifetimeCoins ||
+              cloudState.questIndex > local.questIndex ||
+              cloudState.satPoints > local.satPoints ||
+              cloudState.lifetimeSatEarned > local.lifetimeSatEarned)
+        );
+        const activeState = cloudIsAhead && cloudState ? cloudState : local;
+        if (cloudIsAhead && cloudState) {
           setState(cloudState);
           gameRepository.save(cloudState, Date.now());
         } else {
@@ -406,7 +411,7 @@ export default function App() {
         await syncLeaderboardEntry(
           u.uid,
           u.displayName || local.playerName,
-          cloudState && cloudState.lifetimeCoins > local.lifetimeCoins ? cloudState : local
+          activeState
         );
         try {
           const wd = await fetchUserWithdrawals(u.uid);
@@ -415,13 +420,15 @@ export default function App() {
           setCloudWithdrawals([]);
         }
         lastCloudSyncRef.current = Date.now();
-        setCloudStatus('SYNCED');
-      } catch {
-        setCloudStatus('OFFLINE CACHE');
+        setCloudStatus('FIREBASE SYNCED');
+      } catch (err) {
+        const status = classifyFirestoreError(err);
+        setCloudStatus(status);
+        showToast(`Firebase sync issue: ${status}`);
       }
     });
     return () => unsub();
-  }, [isAndroidAuthMode]);
+  }, [isAndroidAuthMode, showToast]);
 
   // Handle Web redirect results & Android Chrome OAuth deep-link callback
   useEffect(() => {
@@ -429,7 +436,7 @@ export default function App() {
     void getRedirectResult(auth)
       .then((res) => {
         if (res) {
-          showToast('Signed in — cloud save active');
+          showToast('Signed in — Firebase cloud save active');
         }
       })
       .catch(() => {
@@ -441,7 +448,7 @@ export default function App() {
       try {
         const cred = GoogleAuthProvider.credential(idToken || null, accessToken || null);
         await signInWithCredential(auth, cred);
-        showToast('Signed in with Google — cloud save active');
+        showToast('Signed in with Google — Firebase cloud save active');
       } catch {
         showToast('Could not verify Google token — please try signing in again');
       }
@@ -453,6 +460,7 @@ export default function App() {
     };
   }, [isAndroidAuthMode, showToast]);
 
+  const cloudSyncTimerRef = useRef<number | null>(null);
   const pushCloudSync = useCallback(async (showMsg: boolean = false) => {
     const u = userRef.current;
     if (!u || !u.emailVerified) return;
@@ -461,13 +469,32 @@ export default function App() {
       await saveToCloud(u.uid, stateRef.current);
       await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
       lastCloudSyncRef.current = Date.now();
-      setCloudStatus('SYNCED');
-      if (showMsg) showToast('Cloud save & leaderboard updated');
-    } catch {
-      setCloudStatus('SYNC RETRY');
-      if (showMsg) showToast('Could not reach cloud save right now');
+      setCloudStatus('FIREBASE SYNCED');
+      if (showMsg) showToast('Firebase cloud save & leaderboard updated');
+    } catch (err) {
+      const status = classifyFirestoreError(err);
+      setCloudStatus(status);
+      if (showMsg) showToast(`Firebase sync failed: ${status}`);
     }
   }, [showToast]);
+
+  const scheduleCloudSync = useCallback(
+    (delayMs: number = 2000) => {
+      if (!userRef.current?.emailVerified) return;
+      if (cloudSyncTimerRef.current) window.clearTimeout(cloudSyncTimerRef.current);
+      cloudSyncTimerRef.current = window.setTimeout(() => {
+        cloudSyncTimerRef.current = null;
+        void pushCloudSync(false);
+      }, delayMs);
+    },
+    [pushCloudSync]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (cloudSyncTimerRef.current) window.clearTimeout(cloudSyncTimerRef.current);
+    };
+  }, []);
 
   const handleSignIn = useCallback(async () => {
     if (window.AndroidNativeAuth?.isAvailable?.()) {
@@ -550,6 +577,9 @@ export default function App() {
 
     const persistNow = () => {
       gameRepository.save(stateRef.current, Date.now());
+      if (document.visibilityState === 'hidden' && userRef.current?.emailVerified) {
+        void pushCloudSync(false);
+      }
     };
     window.addEventListener('beforeunload', persistNow);
     document.addEventListener('visibilitychange', persistNow);
@@ -677,10 +707,11 @@ export default function App() {
       gameRepository.save(next, now);
       if (next.floors[floorId]?.unlocked && !prev.floors[floorId]?.unlocked) {
         showToast(`Floor ${floorId} excavated and online`);
+        scheduleCloudSync();
         maybeShowAdBreak(next);
       }
     },
-    [bumpFloorPulse, maybeShowAdBreak, showToast]
+    [bumpFloorPulse, maybeShowAdBreak, scheduleCloudSync, showToast]
   );
 
   const handleChangeBuyAmount = useCallback((amount: 1 | 10 | 100 | 'max') => {
@@ -696,11 +727,12 @@ export default function App() {
           soundEngine.playClaim();
           showToast(`Exchanged ${symbol} for +${formatNumber(res.coinsReceived)} coins`);
           gameRepository.save(res.state, Date.now());
+          scheduleCloudSync();
         }
         return res.state;
       });
     },
-    [showToast]
+    [scheduleCloudSync, showToast]
   );
 
   const handleExchangeAllCrypto = useCallback(() => {
@@ -726,9 +758,10 @@ export default function App() {
       soundEngine.playClaim();
       setState(next);
       gameRepository.save(next, now);
+      scheduleCloudSync();
       showToast(`Sold ${soldCount} crypto for +${formatNumber(totalCoins)} coins!`);
     }
-  }, [showToast]);
+  }, [scheduleCloudSync, showToast]);
 
   const handleStartResearch = useCallback(
     (researchId: string) => {
@@ -736,10 +769,11 @@ export default function App() {
       setState((prev) => {
         const next = startResearch(prev, researchId, Date.now());
         gameRepository.save(next, Date.now());
+        scheduleCloudSync();
         return next;
       });
     },
-    []
+    [scheduleCloudSync]
   );
 
   const handleInstantResearch = useCallback(() => {
@@ -747,10 +781,11 @@ export default function App() {
     setState((prev) => {
       const next = finishResearchInstantly(prev);
       gameRepository.save(next, Date.now());
+      scheduleCloudSync();
       showToast('Research completed');
       return next;
     });
-  }, [showToast]);
+  }, [scheduleCloudSync, showToast]);
 
   const handleClaimMission = useCallback(
     (missionId: string) => {
@@ -758,11 +793,12 @@ export default function App() {
       setState((prev) => {
         const next = claimMission(prev, missionId, false, Date.now());
         gameRepository.save(next, Date.now());
+        scheduleCloudSync();
         showToast('Mission reward claimed');
         return next;
       });
     },
-    [showToast]
+    [scheduleCloudSync, showToast]
   );
 
   const handleRecruitWorker = useCallback(
@@ -771,11 +807,12 @@ export default function App() {
       setState((prev) => {
         const next = recruitWorker(prev, workerId);
         gameRepository.save(next, Date.now());
+        scheduleCloudSync();
         showToast('Crew member recruited');
         return next;
       });
     },
-    [showToast]
+    [scheduleCloudSync, showToast]
   );
 
   const handleLevelWorker = useCallback((workerId: string) => {
@@ -789,11 +826,12 @@ export default function App() {
       setState((prev) => {
         const next = promoteWorker(prev, workerId);
         gameRepository.save(next, Date.now());
+        scheduleCloudSync();
         showToast('Worker promoted');
         return next;
       });
     },
-    [showToast]
+    [scheduleCloudSync, showToast]
   );
 
   const handleAssignWorker = useCallback((workerId: string, floorId: number | null) => {
@@ -809,19 +847,21 @@ export default function App() {
     const next = performPrestigeReset(prev, now);
     setState(next);
     gameRepository.save(next, now);
+    scheduleCloudSync(500);
     showToast(`Prestige complete: +${earned} Empire Tokens`);
     setActiveTab('mine');
     maybeShowAdBreak(next);
-  }, [maybeShowAdBreak, showToast]);
+  }, [maybeShowAdBreak, scheduleCloudSync, showToast]);
 
   const handleBuyPrestigeUpgrade = useCallback((upgradeId: string) => {
     soundEngine.playUpgrade();
     setState((prev) => {
       const next = buyPrestigeUpgrade(prev, upgradeId);
       gameRepository.save(next, Date.now());
+      scheduleCloudSync();
       return next;
     });
-  }, []);
+  }, [scheduleCloudSync]);
 
   const handlePurchaseOffer = useCallback(
     (offerId: string) => {
@@ -829,11 +869,14 @@ export default function App() {
       setState((prev) => {
         const res = applyShopOffer(prev, offerId, Date.now());
         showToast(res.message);
-        if (res.ok) gameRepository.save(res.state, Date.now());
+        if (res.ok) {
+          gameRepository.save(res.state, Date.now());
+          scheduleCloudSync();
+        }
         return res.state;
       });
     },
-    [showToast]
+    [scheduleCloudSync, showToast]
   );
 
   const handleAdComplete = useCallback(() => {
@@ -928,11 +971,17 @@ export default function App() {
 
   const handleResetSave = useCallback(() => {
     const fresh = gameRepository.reset();
+    stateRef.current = fresh;
     setState(fresh);
     setShowSettings(false);
     setActiveTab('mine');
-    showToast('Game save reset');
-  }, [showToast]);
+    if (userRef.current?.emailVerified) {
+      void pushCloudSync(false);
+      showToast('Local & Firebase cloud save reset');
+    } else {
+      showToast('Game save reset');
+    }
+  }, [pushCloudSync, showToast]);
 
   const handleExportBackup = useCallback(() => {
     const json = gameRepository.exportJson(stateRef.current);
@@ -960,6 +1009,7 @@ export default function App() {
         soundEngine.playClaim();
         setState(res.state);
         gameRepository.save(res.state, now);
+        scheduleCloudSync(500);
         showToast(
           res.cycleCompleted
             ? `SAT Cycle cleared! +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`
@@ -970,7 +1020,7 @@ export default function App() {
         }
       }
     },
-    [maybeShowAdBreak, showToast]
+    [maybeShowAdBreak, scheduleCloudSync, showToast]
   );
 
   const claimableMissionsCount = useMemo(

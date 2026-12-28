@@ -45,7 +45,7 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
   state,
   initialSubTab = 'workers',
   userEmail = null,
-  cloudStatus = 'LOCAL ONLY',
+  cloudStatus = 'SIGN IN REQUIRED',
   onSignIn,
   onSyncNow,
   onOpenLeaderboard,

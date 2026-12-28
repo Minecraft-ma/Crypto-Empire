@@ -420,3 +420,37 @@ test('prestige preserves questBaseCoins equal to lifetimeCoins and save loader c
   assert.equal(loaded.state!.questBaseExchanges, 0);
   assert.equal(loaded.state!.questBaseWorkers, 0);
 });
+
+test('SAT quests scale harder across cycles, unlocked floors, and prestige count', () => {
+  const base = createInitialState(1000);
+  const earlyTap = getActiveQuest({ ...base, questIndex: 1 }).target;
+  const earlyCoins = getActiveQuest({ ...base, questIndex: 2 }).target;
+  const earlyUpgrade = getActiveQuest({ ...base, questIndex: 3 }).target;
+  const earlyTrade = getActiveQuest({ ...base, questIndex: 4 }).target;
+  const earlyCrew = getActiveQuest({ ...base, questIndex: 6 }).target;
+  const earlyAds = getActiveQuest({ ...base, questIndex: 7 }).target;
+  const earlyBoss = getActiveQuest({ ...base, questIndex: 8 }).target;
+
+  const midGame = {
+    ...base,
+    stats: { ...base.stats, totalPrestigeCount: 2 },
+    floors: {
+      ...base.floors,
+      2: { ...base.floors[2], unlocked: true, level: 1 },
+      3: { ...base.floors[3], unlocked: true, level: 1 },
+    },
+  };
+  const laterIdxOffset = 8 * 4; // Cycle 5
+
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 1 + laterIdxOffset }).target > earlyTap);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 2 + laterIdxOffset }).target > earlyCoins);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 3 + laterIdxOffset }).target > earlyUpgrade);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 4 + laterIdxOffset }).target > earlyTrade);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 6 + laterIdxOffset }).target > earlyCrew);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 7 + laterIdxOffset }).target > earlyAds);
+  assert.ok(getActiveQuest({ ...midGame, questIndex: 8 + laterIdxOffset }).target > earlyBoss);
+
+  // Verify Lab research quest never soft-locks when only 1 node remains
+  const nearMaxLab = { ...midGame, questIndex: 5 + laterIdxOffset, questBaseResearch: 15 };
+  assert.ok(getActiveQuest(nearMaxLab).target >= 1);
+});

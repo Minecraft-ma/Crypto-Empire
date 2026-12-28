@@ -40,6 +40,19 @@ export interface CloudWithdrawalDoc {
   createdAtMs: number;
 }
 
+export function classifyFirestoreError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error || '');
+  const lower = raw.toLowerCase();
+  if (lower.includes('quota exceeded')) return 'QUOTA EXCEEDED';
+  if (lower.includes('permission-denied') || lower.includes('insufficient permissions')) {
+    return 'PERMISSION ERROR';
+  }
+  if (lower.includes('offline') || lower.includes('network') || lower.includes('unavailable')) {
+    return 'NETWORK ERROR';
+  }
+  return 'SYNC RETRY';
+}
+
 function sanitizeDisplayName(name: string | null | undefined, fallback: string = 'Miner'): string {
   const cleaned = (name || fallback).trim().replace(/\s+/g, ' ').slice(0, 40);
   return cleaned.length > 0 ? cleaned : fallback;

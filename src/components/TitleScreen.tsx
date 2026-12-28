@@ -77,31 +77,44 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
       <div className="relative z-10 flex flex-col items-center text-center sm:items-start sm:text-left px-5 sm:px-14 lg:px-20 max-w-xl w-full sm:w-auto gap-3">
         <EmpireLogoEmblem className="mb-4 items-center sm:items-start" />
 
-        <button
-          type="button"
-          data-start="true"
-          onClick={onStart}
-          className="game-btn btn-lime w-full max-w-[270px] sm:w-auto px-8 py-4 font-display text-sm sm:text-base tracking-wider whitespace-nowrap min-h-[52px]"
-        >
-          {hasSavedGame ? t(language, 'resume_empire') : t(language, 'start_mining')}
-        </button>
-
         {userEmail ? (
-          <div className="px-3 py-1.5 bg-[#16281A]/90 border border-[#8BF03B]/75 text-[10px] text-[#B8FF7A] font-pixel flex items-center gap-1.5">
-            <Cloud className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate max-w-[230px]">
-              {t(language, 'cloud_synced')} · {userEmail}
-            </span>
-          </div>
+          <>
+            <button
+              type="button"
+              data-start="true"
+              onClick={onStart}
+              className="game-btn btn-lime w-full max-w-[270px] sm:w-auto px-8 py-4 font-display text-sm sm:text-base tracking-wider whitespace-nowrap min-h-[52px]"
+            >
+              {hasSavedGame ? t(language, 'resume_empire') : t(language, 'start_mining')}
+            </button>
+
+            <div className="px-3 py-1.5 bg-[#16281A]/90 border border-[#8BF03B]/75 text-[10px] text-[#B8FF7A] font-pixel flex items-center gap-1.5">
+              <Cloud className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate max-w-[230px]">
+                {t(language, 'cloud_synced')} · {userEmail}
+              </span>
+            </div>
+          </>
         ) : (
-          <button
-            type="button"
-            onClick={onSignIn}
-            className="game-btn btn-cream w-full max-w-[270px] sm:w-auto px-5 h-10 text-[10px] font-pixel font-bold flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <Cloud className="w-3.5 h-3.5 shrink-0" />
-            <span>{t(language, 'sign_in_cloud')}</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="game-btn btn-lime w-full max-w-[290px] sm:w-auto px-7 py-4 font-display text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 whitespace-nowrap min-h-[52px]"
+            >
+              <Cloud className="w-4 h-4 shrink-0" />
+              <span>{t(language, 'sign_in_cloud')}</span>
+            </button>
+
+            <button
+              type="button"
+              data-start="true"
+              onClick={onStart}
+              className="game-btn btn-cream w-full max-w-[290px] sm:w-auto px-5 h-9 text-[9px] font-pixel font-bold opacity-90 whitespace-nowrap"
+            >
+              {t(language, 'play_offline_fallback')}
+            </button>
+          </>
         )}
 
         <PWAInstallButton className="w-full max-w-[270px] sm:w-auto" />

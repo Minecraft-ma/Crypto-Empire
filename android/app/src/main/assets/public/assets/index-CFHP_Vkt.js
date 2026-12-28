@@ -52785,10 +52785,13 @@ function getActiveQuest(state) {
 	const slot = (idx - 1) % 8;
 	const stepInCycle = slot + 1;
 	const tier = Math.floor((idx - 1) / 8);
-	const rewardCoins = Math.round(75 * Math.pow(1.45, Math.min(tier, 20)));
-	const rewardXp = 25 + Math.min(tier * 10, 120);
+	const floorsBonus = Math.max(0, getUnlockedFloorCount(state) - 1);
+	const prestigeBonus = Math.min(20, Math.max(0, state.stats.totalPrestigeCount || 0));
+	const diff = tier + Math.floor(floorsBonus / 2) + prestigeBonus;
+	const rewardCoins = Math.round(75 * Math.pow(1.65, Math.min(diff, 22)));
+	const rewardXp = 25 + Math.min(diff * 12, 160);
 	if (slot === 0) {
-		const target = Math.min(120, 10 + tier * 5);
+		const target = Math.min(350, 12 + diff * 12 + tier * 8);
 		const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
 		return {
 			index: idx,
@@ -52805,7 +52808,7 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 1) {
-		const target = Math.max(60, Math.round(60 * Math.pow(1.85, Math.min(tier, 24))));
+		const target = Math.max(80, Math.round(80 * Math.pow(2.35, Math.min(diff, 24))));
 		const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
 		return {
 			index: idx,
@@ -52822,7 +52825,7 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 2) {
-		const target = Math.min(25, 3 + tier * 2);
+		const target = Math.min(60, 3 + diff * 3 + tier * 2);
 		const progress = Math.max(0, state.stats.totalUpgradesBought - (state.questBaseUpgrades || 0));
 		return {
 			index: idx,
@@ -52839,14 +52842,14 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 3) {
-		const target = 1;
+		const target = Math.min(6, 1 + Math.floor(diff / 2));
 		const progress = Math.max(0, state.stats.totalCryptoExchanged - (state.questBaseExchanges || 0));
 		return {
 			index: idx,
 			stepInCycle,
 			cycleLength: 8,
 			title: `SAT #${idx} (4/8)`,
-			detail: "Trade Crypto Once",
+			detail: target === 1 ? "Trade Crypto Once" : `Trade Crypto ${target}x`,
 			metric: "exchange",
 			progress,
 			target,
@@ -52856,15 +52859,17 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 4) {
-		const target = 1;
-		const allDone = state.completedResearch.length >= RESEARCH_NODES.length;
+		const rawTarget = Math.min(3, 1 + Math.floor(diff / 3));
+		const availableFromBase = Math.max(0, RESEARCH_NODES.length - (state.questBaseResearch || 0));
+		const allDone = availableFromBase <= 0;
+		const target = allDone ? 1 : Math.min(rawTarget, availableFromBase);
 		const progress = allDone ? target : Math.max(0, getResearchProgressCount(state) - (state.questBaseResearch || 0));
 		return {
 			index: idx,
 			stepInCycle,
 			cycleLength: 8,
 			title: `SAT #${idx} (5/8)`,
-			detail: allDone ? "Lab Mastered!" : "Start 1 Lab Research",
+			detail: allDone ? "Lab Mastered!" : target === 1 ? "Start 1 Lab Research" : `Start ${target} Lab Research`,
 			metric: "research",
 			progress,
 			target,
@@ -52874,14 +52879,14 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 5) {
-		const target = 1;
+		const target = Math.min(5, 1 + Math.floor(diff / 2));
 		const progress = Math.max(0, getWorkerActionCount(state) - (state.questBaseWorkers || 0));
 		return {
 			index: idx,
 			stepInCycle,
 			cycleLength: 8,
 			title: `SAT #${idx} (6/8)`,
-			detail: "Hire or Level 1 Crew",
+			detail: target === 1 ? "Hire or Level 1 Crew" : `Hire or Level Crew ${target}x`,
 			metric: "workers",
 			progress,
 			target,
@@ -52891,14 +52896,14 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 6) {
-		const target = 1;
+		const target = Math.min(3, 1 + Math.floor(diff / 4));
 		const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
 		return {
 			index: idx,
 			stepInCycle,
 			cycleLength: 8,
 			title: `SAT #${idx} (7/8)`,
-			detail: "Watch 1 Rewarded Ad",
+			detail: target === 1 ? "Watch 1 Rewarded Ad" : `Watch ${target} Rewarded Ads`,
 			metric: "ads",
 			progress,
 			target,
@@ -52907,7 +52912,7 @@ function getActiveQuest(state) {
 			rewardXp: rewardXp + 25
 		};
 	}
-	const target = Math.min(150, 20 + tier * 8);
+	const target = Math.min(500, 25 + diff * 20 + tier * 15);
 	const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
 	return {
 		index: idx,
@@ -53089,6 +53094,13 @@ function grantAdMobReward(state, rewardType, nowMs = Date.now()) {
 	};
 }
 // src/game/cloudRepository.ts
+function classifyFirestoreError(error) {
+	const lower = (error instanceof Error ? error.message : String(error || "")).toLowerCase();
+	if (lower.includes("quota exceeded")) return "QUOTA EXCEEDED";
+	if (lower.includes("permission-denied") || lower.includes("insufficient permissions")) return "PERMISSION ERROR";
+	if (lower.includes("offline") || lower.includes("network") || lower.includes("unavailable")) return "NETWORK ERROR";
+	return "SYNC RETRY";
+}
 function sanitizeDisplayName(name, fallback = "Miner") {
 	const cleaned = (name || fallback).trim().replace(/\s+/g, " ").slice(0, 40);
 	return cleaned.length > 0 ? cleaned : fallback;
@@ -54392,6 +54404,7 @@ var TRANSLATIONS = {
 		start_mining: "START MINING",
 		resume_empire: "RESUME EMPIRE",
 		sign_in_cloud: "SIGN IN FOR CLOUD SAVE",
+		play_offline_fallback: "Continue without Cloud Sync",
 		cloud_synced: "CLOUD SYNCED",
 		coins: "COINS",
 		gems: "GEMS",
@@ -54464,6 +54477,7 @@ var TRANSLATIONS = {
 		start_mining: "COMMENCER À MINER",
 		resume_empire: "REPRENDRE L’EMPIRE",
 		sign_in_cloud: "CONNEXION GOOGLE CLOUD",
+		play_offline_fallback: "Continuer sans Cloud Firebase",
 		cloud_synced: "SYNCHRONISÉ",
 		coins: "PIÈCES",
 		gems: "GEMMES",
@@ -54536,6 +54550,7 @@ var TRANSLATIONS = {
 		start_mining: "EMPEZAR A MINAR",
 		resume_empire: "CONTINUAR IMPERIO",
 		sign_in_cloud: "CONECTAR GOOGLE CLOUD",
+		play_offline_fallback: "Seguir sin sincronización Cloud",
 		cloud_synced: "SINCRONIZADO",
 		coins: "MONEDAS",
 		gems: "GEMAS",
@@ -54608,6 +54623,7 @@ var TRANSLATIONS = {
 		start_mining: "MINING STARTEN",
 		resume_empire: "IMPERIUM FORTSETZEN",
 		sign_in_cloud: "GOOGLE CLOUD LOGIN",
+		play_offline_fallback: "Ohne Cloud-Sync fortfahren",
 		cloud_synced: "SYNCHRONISIERT",
 		coins: "MÜNZEN",
 		gems: "JUWELEN",
@@ -54680,6 +54696,7 @@ var TRANSLATIONS = {
 		start_mining: "COMEÇAR A MINAR",
 		resume_empire: "RETOMAR IMPÉRIO",
 		sign_in_cloud: "ENTRAR COM GOOGLE",
+		play_offline_fallback: "Continuar sem Cloud Sync",
 		cloud_synced: "SINCRONIZADO",
 		coins: "MOEDAS",
 		gems: "GEMAS",
@@ -55452,64 +55469,11 @@ function EmpireLogoEmblem({ className = "w-80" }) {
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center gap-2.5 sm:gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "w-11 h-11 sm:w-14 sm:h-14 bg-[#2C2014] border-2 sm:border-3 border-[#140C05] shadow-[inset_2px_2px_0_#FFE380,inset_-2px_-2px_0_#A66D14] flex items-center justify-center shrink-0",
-					children: /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
-						viewBox: "0 0 12 12",
-						className: "w-8 h-8 sm:w-10 sm:h-10 pixelated",
-						"aria-hidden": "true",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "2",
-								y: "8",
-								width: "2",
-								height: "2",
-								fill: "#8C6239"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "4",
-								y: "6",
-								width: "2",
-								height: "2",
-								fill: "#8C6239"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "6",
-								y: "4",
-								width: "2",
-								height: "2",
-								fill: "#B88E56"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "4",
-								y: "2",
-								width: "5",
-								height: "2",
-								fill: "#FFE066"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "8",
-								y: "3",
-								width: "2",
-								height: "5",
-								fill: "#F2A922"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "7",
-								y: "2",
-								width: "2",
-								height: "1",
-								fill: "#FFF9D6"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
-								x: "2",
-								y: "2",
-								width: "2",
-								height: "1",
-								fill: "#F2A922"
-							})
-						]
-					})
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+					src: "/logo.png",
+					alt: "Crypto Empire Logo",
+					referrerPolicy: "no-referrer",
+					className: "w-14 h-14 sm:w-20 sm:h-20 rounded-md border-2 sm:border-3 border-[#140C05] shadow-[0_4px_0_#140C05,0_0_16px_rgba(255,214,70,0.45)] object-cover shrink-0 pixelated"
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "font-display text-2xl sm:text-5xl text-[#FFF9E6] leading-none drop-shadow-[3px_3px_0_#1A1006]",
 					children: "CRYPTO"
@@ -55537,7 +55501,7 @@ var RARITY_COLOR = {
 	epic: "#F472B6",
 	legendary: "#FBBF24"
 };
-var EmpireView = ({ state, initialSubTab = "workers", userEmail = null, cloudStatus = "LOCAL ONLY", onSignIn, onSyncNow, onOpenLeaderboard, onRecruitWorker, onLevelWorker, onPromoteWorker, onAssignWorker, onPrestigeConfirm, onBuyPrestigeUpgrade }) => {
+var EmpireView = ({ state, initialSubTab = "workers", userEmail = null, cloudStatus = "SIGN IN REQUIRED", onSignIn, onSyncNow, onOpenLeaderboard, onRecruitWorker, onLevelWorker, onPromoteWorker, onAssignWorker, onPrestigeConfirm, onBuyPrestigeUpgrade }) => {
 	const [subTab, setSubTab] = import_react$1.useState(initialSubTab);
 	const [showPrestigeDialog, setShowPrestigeDialog] = import_react$1.useState(false);
 	const unlockedFloors = FLOORS.filter((f) => state.floors[f.id]?.unlocked);
@@ -59574,14 +59538,13 @@ var TitleScreen = ({ hasSavedGame, userEmail, language = "auto", onStart, onSign
 				className: "relative z-10 flex flex-col items-center text-center sm:items-start sm:text-left px-5 sm:px-14 lg:px-20 max-w-xl w-full sm:w-auto gap-3",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx(EmpireLogoEmblem, { className: "mb-4 items-center sm:items-start" }),
-					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					userEmail ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						"data-start": "true",
 						onClick: onStart,
 						className: "game-btn btn-lime w-full max-w-[270px] sm:w-auto px-8 py-4 font-display text-sm sm:text-base tracking-wider whitespace-nowrap min-h-[52px]",
 						children: hasSavedGame ? t(language, "resume_empire") : t(language, "start_mining")
-					}),
-					userEmail ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "px-3 py-1.5 bg-[#16281A]/90 border border-[#8BF03B]/75 text-[10px] text-[#B8FF7A] font-pixel flex items-center gap-1.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cloud, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "truncate max-w-[230px]",
@@ -59591,12 +59554,18 @@ var TitleScreen = ({ hasSavedGame, userEmail, language = "auto", onStart, onSign
 								userEmail
 							]
 						})]
-					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onSignIn,
-						className: "game-btn btn-cream w-full max-w-[270px] sm:w-auto px-5 h-10 text-[10px] font-pixel font-bold flex items-center justify-center gap-2 whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cloud, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(language, "sign_in_cloud") })]
-					}),
+						className: "game-btn btn-lime w-full max-w-[290px] sm:w-auto px-7 py-4 font-display text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 whitespace-nowrap min-h-[52px]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cloud, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(language, "sign_in_cloud") })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						"data-start": "true",
+						onClick: onStart,
+						className: "game-btn btn-cream w-full max-w-[290px] sm:w-auto px-5 h-9 text-[9px] font-pixel font-bold opacity-90 whitespace-nowrap",
+						children: t(language, "play_offline_fallback")
+					})] }),
 					/* @__PURE__ */ import_jsx_runtime.jsx(PWAInstallButton, { className: "w-full max-w-[270px] sm:w-auto" })
 				]
 			})
@@ -60762,7 +60731,7 @@ function App() {
 	const [tutorialStep, setTutorialStep] = import_react$1.useState(0);
 	const [apkUpdate, setApkUpdate] = import_react$1.useState(null);
 	const [user, setUser] = import_react$1.useState(null);
-	const [cloudStatus, setCloudStatus] = import_react$1.useState("LOCAL ONLY");
+	const [cloudStatus, setCloudStatus] = import_react$1.useState("CONNECTING...");
 	const [cloudWithdrawals, setCloudWithdrawals] = import_react$1.useState([]);
 	const [runtimeConfig, setRuntimeConfig] = import_react$1.useState(null);
 	const [offlineReport, setOfflineReport] = import_react$1.useState(() => {
@@ -60830,7 +60799,7 @@ function App() {
 		const unsub = onAuthStateChanged(auth, async (u) => {
 			setUser(u);
 			if (!u) {
-				setCloudStatus("LOCAL ONLY");
+				setCloudStatus("SIGN IN REQUIRED");
 				setCloudWithdrawals([]);
 				return;
 			}
@@ -60843,11 +60812,13 @@ function App() {
 				await ensureUserProfile(u, stateRef.current.playerName);
 				const cloudState = await loadCloudSave(u.uid);
 				const local = stateRef.current;
-				if (cloudState && (cloudState.lifetimeCoins > local.lifetimeCoins || cloudState.questIndex > local.questIndex)) {
+				const cloudIsAhead = Boolean(cloudState && (cloudState.lifetimeCoins > local.lifetimeCoins || cloudState.questIndex > local.questIndex || cloudState.satPoints > local.satPoints || cloudState.lifetimeSatEarned > local.lifetimeSatEarned));
+				const activeState = cloudIsAhead && cloudState ? cloudState : local;
+				if (cloudIsAhead && cloudState) {
 					setState(cloudState);
 					gameRepository.save(cloudState, Date.now());
 				} else await saveToCloud(u.uid, local);
-				await syncLeaderboardEntry(u.uid, u.displayName || local.playerName, cloudState && cloudState.lifetimeCoins > local.lifetimeCoins ? cloudState : local);
+				await syncLeaderboardEntry(u.uid, u.displayName || local.playerName, activeState);
 				try {
 					const wd = await fetchUserWithdrawals(u.uid);
 					setCloudWithdrawals(wd);
@@ -60855,23 +60826,25 @@ function App() {
 					setCloudWithdrawals([]);
 				}
 				lastCloudSyncRef.current = Date.now();
-				setCloudStatus("SYNCED");
-			} catch {
-				setCloudStatus("OFFLINE CACHE");
+				setCloudStatus("FIREBASE SYNCED");
+			} catch (err) {
+				const status = classifyFirestoreError(err);
+				setCloudStatus(status);
+				showToast(`Firebase sync issue: ${status}`);
 			}
 		});
 		return () => unsub();
-	}, [isAndroidAuthMode]);
+	}, [isAndroidAuthMode, showToast]);
 	import_react$1.useEffect(() => {
 		if (isAndroidAuthMode) return;
 		getRedirectResult(auth).then((res) => {
-			if (res) showToast("Signed in — cloud save active");
+			if (res) showToast("Signed in — Firebase cloud save active");
 		}).catch(() => {});
 		window.__onNativeGoogleAuth = async (idToken, accessToken) => {
 			if (!idToken && !accessToken) return;
 			try {
 				await signInWithCredential(auth, GoogleAuthProvider.credential(idToken || null, accessToken || null));
-				showToast("Signed in with Google — cloud save active");
+				showToast("Signed in with Google — Firebase cloud save active");
 			} catch {
 				showToast("Could not verify Google token — please try signing in again");
 			}
@@ -60881,6 +60854,7 @@ function App() {
 			delete window.__onNativeGoogleAuth;
 		};
 	}, [isAndroidAuthMode, showToast]);
+	const cloudSyncTimerRef = import_react$1.useRef(null);
 	const pushCloudSync = import_react$1.useCallback(async (showMsg = false) => {
 		const u = userRef.current;
 		if (!u || !u.emailVerified) return;
@@ -60889,13 +60863,27 @@ function App() {
 			await saveToCloud(u.uid, stateRef.current);
 			await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
 			lastCloudSyncRef.current = Date.now();
-			setCloudStatus("SYNCED");
-			if (showMsg) showToast("Cloud save & leaderboard updated");
-		} catch {
-			setCloudStatus("SYNC RETRY");
-			if (showMsg) showToast("Could not reach cloud save right now");
+			setCloudStatus("FIREBASE SYNCED");
+			if (showMsg) showToast("Firebase cloud save & leaderboard updated");
+		} catch (err) {
+			const status = classifyFirestoreError(err);
+			setCloudStatus(status);
+			if (showMsg) showToast(`Firebase sync failed: ${status}`);
 		}
 	}, [showToast]);
+	const scheduleCloudSync = import_react$1.useCallback((delayMs = 2e3) => {
+		if (!userRef.current?.emailVerified) return;
+		if (cloudSyncTimerRef.current) window.clearTimeout(cloudSyncTimerRef.current);
+		cloudSyncTimerRef.current = window.setTimeout(() => {
+			cloudSyncTimerRef.current = null;
+			pushCloudSync(false);
+		}, delayMs);
+	}, [pushCloudSync]);
+	import_react$1.useEffect(() => {
+		return () => {
+			if (cloudSyncTimerRef.current) window.clearTimeout(cloudSyncTimerRef.current);
+		};
+	}, []);
 	const handleSignIn = import_react$1.useCallback(async () => {
 		if (window.AndroidNativeAuth?.isAvailable?.()) {
 			window.AndroidNativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
@@ -60955,6 +60943,7 @@ function App() {
 		}, 5e3);
 		const persistNow = () => {
 			gameRepository.save(stateRef.current, Date.now());
+			if (document.visibilityState === "hidden" && userRef.current?.emailVerified) pushCloudSync(false);
 		};
 		window.addEventListener("beforeunload", persistNow);
 		document.addEventListener("visibilitychange", persistNow);
@@ -61059,11 +61048,13 @@ function App() {
 		gameRepository.save(next, now);
 		if (next.floors[floorId]?.unlocked && !prev.floors[floorId]?.unlocked) {
 			showToast(`Floor ${floorId} excavated and online`);
+			scheduleCloudSync();
 			maybeShowAdBreak(next);
 		}
 	}, [
 		bumpFloorPulse,
 		maybeShowAdBreak,
+		scheduleCloudSync,
 		showToast
 	]);
 	const handleChangeBuyAmount = import_react$1.useCallback((amount) => {
@@ -61083,10 +61074,11 @@ function App() {
 				soundEngine.playClaim();
 				showToast(`Exchanged ${symbol} for +${formatNumber(res.coinsReceived)} coins`);
 				gameRepository.save(res.state, Date.now());
+				scheduleCloudSync();
 			}
 			return res.state;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleExchangeAllCrypto = import_react$1.useCallback(() => {
 		const now = Date.now();
 		let next = stateRef.current;
@@ -61107,44 +61099,49 @@ function App() {
 			soundEngine.playClaim();
 			setState(next);
 			gameRepository.save(next, now);
+			scheduleCloudSync();
 			showToast(`Sold ${soldCount} crypto for +${formatNumber(totalCoins)} coins!`);
 		}
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleStartResearch = import_react$1.useCallback((researchId) => {
 		soundEngine.playClick();
 		setState((prev) => {
 			const next = startResearch(prev, researchId, Date.now());
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			return next;
 		});
-	}, []);
+	}, [scheduleCloudSync]);
 	const handleInstantResearch = import_react$1.useCallback(() => {
 		soundEngine.playUpgrade();
 		setState((prev) => {
 			const next = finishResearchInstantly(prev);
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			showToast("Research completed");
 			return next;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleClaimMission = import_react$1.useCallback((missionId) => {
 		soundEngine.playClaim();
 		setState((prev) => {
 			const next = claimMission(prev, missionId, false, Date.now());
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			showToast("Mission reward claimed");
 			return next;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleRecruitWorker = import_react$1.useCallback((workerId) => {
 		soundEngine.playUpgrade();
 		setState((prev) => {
 			const next = recruitWorker(prev, workerId);
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			showToast("Crew member recruited");
 			return next;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleLevelWorker = import_react$1.useCallback((workerId) => {
 		soundEngine.playUpgrade();
 		setState((prev) => levelUpWorker(prev, workerId));
@@ -61154,10 +61151,11 @@ function App() {
 		setState((prev) => {
 			const next = promoteWorker(prev, workerId);
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			showToast("Worker promoted");
 			return next;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleAssignWorker = import_react$1.useCallback((workerId, floorId) => {
 		soundEngine.playClick();
 		setState((prev) => assignWorkerToFloor(prev, workerId, floorId));
@@ -61170,27 +61168,36 @@ function App() {
 		const next = performPrestigeReset(prev, now);
 		setState(next);
 		gameRepository.save(next, now);
+		scheduleCloudSync(500);
 		showToast(`Prestige complete: +${earned} Empire Tokens`);
 		setActiveTab("mine");
 		maybeShowAdBreak(next);
-	}, [maybeShowAdBreak, showToast]);
+	}, [
+		maybeShowAdBreak,
+		scheduleCloudSync,
+		showToast
+	]);
 	const handleBuyPrestigeUpgrade = import_react$1.useCallback((upgradeId) => {
 		soundEngine.playUpgrade();
 		setState((prev) => {
 			const next = buyPrestigeUpgrade(prev, upgradeId);
 			gameRepository.save(next, Date.now());
+			scheduleCloudSync();
 			return next;
 		});
-	}, []);
+	}, [scheduleCloudSync]);
 	const handlePurchaseOffer = import_react$1.useCallback((offerId) => {
 		soundEngine.playClaim();
 		setState((prev) => {
 			const res = applyShopOffer(prev, offerId, Date.now());
 			showToast(res.message);
-			if (res.ok) gameRepository.save(res.state, Date.now());
+			if (res.ok) {
+				gameRepository.save(res.state, Date.now());
+				scheduleCloudSync();
+			}
 			return res.state;
 		});
-	}, [showToast]);
+	}, [scheduleCloudSync, showToast]);
 	const handleAdComplete = import_react$1.useCallback(() => {
 		if (!pendingAd) return;
 		const now = Date.now();
@@ -61271,11 +61278,15 @@ function App() {
 	}, [offlineReport]);
 	const handleResetSave = import_react$1.useCallback(() => {
 		const fresh = gameRepository.reset();
+		stateRef.current = fresh;
 		setState(fresh);
 		setShowSettings(false);
 		setActiveTab("mine");
-		showToast("Game save reset");
-	}, [showToast]);
+		if (userRef.current?.emailVerified) {
+			pushCloudSync(false);
+			showToast("Local & Firebase cloud save reset");
+		} else showToast("Game save reset");
+	}, [pushCloudSync, showToast]);
 	const handleExportBackup = import_react$1.useCallback(() => {
 		const json = gameRepository.exportJson(stateRef.current);
 		const blob = new Blob([json], { type: "application/json" });
@@ -61303,10 +61314,15 @@ function App() {
 			soundEngine.playClaim();
 			setState(res.state);
 			gameRepository.save(res.state, now);
+			scheduleCloudSync(500);
 			showToast(res.cycleCompleted ? `SAT Cycle cleared! +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!` : `Quest cleared: +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`);
 			if (res.cycleCompleted) maybeShowAdBreak(res.state);
 		}
-	}, [maybeShowAdBreak, showToast]);
+	}, [
+		maybeShowAdBreak,
+		scheduleCloudSync,
+		showToast
+	]);
 	const claimableMissionsCount = import_react$1.useMemo(() => MISSIONS.filter((m) => !state.claimedMissions.includes(m.id) && getMissionProgress(state, m) >= m.target).length, [state]);
 	const hasCryptoReadyToSell = import_react$1.useMemo(() => {
 		const unlockedCount = getUnlockedFloorCount(state);
