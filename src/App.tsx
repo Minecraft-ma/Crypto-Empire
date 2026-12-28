@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   browserPopupRedirectResolver,
+  getRedirectResult,
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
+  type UserCredential,
 } from 'firebase/auth';
 import {
   canShowInterstitial,
@@ -87,7 +92,140 @@ interface PendingAd {
   missionId?: string;
 }
 
+declare global {
+  interface Window {
+    AndroidNativeAuth?: {
+      isAvailable?: () => boolean;
+      openBrowserSignIn?: (authUrl: string) => void;
+      consumePendingToken?: () => void;
+    };
+    __onNativeGoogleAuth?: (idToken: string, accessToken: string) => void;
+  }
+}
+
+const DEFAULT_ANDROID_AUTH_WEB_ORIGIN =
+  'https://ais-pre-iqik22gpitrerwidms5ym2-198496768198.europe-west2.run.app';
+
+function getAndroidAuthUrl(): string {
+  if (typeof window !== 'undefined' && window.location.origin.startsWith('https://')) {
+    return `${window.location.origin}/?android_auth=1`;
+  }
+  return `${DEFAULT_ANDROID_AUTH_WEB_ORIGIN}/?android_auth=1`;
+}
+
+function buildNativeAuthDeepLink(res: UserCredential): string | null {
+  const cred = GoogleAuthProvider.credentialFromResult(res);
+  const idToken = cred?.idToken || '';
+  const accessToken = cred?.accessToken || '';
+  if (!idToken) return null;
+  return `com.cryptoempire.tycoon://auth?id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
+}
+
+const AndroidOAuthHandoff: React.FC = () => {
+  const [status, setStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [deepLink, setDeepLink] = useState<string | null>(null);
+
+  const finishWithResult = useCallback((res: UserCredential) => {
+    const link = buildNativeAuthDeepLink(res);
+    if (!link) {
+      setStatus('error');
+      setErrorMsg('Google did not return an ID token. Please try signing in again.');
+      return;
+    }
+    setDeepLink(link);
+    setStatus('done');
+    window.location.href = link;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getRedirectResult(auth)
+      .then((res) => {
+        if (active && res) {
+          finishWithResult(res);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setStatus('error');
+        setErrorMsg(err instanceof Error ? err.message : 'Redirect sign-in failed');
+      });
+    return () => {
+      active = false;
+    };
+  }, [finishWithResult]);
+
+  const startGoogle = async () => {
+    setStatus('working');
+    setErrorMsg(null);
+    try {
+      const res = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
+      finishWithResult(res);
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+        return;
+      }
+      setStatus('error');
+      setErrorMsg(err instanceof Error ? err.message : 'Google sign-in failed');
+    }
+  };
+
+  return (
+    <div className="w-full h-full bg-[#0B1220] text-[#F1F5F9] flex items-center justify-center p-5 font-sans">
+      <div className="w-full max-w-sm rounded-xl bg-[#0F172A] border border-[#1E293B] p-6 space-y-4 shadow-2xl text-center">
+        <h1 className="text-lg font-bold text-white">Crypto Empire — Google Sign-In</h1>
+        <p className="text-xs text-slate-300 leading-relaxed">
+          Sign in with Google here to securely send your verified session back to the Crypto Empire Android app.
+        </p>
+
+        {deepLink ? (
+          <div className="space-y-3">
+            <div className="text-xs text-emerald-400 font-medium">
+              Google Sign-In verified! Returning to Crypto Empire...
+            </div>
+            <a
+              href={deepLink}
+              className="block w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
+            >
+              Open Crypto Empire App
+            </a>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={status === 'working'}
+            onClick={() => void startGoogle()}
+            className="w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+          >
+            {status === 'working' ? 'Connecting to Google...' : 'Continue with Google'}
+          </button>
+        )}
+
+        {errorMsg && (
+          <div className="text-xs text-rose-400 bg-rose-950/50 border border-rose-900 rounded p-2">
+            {errorMsg}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function App() {
+  const isAndroidAuthMode = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('android_auth') === '1';
+    } catch {
+      return false;
+    }
+  }, []);
+
   const initialLoad = useMemo(() => gameRepository.load(), []);
   const autostart = useMemo(() => {
     try {
@@ -195,6 +333,7 @@ export default function App() {
 
   // Firebase Auth listener & initial cloud hydration
   useEffect(() => {
+    if (isAndroidAuthMode) return;
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (!u) {
@@ -221,9 +360,17 @@ export default function App() {
         } else {
           await saveToCloud(u.uid, local);
         }
-        await syncLeaderboardEntry(u.uid, u.displayName || local.playerName, cloudState && cloudState.lifetimeCoins > local.lifetimeCoins ? cloudState : local);
-        const wd = await fetchUserWithdrawals(u.uid);
-        setCloudWithdrawals(wd);
+        await syncLeaderboardEntry(
+          u.uid,
+          u.displayName || local.playerName,
+          cloudState && cloudState.lifetimeCoins > local.lifetimeCoins ? cloudState : local
+        );
+        try {
+          const wd = await fetchUserWithdrawals(u.uid);
+          setCloudWithdrawals(wd);
+        } catch {
+          setCloudWithdrawals([]);
+        }
         lastCloudSyncRef.current = Date.now();
         setCloudStatus('SYNCED');
       } catch {
@@ -231,7 +378,37 @@ export default function App() {
       }
     });
     return () => unsub();
-  }, []);
+  }, [isAndroidAuthMode]);
+
+  // Handle Web redirect results & Android Chrome OAuth deep-link callback
+  useEffect(() => {
+    if (isAndroidAuthMode) return;
+    void getRedirectResult(auth)
+      .then((res) => {
+        if (res) {
+          showToast('Signed in — cloud save active');
+        }
+      })
+      .catch(() => {
+        // Ignore stale redirect errors on normal loads
+      });
+
+    window.__onNativeGoogleAuth = async (idToken: string, accessToken: string) => {
+      if (!idToken && !accessToken) return;
+      try {
+        const cred = GoogleAuthProvider.credential(idToken || null, accessToken || null);
+        await signInWithCredential(auth, cred);
+        showToast('Signed in with Google — cloud save active');
+      } catch {
+        showToast('Could not verify Google token — please try signing in again');
+      }
+    };
+
+    window.AndroidNativeAuth?.consumePendingToken?.();
+    return () => {
+      delete window.__onNativeGoogleAuth;
+    };
+  }, [isAndroidAuthMode, showToast]);
 
   const pushCloudSync = useCallback(async (showMsg: boolean = false) => {
     const u = userRef.current;
@@ -250,6 +427,11 @@ export default function App() {
   }, [showToast]);
 
   const handleSignIn = useCallback(async () => {
+    if (window.AndroidNativeAuth?.isAvailable?.()) {
+      window.AndroidNativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
+      showToast('Complete Google Sign-In in your browser...');
+      return;
+    }
     try {
       await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
       showToast('Signed in — cloud save active');
@@ -258,10 +440,17 @@ export default function App() {
         typeof err === 'object' && err !== null && 'code' in err
           ? String((err as { code?: unknown }).code || '')
           : '';
-      if (isNativeAndroidUpdaterAvailable() || code === 'auth/unauthorized-domain') {
-        showToast(
-          'Add "localhost" in Firebase Authorized Domains or sign in via Web/PWA to sync'
-        );
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+          return;
+        } catch {
+          showToast('Google Sign-In redirect failed');
+          return;
+        }
+      }
+      if (code === 'auth/unauthorized-domain') {
+        showToast('Domain not authorized in Firebase Auth settings');
       } else {
         showToast('Sign-in cancelled or blocked');
       }
@@ -281,6 +470,11 @@ export default function App() {
   useEffect(() => {
     document.body.dataset.state = screen;
   }, [screen]);
+
+  // Sync active HUD theme globally so top bar, bottom dock, panels & modals restyle immediately
+  useEffect(() => {
+    document.documentElement.dataset.hudTheme = state.settings.activeTheme;
+  }, [state.settings.activeTheme]);
 
   // Sync audio settings
   useEffect(() => {
@@ -686,6 +880,24 @@ export default function App() {
     showToast('Backup file downloaded');
   }, [showToast]);
 
+  const handleClaimQuest = useCallback(
+    (doubled: boolean) => {
+      if (doubled) {
+        setPendingAd({ mode: 'rewarded', placement: 'quest_double' });
+        return;
+      }
+      const now = Date.now();
+      const res = claimActiveQuest(stateRef.current, false, now);
+      if (res.satGained > 0) {
+        soundEngine.playClaim();
+        setState(res.state);
+        gameRepository.save(res.state, now);
+        showToast(`Quest cleared: +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`);
+      }
+    },
+    [showToast]
+  );
+
   const claimableMissionsCount = useMemo(
     () =>
       MISSIONS.filter(
@@ -698,11 +910,16 @@ export default function App() {
 
   const canPrestige = calculatePrestigeTokensEarned(state) > 0;
 
+  if (isAndroidAuthMode) {
+    return <AndroidOAuthHandoff />;
+  }
+
   if (screen === 'title') {
     return (
       <TitleScreen
         hasSavedGame={initialLoad.restoredFromSave}
         userEmail={user?.email || null}
+        language={state.settings.language}
         onStart={handleStartGame}
         onSignIn={() => void handleSignIn()}
       />
@@ -711,6 +928,7 @@ export default function App() {
 
   return (
     <div
+      data-hud-theme={state.settings.activeTheme}
       className={`w-full h-full flex flex-col overflow-hidden bg-[#324254] ${
         nativeBannerHeight > 0 ? 'pb-[50px]' : ''
       }`}
@@ -749,20 +967,7 @@ export default function App() {
             onOpenShop={() => setActiveTab('shop')}
             onOpenCashOut={() => setShowCashOut(true)}
             onOpenLeaderboard={() => setShowLeaderboard(true)}
-            onClaimQuest={(doubled) => {
-              if (doubled) {
-                setPendingAd({ mode: 'rewarded', placement: 'quest_double' });
-                return;
-              }
-              const now = Date.now();
-              const res = claimActiveQuest(stateRef.current, false, now);
-              if (res.satGained > 0) {
-                soundEngine.playClaim();
-                setState(res.state);
-                gameRepository.save(res.state, now);
-                showToast(`Quest cleared: +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`);
-              }
-            }}
+            onClaimQuest={handleClaimQuest}
             onWatchRewardedAd={(placement) =>
               setPendingAd({ mode: 'rewarded', placement })
             }
@@ -794,6 +999,8 @@ export default function App() {
             onClaimMissionDoubledWithAd={(missionId) =>
               setPendingAd({ mode: 'rewarded', placement: 'mission_double', missionId })
             }
+            onClaimQuest={handleClaimQuest}
+            onNavigateTab={setActiveTab}
           />
         )}
 
@@ -801,6 +1008,11 @@ export default function App() {
           <EmpireView
             state={state}
             initialSubTab={empireSubTab}
+            userEmail={user?.email || null}
+            cloudStatus={cloudStatus}
+            onSignIn={() => void handleSignIn()}
+            onSyncNow={() => void pushCloudSync(true)}
+            onOpenLeaderboard={() => setShowLeaderboard(true)}
             onRecruitWorker={handleRecruitWorker}
             onLevelWorker={handleLevelWorker}
             onPromoteWorker={handlePromoteWorker}
@@ -846,6 +1058,7 @@ export default function App() {
         hasActiveResearch={Boolean(state.activeResearch)}
         canPrestige={canPrestige}
         theme={state.settings.activeTheme}
+        language={state.settings.language}
       />
 
       {/* Focused Modals */}
@@ -965,6 +1178,7 @@ export default function App() {
             totalTaps={state.stats.totalTaps}
             totalUpgrades={state.stats.totalUpgradesBought}
             questIndex={state.questIndex}
+            language={state.settings.language}
             onChangeStep={setTutorialStep}
             onEnsureTab={(tab) => setActiveTab((curr) => (curr === tab ? curr : tab))}
             onComplete={() => finishTutorial(true)}

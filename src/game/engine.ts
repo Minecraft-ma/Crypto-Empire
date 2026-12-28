@@ -27,7 +27,7 @@ export const BASE_OFFLINE_CAP_HOURS = 8;
 export const MAX_OFFLINE_CLOCK_DRIFT_MS = 60_000; // 1 min future drift tolerance
 export const MIN_OFFLINE_SEC_FOR_MODAL = 20;
 export const MAX_SAFE_COIN_VALUE = 1e30;
-export const PRESTIGE_BASE_THRESHOLD = 200_000;
+export const PRESTIGE_BASE_THRESHOLD = 1_250_000;
 export const GEM_DROP_COOLDOWN_MS = 10 * 60_000;
 export const SAT_DROP_COOLDOWN_MS = 3 * 60_000;
 export const COIN_VAULT_COOLDOWN_MS = 5 * 60_000;
@@ -138,6 +138,7 @@ export function createInitialState(nowMs: number = Date.now()): GameState {
       compactNumbers: true,
       buyAmount: 1,
       activeTheme: 'industrial',
+      language: 'auto',
     },
     stats: {
       totalTaps: 0,
@@ -239,7 +240,7 @@ export function validateSaveEnvelope(raw: unknown): {
     prestigeLevels: { ...fresh.prestigeLevels, ...p.prestigeLevels },
     boosts: { ...fresh.boosts, ...p.boosts },
     admob: { ...fresh.admob, ...p.admob },
-    settings: { ...fresh.settings, ...p.settings },
+    settings: { ...fresh.settings, ...p.settings, language: p.settings?.language || 'auto' },
     stats: { ...fresh.stats, ...p.stats },
     satPoints: Number.isFinite(p.satPoints) && p.satPoints >= 0 ? Math.min(1e9, p.satPoints) : 0,
     lifetimeSatEarned:
@@ -782,7 +783,7 @@ export function levelUpWorker(state: GameState, workerId: string): GameState {
 }
 
 export function getWorkerPromoteGemCost(currentPromotion: number): number {
-  return 25 + currentPromotion * 35;
+  return 80 + currentPromotion * 90;
 }
 
 export function promoteWorker(state: GameState, workerId: string): GameState {
@@ -1122,6 +1123,13 @@ export function applyShopOffer(
 ): { state: GameState; ok: boolean; message: string } {
   const offer: ShopOfferDef | undefined = SHOP_OFFERS.find((o) => o.id === offerId);
   if (!offer) return { state, ok: false, message: 'Offer unavailable.' };
+  if (offer.requiresRealPayment) {
+    return {
+      state,
+      ok: false,
+      message: 'Dollar & Gem purchases are locked until payment billing is active.',
+    };
+  }
 
   if (offer.cosmeticId && state.ownedCosmetics.includes(offer.cosmeticId)) {
     return {
@@ -1207,10 +1215,11 @@ export function getSatValueEur(satPoints: number): number {
 
 export function getActiveQuest(state: GameState): ActiveQuest {
   const idx = Math.max(1, state.questIndex || 1);
-  const slot = (idx - 1) % 4;
-  const tier = Math.floor((idx - 1) / 4);
+  const slot = (idx - 1) % 5;
+  const stepInCycle = slot + 1;
+  const tier = Math.floor((idx - 1) / 5);
   const scale = Math.pow(1.45, Math.min(tier, 20));
-  const rewardCoins = Math.round(60 * scale);
+  const rewardCoins = Math.round(75 * scale);
   const rewardXp = 25 + Math.min(tier * 10, 120);
 
   if (slot === 0) {
@@ -1218,8 +1227,9 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
     return {
       index: idx,
-      title: `Mission #${idx}`,
-      detail: `Tap Bays ${target}x`,
+      stepInCycle,
+      title: `SAT Quest #${idx} (1/5)`,
+      detail: `Tap Mining Bay ${target}x`,
       metric: 'taps',
       progress,
       target,
@@ -1230,11 +1240,12 @@ export function getActiveQuest(state: GameState): ActiveQuest {
   }
   if (slot === 1) {
     // Deterministic boost-immune target so activating 2x/3x ads or upgrading never pushes the goal away
-    const target = Math.max(45, Math.round(45 * Math.pow(1.75, Math.min(tier, 24))));
+    const target = Math.max(60, Math.round(60 * Math.pow(1.85, Math.min(tier, 24))));
     const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
     return {
       index: idx,
-      title: `Mission #${idx}`,
+      stepInCycle,
+      title: `SAT Quest #${idx} (2/5)`,
       detail: `Earn ${target.toLocaleString()} Coins`,
       metric: 'coins',
       progress,
@@ -1249,8 +1260,9 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     const progress = Math.max(0, state.stats.totalUpgradesBought - (state.questBaseUpgrades || 0));
     return {
       index: idx,
-      title: `Mission #${idx}`,
-      detail: `Upgrade ${target}x`,
+      stepInCycle,
+      title: `SAT Quest #${idx} (3/5)`,
+      detail: `Upgrade Machines ${target}x`,
       metric: 'upgrades',
       progress,
       target,
@@ -1259,18 +1271,35 @@ export function getActiveQuest(state: GameState): ActiveQuest {
       rewardXp: rewardXp + 15,
     };
   }
-  const target = 1;
-  const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
+  if (slot === 3) {
+    const target = 1;
+    const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
+    return {
+      index: idx,
+      stepInCycle,
+      title: `SAT Quest #${idx} (4/5)`,
+      detail: 'Watch 1 Rewarded Ad',
+      metric: 'ads',
+      progress,
+      target,
+      rewardSat: 2,
+      rewardCoins: Math.round(rewardCoins * 2),
+      rewardXp: rewardXp + 20,
+    };
+  }
+  const target = Math.min(150, 20 + tier * 8);
+  const progress = Math.max(0, state.stats.totalTaps - (state.questBaseTaps || 0));
   return {
     index: idx,
-    title: `Mission #${idx}`,
-    detail: 'Watch 1 Rewarded Ad',
-    metric: 'ads',
+    stepInCycle,
+    title: `SAT Quest #${idx} (5/5)`,
+    detail: `Boss Sprint: Tap ${target}x`,
+    metric: 'taps',
     progress,
     target,
     rewardSat: 2,
-    rewardCoins: Math.round(rewardCoins * 2),
-    rewardXp: rewardXp + 20,
+    rewardCoins: Math.round(rewardCoins * 2.5),
+    rewardXp: rewardXp + 30,
   };
 }
 

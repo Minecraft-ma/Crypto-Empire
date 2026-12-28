@@ -2,16 +2,23 @@ package com.cryptoempire.tycoon;
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import androidx.core.content.pm.PackageInfoCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.unity3d.ads.IUnityAdsInitializationListener;
 import com.unity3d.ads.IUnityAdsLoadListener;
@@ -51,10 +58,14 @@ public class MainActivity extends BridgeActivity {
     private String interstitialStatus = "idle";
     private String bannerStatus = "idle";
 
+    private String pendingNativeIdToken = null;
+    private String pendingNativeAccessToken = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        applySystemBarInsetsAndColors();
         initUnityAds();
 
         if (getBridge() != null && getBridge().getWebView() != null) {
@@ -63,7 +74,69 @@ public class MainActivity extends BridgeActivity {
             webView.addJavascriptInterface(adsBridge, "AndroidUnityAds");
             webView.addJavascriptInterface(adsBridge, "AndroidAdMob");
             webView.addJavascriptInterface(new NativeUpdaterBridge(), "AndroidUpdater");
+            webView.addJavascriptInterface(new NativeAuthBridge(), "AndroidNativeAuth");
         }
+
+        handleAuthIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthIntent(intent);
+    }
+
+    private void applySystemBarInsetsAndColors() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        getWindow().setStatusBarColor(Color.parseColor("#233342"));
+        getWindow().setNavigationBarColor(Color.parseColor("#312315"));
+        WindowInsetsControllerCompat controller =
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(false);
+        }
+
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
+                Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                );
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(content);
+        }
+    }
+
+    private void handleAuthIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"com.cryptoempire.tycoon".equals(data.getScheme()) || !"auth".equals(data.getHost())) {
+            return;
+        }
+        String idToken = data.getQueryParameter("id_token");
+        String accessToken = data.getQueryParameter("access_token");
+        if (idToken != null && !idToken.isEmpty()) {
+            pendingNativeIdToken = idToken;
+            pendingNativeAccessToken = accessToken != null ? accessToken : "";
+            dispatchNativeAuthToWeb(pendingNativeIdToken, pendingNativeAccessToken);
+        }
+    }
+
+    private void dispatchNativeAuthToWeb(String idToken, String accessToken) {
+        runOnUiThread(() -> {
+            WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+            if (webView == null) return;
+            String js = "window.__onNativeGoogleAuth && window.__onNativeGoogleAuth("
+                + JSONObject.quote(idToken)
+                + ", "
+                + JSONObject.quote(accessToken == null ? "" : accessToken)
+                + ");";
+            webView.evaluateJavascript(js, null);
+        });
     }
 
     @Override
@@ -78,7 +151,7 @@ public class MainActivity extends BridgeActivity {
         unityInitializing = true;
         initStatus = "initializing";
         String gameId = getString(R.string.unity_game_id);
-        boolean testMode = true;
+        boolean testMode = getResources().getBoolean(R.bool.unity_test_mode);
 
         UnityAds.initialize(
             getApplicationContext(),
@@ -90,7 +163,7 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> {
                         unityInitializing = false;
                         unityInitialized = true;
-                        initStatus = "ready (testMode=true)";
+                        initStatus = "ready (testMode=" + testMode + ")";
                         preloadRewarded();
                         preloadInterstitial();
                         if (bannerWanted) {
@@ -566,6 +639,33 @@ public class MainActivity extends BridgeActivity {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl));
                 startActivity(intent);
             });
+        }
+    }
+
+    private class NativeAuthBridge {
+        @JavascriptInterface
+        public boolean isAvailable() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public void openBrowserSignIn(String authUrl) {
+            if (authUrl == null || !authUrl.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(authUrl));
+                startActivity(intent);
+            });
+        }
+
+        @JavascriptInterface
+        public void consumePendingToken() {
+            if (pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty()) {
+                String idT = pendingNativeIdToken;
+                String accT = pendingNativeAccessToken;
+                pendingNativeIdToken = null;
+                pendingNativeAccessToken = null;
+                dispatchNativeAuthToWeb(idT, accT);
+            }
         }
     }
 }

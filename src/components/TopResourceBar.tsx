@@ -2,6 +2,7 @@ import React from 'react';
 import { BarChart3, Settings, Volume2, VolumeX, Zap } from 'lucide-react';
 import { getActiveBoostMultiplier, getTotalProductionPerSec, xpNeededForLevel } from '../game/engine';
 import { formatClock, formatNumber, formatRate } from '../game/format';
+import { t } from '../game/i18n';
 import type { GameState } from '../game/types';
 import { CoinIcon, GemIcon, HubIcon, SatCoinIcon } from './CryptoIcons';
 
@@ -33,9 +34,11 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
   const overdriveLeft = Math.max(0, state.boosts.overdriveUntil - nowMs);
   const activeBoostLeft = Math.max(doubleLeft, overdriveLeft);
 
+  const lang = state.settings.language;
+
   return (
     <header
-      className="shrink-0 w-full h-[56px] sm:h-16 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20 overflow-hidden"
+      className="shrink-0 w-full min-h-[58px] sm:min-h-[64px] pt-[max(4px,env(safe-area-inset-top))] pb-1 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20 overflow-hidden"
       aria-label="Resource bar"
     >
       {/* Left: 4 Crisp Gold-Beveled Resource Plaques */}
@@ -47,7 +50,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
         >
           <CoinIcon className="w-4 h-4 sm:w-6 sm:h-6 shrink-0" />
           <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#F7D774] tracking-wider">COINS</div>
+            <div className="text-[7px] sm:text-[8px] font-pixel text-[#F7D774] tracking-wider">{t(lang, 'coins')}</div>
             <div
               data-testid="hud-coins"
               className="font-mono-num text-base sm:text-2xl leading-none font-bold text-[#FFF9E6]"
@@ -64,7 +67,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
         >
           <GemIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
           <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#7DD3FC] tracking-wider">GEMS</div>
+            <div className="text-[7px] sm:text-[8px] font-pixel text-[#7DD3FC] tracking-wider">{t(lang, 'gems')}</div>
             <div data-testid="hud-gems" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]">
               {formatNumber(state.gems)}
             </div>
@@ -83,8 +86,8 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
           <SatCoinIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
           <div className="leading-none">
             <div className="text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider">
-              <span className="sm:hidden">CASH</span>
-              <span className="hidden sm:inline">SAT · CASH</span>
+              <span className="sm:hidden">{t(lang, 'cash')}</span>
+              <span className="hidden sm:inline">{t(lang, 'sat_cash')}</span>
             </div>
             <div data-testid="hud-sat" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFE899]">
               {formatNumber(state.satPoints)}
@@ -98,7 +101,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
           title="Production per second"
         >
           <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#8BF03B] tracking-wider">RATE</div>
+            <div className="text-[7px] sm:text-[8px] font-pixel text-[#8BF03B] tracking-wider">{t(lang, 'rate')}</div>
             <div
               data-testid="hud-cps"
               className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#B8FF7A]"

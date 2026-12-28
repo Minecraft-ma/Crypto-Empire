@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Banknote, Check, PlaySquare, ShieldCheck, Tv, Wallet } from 'lucide-react';
+import { Banknote, Check, Lock, PlaySquare, ShieldCheck, Tv, Wallet } from 'lucide-react';
 import { canShowInterstitial, REWARDED_PLACEMENTS } from '../game/admob';
 import { PIXEL_ART_ASSETS, SHOP_OFFERS } from '../game/data';
 import { getSatValueEur, SAT_WITHDRAW_MIN } from '../game/engine';
 import { formatClock, formatNumber } from '../game/format';
+import { t } from '../game/i18n';
 import type { GameState, RuntimeConfig } from '../game/types';
 import { SatCoinIcon } from './CryptoIcons';
 
@@ -31,7 +32,9 @@ function getOfferImage(offerId: string): string {
   if (offerId === 'gem_pouch' || offerId === 'gem_crate' || offerId === 'gem_vault') {
     return PIXEL_ART_ASSETS.shopGemCrate;
   }
-  if (offerId === 'starter_bundle') return PIXEL_ART_ASSETS.shopCoinVault;
+  if (offerId === 'starter_bundle' || offerId === 'gem_boost_4h') {
+    return PIXEL_ART_ASSETS.shopCoinVault;
+  }
   if (offerId === 'theme_obsidian') return PIXEL_ART_ASSETS.wallCrystal;
   if (offerId === 'theme_brass') return PIXEL_ART_ASSETS.wallGilded;
   if (offerId === 'ad_free_pass') return PIXEL_ART_ASSETS.shopAdFreePass;
@@ -177,6 +180,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
   const showAds = tab === 'all' || tab === 'ads';
   const showOffers = tab !== 'ads';
 
+  const lang = state.settings.language;
+
   return (
     <div className="w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg">
       <div className="max-w-6xl mx-auto space-y-5 pb-4">
@@ -184,7 +189,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display font-bold text-base sm:text-xl tracking-wide text-[#FFF9E6]">
-              Empire Shop & Free Rewards
+              {t(lang, 'shop_title')}
             </h2>
             <p className="text-[11px] sm:text-xs text-[#E2D7C3] mt-1">
               {runtimeConfig?.billingLive ? 'Verified Store' : 'Digital Store'} ·{' '}
@@ -345,6 +350,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
               Store Packages
             </h3>
 
+            {!runtimeConfig?.billingLive && (
+              <div className="p-3 bg-[#241A12] border-2 border-[#B8700E] text-xs text-[#FFE29A] flex items-start gap-2 leading-snug">
+                <Lock className="w-4 h-4 text-[#FB923C] shrink-0 mt-0.5" />
+                <span>{t(lang, 'shop_billing_locked')}</span>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
               {filteredOffers.map((offer) => {
                 const ownedCosmetic = Boolean(
@@ -352,13 +364,18 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 );
                 const equipped = offer.cosmeticId && state.settings.activeTheme === offer.cosmeticId;
                 const ownedPass = Boolean(offer.grantsAdFree && state.admob.adFreePassOwned);
+                const isPaymentLocked = Boolean(offer.requiresRealPayment);
+                const gemCost = offer.gemsGrant && offer.gemsGrant < 0 ? Math.abs(offer.gemsGrant) : 0;
+                const cannotAffordGems = gemCost > 0 && !ownedCosmetic && state.gems < gemCost;
                 const imgSrc = getOfferImage(offer.id);
 
                 if (offer.grantsAdFree) {
                   return (
                     <div
                       key={offer.id}
-                      className="sm:col-span-2 lg:col-span-3 pixel-panel-green overflow-hidden flex flex-col sm:flex-row"
+                      className={`sm:col-span-2 lg:col-span-3 pixel-panel-green overflow-hidden flex flex-col sm:flex-row ${
+                        isPaymentLocked && !ownedPass ? 'opacity-80' : ''
+                      }`}
                     >
                       <div className="sm:w-56 shrink-0">
                         <ShopImageFrame
@@ -381,16 +398,25 @@ export const ShopView: React.FC<ShopViewProps> = ({
                         </div>
                         <button
                           type="button"
-                          disabled={ownedPass}
+                          disabled={ownedPass || isPaymentLocked}
                           onClick={() => onPurchaseOffer(offer.id)}
-                          className={`game-btn h-11 px-6 text-xs font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
-                            ownedPass ? 'bg-[#1D4025] text-[#A3FF52]' : 'btn-gold'
+                          className={`game-btn h-11 px-5 text-xs font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+                            ownedPass
+                              ? 'bg-[#1D4025] text-[#A3FF52]'
+                              : isPaymentLocked
+                              ? 'bg-[#42382E] text-[#C8BCAE]'
+                              : 'btn-gold'
                           }`}
                         >
                           {ownedPass ? (
                             <>
                               <Check className="w-4 h-4" />
-                              <span>OWNED</span>
+                              <span>{t(lang, 'owned')}</span>
+                            </>
+                          ) : isPaymentLocked ? (
+                            <>
+                              <Lock className="w-3.5 h-3.5" />
+                              <span>{t(lang, 'billing_soon')}</span>
                             </>
                           ) : (
                             <span>{offer.priceLabel}</span>
@@ -402,7 +428,12 @@ export const ShopView: React.FC<ShopViewProps> = ({
                 }
 
                 return (
-                  <div key={offer.id} className="pixel-panel overflow-hidden flex flex-col">
+                  <div
+                    key={offer.id}
+                    className={`pixel-panel overflow-hidden flex flex-col ${
+                      isPaymentLocked ? 'opacity-80' : ''
+                    }`}
+                  >
                     <ShopImageFrame src={imgSrc} alt={offer.title} className="h-28 sm:h-32" />
                     <div className="p-3 flex flex-col flex-1 gap-2">
                       <div>
@@ -413,14 +444,31 @@ export const ShopView: React.FC<ShopViewProps> = ({
                       </div>
                       <button
                         type="button"
+                        disabled={isPaymentLocked || cannotAffordGems}
                         onClick={() => onPurchaseOffer(offer.id)}
-                        className={`game-btn mt-auto h-9 px-4 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
-                          ownedCosmetic ? 'btn-sky' : 'btn-gold'
+                        className={`game-btn mt-auto h-9 px-3 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                          isPaymentLocked
+                            ? 'bg-[#42382E] text-[#C8BCAE]'
+                            : ownedCosmetic
+                            ? 'btn-sky'
+                            : cannotAffordGems
+                            ? 'bg-[#4A4138] text-[#D4C8B8]'
+                            : 'btn-gold'
                         }`}
                       >
-                        <Banknote className="w-3.5 h-3.5 shrink-0" />
+                        {isPaymentLocked ? (
+                          <Lock className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <Banknote className="w-3.5 h-3.5 shrink-0" />
+                        )}
                         <span>
-                          {ownedCosmetic ? (equipped ? 'EQUIPPED' : 'EQUIP THEME') : offer.priceLabel}
+                          {isPaymentLocked
+                            ? `${offer.priceLabel} · ${t(lang, 'billing_soon')}`
+                            : ownedCosmetic
+                            ? equipped
+                              ? t(lang, 'equipped')
+                              : t(lang, 'equip_theme')
+                            : offer.priceLabel}
                         </span>
                       </button>
                     </div>

@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "f9784f8a734f6a304b51663ad4fd3849"
   }, {
     "url": "index.html",
-    "revision": "c06532a2067cef11ef26b955690f0129"
+    "revision": "96785aaa066d5ce5f214652d1b88acd0"
   }, {
     "url": "icon.svg",
     "revision": "18757d490bdb5d4344ebfd161f436f86"
@@ -155,10 +155,13 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/tex_granite_foundry_1798378951053-4BLCX6Od.jpg",
     "revision": null
   }, {
-    "url": "assets/index-BSeQymWB.css",
+    "url": "assets/tex_gilded_core_1798378952902-BGO9vpjj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-4xhhp_Yw.js",
+    "url": "assets/index-DFA1zLpd.js",
+    "revision": null
+  }, {
+    "url": "assets/index-DEwdu8Hg.css",
     "revision": null
   }, {
     "url": "assets/aistudio/image_4db1e743.png",

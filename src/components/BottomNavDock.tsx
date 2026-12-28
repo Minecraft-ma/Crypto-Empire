@@ -7,6 +7,7 @@ import {
   ShoppingBag,
   Trophy,
 } from 'lucide-react';
+import { t, type SupportedLanguage } from '../game/i18n';
 import type { NavTab } from '../game/types';
 
 interface BottomNavDockProps {
@@ -16,20 +17,20 @@ interface BottomNavDockProps {
   hasActiveResearch: boolean;
   canPrestige: boolean;
   theme: 'industrial' | 'obsidian' | 'brass';
+  language?: SupportedLanguage;
 }
 
 const ITEMS: {
   id: NavTab;
-  label: string;
-  shortLabel: string;
+  key: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'mine', label: 'Mine', shortLabel: 'Mine', icon: Pickaxe },
-  { id: 'upgrades', label: 'Upgrades', shortLabel: 'Trade', icon: ArrowUpCircle },
-  { id: 'research', label: 'Research', shortLabel: 'Lab', icon: FlaskConical },
-  { id: 'missions', label: 'Missions', shortLabel: 'Goals', icon: Trophy },
-  { id: 'empire', label: 'Empire', shortLabel: 'Crew', icon: Crown },
-  { id: 'shop', label: 'Shop', shortLabel: 'Shop', icon: ShoppingBag },
+  { id: 'mine', key: 'nav_mine', icon: Pickaxe },
+  { id: 'upgrades', key: 'nav_trade', icon: ArrowUpCircle },
+  { id: 'research', key: 'nav_lab', icon: FlaskConical },
+  { id: 'missions', key: 'nav_goals', icon: Trophy },
+  { id: 'empire', key: 'nav_crew', icon: Crown },
+  { id: 'shop', key: 'nav_shop', icon: ShoppingBag },
 ];
 
 export const BottomNavDock: React.FC<BottomNavDockProps> = ({
@@ -38,6 +39,7 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
   claimableMissionsCount,
   hasActiveResearch,
   canPrestige,
+  language = 'auto',
 }) => {
   return (
     <nav
@@ -47,6 +49,7 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
       {ITEMS.map((item) => {
         const Icon = item.icon;
         const active = activeTab === item.id;
+        const label = t(language, item.key);
         const alertCount =
           item.id === 'missions'
             ? claimableMissionsCount
@@ -61,7 +64,7 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             type="button"
             data-tutorial={`nav-${item.id}`}
             onClick={() => onSelectTab(item.id)}
-            aria-label={item.label}
+            aria-label={label}
             aria-current={active ? 'page' : undefined}
             className={`game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${
               active
@@ -70,8 +73,8 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             }`}
           >
             <Icon className="w-[18px] h-[18px] sm:w-4 sm:h-4 shrink-0" />
-            <span className="text-[8px] leading-none sm:hidden">{item.shortLabel}</span>
-            <span className="hidden sm:inline text-[11px] truncate">{item.label}</span>
+            <span className="text-[8px] leading-none sm:hidden">{label}</span>
+            <span className="hidden sm:inline text-[11px] truncate">{label}</span>
             {alertCount > 0 && (
               <span className="absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 bg-[#E53935] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none">
                 {alertCount}

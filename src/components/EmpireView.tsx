@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, ShieldAlert, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { Award, Cloud, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
 import { FLOORS, PRESTIGE_UPGRADES, WORKERS } from '../game/data';
 import {
   calculatePrestigeTokensEarned,
@@ -21,6 +21,11 @@ export type EmpireSubTab = 'workers' | 'prestige' | 'hub' | 'social';
 interface EmpireViewProps {
   state: GameState;
   initialSubTab?: EmpireSubTab;
+  userEmail?: string | null;
+  cloudStatus?: string;
+  onSignIn?: () => void;
+  onSyncNow?: () => void;
+  onOpenLeaderboard?: () => void;
   onRecruitWorker: (workerId: string) => void;
   onLevelWorker: (workerId: string) => void;
   onPromoteWorker: (workerId: string) => void;
@@ -39,6 +44,11 @@ const RARITY_COLOR: Record<string, string> = {
 export const EmpireView: React.FC<EmpireViewProps> = ({
   state,
   initialSubTab = 'workers',
+  userEmail = null,
+  cloudStatus = 'LOCAL ONLY',
+  onSignIn,
+  onSyncNow,
+  onOpenLeaderboard,
   onRecruitWorker,
   onLevelWorker,
   onPromoteWorker,
@@ -372,7 +382,7 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
           </div>
         )}
 
-        {/* PROFILE & HONEST SOCIAL STATUS TAB */}
+        {/* PROFILE & CLOUD RANK TAB */}
         {subTab === 'social' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <section className="p-5 rounded-lg border border-[#3E362E] bg-[#211C18] space-y-3">
@@ -380,10 +390,10 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                 <div className="w-12 h-12 rounded-md bg-[#2F271E] border border-[#F5A623]/50 flex items-center justify-center">
                   <Award className="w-6 h-6 text-[#F5A623]" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-[#F5F0E6]">{state.playerName}</h3>
-                  <div className="text-xs text-[#A89D8E]">
-                    Level {state.level} · Local Profile Active
+                <div className="min-w-0">
+                  <h3 className="text-lg font-semibold text-[#F5F0E6] truncate">{state.playerName}</h3>
+                  <div className="text-xs text-[#A89D8E] truncate">
+                    Level {state.level} · {userEmail ? `Cloud: ${userEmail}` : `Status: ${cloudStatus}`}
                   </div>
                 </div>
               </div>
@@ -416,21 +426,65 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
             </section>
 
             <section className="p-5 rounded-lg border border-[#3E362E] bg-[#1C1815] space-y-3">
-              <div className="flex items-center gap-2 text-[#E5DAC8]">
-                <Users className="w-5 h-5 text-[#9E9283]" />
-                <h3 className="text-base font-semibold">Online Leaderboards & Friends</h3>
+              <div className="flex items-center justify-between gap-2 text-[#E5DAC8]">
+                <div className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-[#7DD3FC]" />
+                  <h3 className="text-base font-semibold">Firebase Cloud & Leaderboard</h3>
+                </div>
+                <span className="text-[10px] font-pixel text-[#8BF03B]">{cloudStatus}</span>
               </div>
-              <div className="p-4 rounded bg-[#15120F] border border-[#332C25] flex items-start gap-3">
-                <ShieldAlert className="w-5 h-5 text-[#F5A623] shrink-0 mt-0.5" />
-                <div className="space-y-1 text-xs text-[#C7BCAA] leading-relaxed">
-                  <div className="font-semibold text-[#F5F0E6]">
-                    Backend Services Not Configured
+
+              {userEmail ? (
+                <div className="p-4 rounded bg-[#151A14] border border-[#34D399]/50 space-y-3 text-xs text-[#D5EBD8]">
+                  <div className="font-semibold text-[#A3FF52]">
+                    Cloud Sync Active ({userEmail})
                   </div>
                   <p>
-                    Global rankings, friends leaderboards, weekly competitions, and cross-device cloud saves require connecting a Firebase Auth & Firestore backend. No placeholder players or fabricated rankings are displayed.
+                    Your empire save, SAT ledger, and lifetime coin score sync automatically to Firestore.
                   </p>
+                  <div className="flex flex-wrap gap-2">
+                    {onSyncNow && (
+                      <button
+                        type="button"
+                        onClick={onSyncNow}
+                        className="game-btn btn-lime px-4 h-9 text-xs font-pixel font-bold flex items-center gap-1.5"
+                      >
+                        <Cloud className="w-3.5 h-3.5" />
+                        <span>SYNC NOW</span>
+                      </button>
+                    )}
+                    {onOpenLeaderboard && (
+                      <button
+                        type="button"
+                        onClick={onOpenLeaderboard}
+                        className="game-btn btn-gold px-4 h-9 text-xs font-pixel font-bold flex items-center gap-1.5"
+                      >
+                        <Trophy className="w-3.5 h-3.5" />
+                        <span>LEADERBOARD</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="p-4 rounded bg-[#15120F] border border-[#332C25] space-y-3 text-xs text-[#C7BCAA]">
+                  <div className="font-semibold text-[#F5F0E6]">
+                    Sign in with Google to Sync Across Devices
+                  </div>
+                  <p>
+                    Connect your Google account to save progress in Firebase Firestore and appear on the live Global Leaderboard.
+                  </p>
+                  {onSignIn && (
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      className="game-btn btn-sky w-full h-9 text-xs font-pixel font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <Cloud className="w-3.5 h-3.5" />
+                      <span>SIGN IN WITH GOOGLE</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </section>
           </div>
         )}

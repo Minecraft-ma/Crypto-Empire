@@ -5,7 +5,6 @@ import {
   getDoc,
   getDocs,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -13,7 +12,12 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { computeSaveChecksum, getUnlockedFloorCount, validateSaveEnvelope } from './engine';
+import {
+  computeSaveChecksum,
+  getUnlockedFloorCount,
+  MAX_SAFE_COIN_VALUE,
+  validateSaveEnvelope,
+} from './engine';
 import type { GameState, WithdrawRequest } from './types';
 
 export interface CloudLeaderboardRow {
@@ -95,8 +99,8 @@ export async function saveToCloud(uid: string, state: GameState): Promise<void> 
   const floorsUnlocked = Math.min(20, Math.max(1, getUnlockedFloorCount(state)));
   const cleanState = stripUndefined({
     ...state,
-    coins: Math.min(1_000_000_000_000_000, Math.max(0, state.coins)),
-    lifetimeCoins: Math.min(1_000_000_000_000_000, Math.max(0, state.lifetimeCoins)),
+    coins: Math.min(MAX_SAFE_COIN_VALUE, Math.max(0, state.coins)),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, Math.max(0, state.lifetimeCoins)),
     gems: Math.min(1_000_000_000, Math.max(0, state.gems)),
     satPoints: Math.min(1_000_000_000, Math.max(0, state.satPoints)),
   });
@@ -147,7 +151,7 @@ export async function syncLeaderboardEntry(
   const payload = {
     displayName: sanitizeDisplayName(displayName, 'Miner'),
     level: Math.min(10_000, Math.max(1, Math.floor(state.level || 1))),
-    lifetimeCoins: Math.min(1_000_000_000_000_000, Math.max(0, state.lifetimeCoins)),
+    lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, Math.max(0, state.lifetimeCoins)),
     floorsUnlocked: Math.min(20, Math.max(1, getUnlockedFloorCount(state))),
     prestigeCount: Math.min(100_000, Math.max(0, Math.floor(state.stats.totalPrestigeCount || 0))),
     isPublic: true,
@@ -176,21 +180,23 @@ export async function fetchLeaderboard(maxRows: number = 20): Promise<CloudLeade
     const q = query(
       collection(db, lbPath),
       where('isPublic', '==', true),
-      orderBy('lifetimeCoins', 'desc'),
-      limit(Math.min(50, Math.max(1, maxRows)))
+      limit(100)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        ownerId: String(data.ownerId || d.id),
-        displayName: String(data.displayName || 'Miner'),
-        level: Number(data.level || 1),
-        lifetimeCoins: Number(data.lifetimeCoins || 0),
-        floorsUnlocked: Number(data.floorsUnlocked || 1),
-        prestigeCount: Number(data.prestigeCount || 0),
-      };
-    });
+    return snap.docs
+      .map((d) => {
+        const data = d.data();
+        return {
+          ownerId: String(data.ownerId || d.id),
+          displayName: String(data.displayName || 'Miner'),
+          level: Number(data.level || 1),
+          lifetimeCoins: Number(data.lifetimeCoins || 0),
+          floorsUnlocked: Number(data.floorsUnlocked || 1),
+          prestigeCount: Number(data.prestigeCount || 0),
+        };
+      })
+      .sort((a, b) => b.lifetimeCoins - a.lifetimeCoins)
+      .slice(0, Math.min(50, Math.max(1, maxRows)));
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, lbPath);
   }
@@ -228,24 +234,26 @@ export async function fetchUserWithdrawals(uid: string): Promise<CloudWithdrawal
     const q = query(
       collection(db, colPath),
       where('ownerId', '==', uid),
-      orderBy('createdAt', 'desc'),
-      limit(20)
+      limit(50)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data();
-      const ts = data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now();
-      return {
-        id: d.id,
-        ownerId: String(data.ownerId),
-        amountSat: Number(data.amountSat || 0),
-        amountEur: Number(data.amountEur || 0),
-        method: data.method as CloudWithdrawalDoc['method'],
-        destination: String(data.destination || ''),
-        status: (data.status || 'pending_review') as CloudWithdrawalDoc['status'],
-        createdAtMs: ts,
-      };
-    });
+    return snap.docs
+      .map((d) => {
+        const data = d.data();
+        const ts = data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now();
+        return {
+          id: d.id,
+          ownerId: String(data.ownerId),
+          amountSat: Number(data.amountSat || 0),
+          amountEur: Number(data.amountEur || 0),
+          method: data.method as CloudWithdrawalDoc['method'],
+          destination: String(data.destination || ''),
+          status: (data.status || 'pending_review') as CloudWithdrawalDoc['status'],
+          createdAtMs: ts,
+        };
+      })
+      .sort((a, b) => b.createdAtMs - a.createdAtMs)
+      .slice(0, 20);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, colPath);
   }

@@ -1,5 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Clock, Cloud, Download, HelpCircle, LogOut, PlaySquare, RefreshCw, Tv, X } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Building2,
+  CheckCircle2,
+  Clock,
+  Cloud,
+  Download,
+  Globe,
+  HelpCircle,
+  Lock,
+  LogOut,
+  PlaySquare,
+  RefreshCw,
+  ShieldCheck,
+  Tv,
+  Wallet,
+  X,
+} from 'lucide-react';
 import {
   getNativeAdDiagnostic,
   retryNativeAdsLoad,
@@ -11,6 +29,7 @@ import {
 import type { CloudWithdrawalDoc } from '../game/cloudRepository';
 import { FLOORS } from '../game/data';
 import { formatDuration, formatNumber, formatRate } from '../game/format';
+import { LANGUAGE_LABELS, type SupportedLanguage, t } from '../game/i18n';
 import type { GameState, OfflineEarningsReport, RuntimeConfig } from '../game/types';
 import type { ApkUpdateInfo } from '../game/updater';
 import { CoinIcon } from './CryptoIcons';
@@ -263,6 +282,14 @@ export const SettingsModal: React.FC<{
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [adDiag, setAdDiag] = useState<string | null>(() => getNativeAdDiagnostic());
+  const lang = state.settings.language || 'auto';
+  const themeGemPrices: Record<'industrial' | 'obsidian' | 'brass', number> = {
+    industrial: 0,
+    obsidian: 350,
+    brass: 500,
+  };
+  const anyThemeLocked =
+    !state.ownedCosmetics.includes('obsidian') || !state.ownedCosmetics.includes('brass');
 
   return (
     <div
@@ -273,7 +300,9 @@ export const SettingsModal: React.FC<{
     >
       <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto pixel-panel p-4 sm:p-5 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 className="font-display font-bold text-base sm:text-xl text-[#F5F0E6]">Settings</h2>
+          <h2 className="font-display font-bold text-base sm:text-xl text-[#F5F0E6]">
+            {t(lang, 'settings_title')}
+          </h2>
           <button
             type="button"
             aria-label="Close settings"
@@ -286,7 +315,7 @@ export const SettingsModal: React.FC<{
 
         <div className="space-y-3 text-sm">
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-[#E5DAC8]">Sound Effects</span>
+            <span className="text-[#E5DAC8]">{t(lang, 'sound_effects')}</span>
             <input
               type="checkbox"
               checked={state.settings.sfxEnabled}
@@ -295,7 +324,7 @@ export const SettingsModal: React.FC<{
             />
           </label>
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-[#E5DAC8]">Underground Ambience</span>
+            <span className="text-[#E5DAC8]">{t(lang, 'underground_ambience')}</span>
             <input
               type="checkbox"
               checked={state.settings.musicEnabled}
@@ -304,7 +333,7 @@ export const SettingsModal: React.FC<{
             />
           </label>
           <label className="flex items-center justify-between cursor-pointer">
-            <span className="text-[#E5DAC8]">Compact Numbers (1.2K, 3.4M)</span>
+            <span className="text-[#E5DAC8]">{t(lang, 'compact_numbers')}</span>
             <input
               type="checkbox"
               checked={state.settings.compactNumbers}
@@ -313,38 +342,69 @@ export const SettingsModal: React.FC<{
             />
           </label>
 
+          {/* Language / Auto-Translation Selector */}
+          <div className="pt-2 border-t border-[#3A322B] flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#B4A796] flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <span>{t(lang, 'language_label')}</span>
+            </span>
+            <select
+              aria-label="Language"
+              value={lang}
+              onChange={(e) =>
+                onUpdateSettings({ language: e.target.value as SupportedLanguage })
+              }
+              className="h-8 px-2.5 rounded bg-[#181411] border border-[#4A4035] text-xs font-semibold text-[#FFF9E6] focus:outline-none focus:border-[#F5A623]"
+            >
+              {(Object.keys(LANGUAGE_LABELS) as SupportedLanguage[]).map((code) => (
+                <option key={code} value={code}>
+                  {LANGUAGE_LABELS[code]}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="pt-2 border-t border-[#3A322B] space-y-2">
-            <div className="text-xs font-semibold text-[#B4A796]">HUD Frame Theme</div>
-            <div className="flex items-center gap-2">
-              {(['industrial', 'obsidian', 'brass'] as const).map((t) => {
-                const owned = state.ownedCosmetics.includes(t);
-                const active = state.settings.activeTheme === t;
+            <div className="text-xs font-semibold text-[#B4A796]">
+              {t(lang, 'hud_theme_label')}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(['industrial', 'obsidian', 'brass'] as const).map((themeKey) => {
+                const owned = state.ownedCosmetics.includes(themeKey);
+                const active = state.settings.activeTheme === themeKey;
+                const price = themeGemPrices[themeKey];
                 return (
                   <button
-                    key={t}
+                    key={themeKey}
                     type="button"
                     disabled={!owned}
-                    onClick={() => onUpdateSettings({ activeTheme: t })}
-                    className={`px-3 py-1.5 rounded text-xs font-semibold capitalize ${
+                    onClick={() => onUpdateSettings({ activeTheme: themeKey })}
+                    className={`px-3 py-1.5 rounded text-xs font-semibold capitalize border transition-colors ${
                       active
-                        ? 'bg-[#F5A623] text-[#1C140A]'
+                        ? 'bg-[#F5A623] text-[#1C140A] border-[#FFE29A]'
                         : owned
-                        ? 'bg-[#332C25] text-[#E5DAC8]'
-                        : 'bg-[#26211D] text-[#7D7265]'
+                        ? 'bg-[#332C25] hover:bg-[#423930] text-[#E5DAC8] border-[#52463A]'
+                        : 'bg-[#211C18] text-[#8E8172] border-[#332B24] cursor-not-allowed'
                     }`}
                   >
-                    {t}
+                    {themeKey}
+                    {!owned ? ` (${price}g)` : ''}
                   </button>
                 );
               })}
             </div>
+            {anyThemeLocked && (
+              <div className="text-[11px] text-[#B8AC99] leading-snug">
+                {t(lang, 'hud_theme_locked_hint')}
+              </div>
+            )}
           </div>
 
           <div className="pt-3 border-t border-[#3A322B] space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-semibold text-[#B4A796] flex items-center gap-1.5">
                 <Cloud className="w-3.5 h-3.5 text-[#8BF03B]" />
-                <span>Cloud Account</span>
+                <span>{t(lang, 'cloud_account')}</span>
               </div>
               <span className="text-[10px] font-pixel text-[#8BF03B]">{cloudStatus}</span>
             </div>
@@ -358,7 +418,7 @@ export const SettingsModal: React.FC<{
                     onClick={onSyncNow}
                     className="game-btn btn-lime flex-1 h-8 text-[10px] font-pixel font-bold"
                   >
-                    SYNC NOW
+                    {t(lang, 'sync_now')}
                   </button>
                   <button
                     type="button"
@@ -366,7 +426,7 @@ export const SettingsModal: React.FC<{
                     className="game-btn px-3 h-8 rounded bg-[#332C25] hover:bg-[#443B32] text-[10px] font-pixel text-[#E5DAC8] flex items-center gap-1"
                   >
                     <LogOut className="w-3 h-3" />
-                    <span>Sign Out</span>
+                    <span>{t(lang, 'sign_out')}</span>
                   </button>
                 </div>
               </div>
@@ -377,7 +437,7 @@ export const SettingsModal: React.FC<{
                 className="game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
               >
                 <Cloud className="w-3.5 h-3.5" />
-                <span>SIGN IN WITH GOOGLE</span>
+                <span>{t(lang, 'sign_in_google')}</span>
               </button>
             )}
           </div>
@@ -393,7 +453,7 @@ export const SettingsModal: React.FC<{
             >
               <span className="flex items-center gap-1.5">
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>CHECK FOR UPDATES</span>
+                <span>{t(lang, 'check_updates')}</span>
               </span>
               <span className="text-[9px] opacity-85">v{appVersion}</span>
             </button>
@@ -421,39 +481,39 @@ export const SettingsModal: React.FC<{
               className="game-btn btn-gold w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span>REPLAY TUTORIAL</span>
+              <span>{t(lang, 'replay_tutorial')}</span>
             </button>
 
             <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={onExportBackup}
-              className="game-btn px-3 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export Save</span>
-            </button>
+              <button
+                type="button"
+                onClick={onExportBackup}
+                className="game-btn px-3 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{t(lang, 'export_save')}</span>
+              </button>
 
-            {!confirmReset ? (
-              <button
-                type="button"
-                onClick={() => setConfirmReset(true)}
-                className="game-btn px-3 h-8 rounded bg-[#3B201E] hover:bg-[#4F2926] text-xs font-semibold text-[#FCA5A5]"
-              >
-                Reset Save
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmReset(false);
-                  onResetSave();
-                }}
-                className="game-btn px-3 h-8 rounded bg-[#DC2626] hover:bg-[#EF4444] text-xs font-bold text-white"
-              >
-                Confirm Wipe
-              </button>
-            )}
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="game-btn px-3 h-8 rounded bg-[#3B201E] hover:bg-[#4F2926] text-xs font-semibold text-[#FCA5A5]"
+                >
+                  {t(lang, 'reset_save')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmReset(false);
+                    onResetSave();
+                  }}
+                  className="game-btn px-3 h-8 rounded bg-[#DC2626] hover:bg-[#EF4444] text-xs font-bold text-white"
+                >
+                  {t(lang, 'confirm_wipe')}
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -516,7 +576,41 @@ export const StatsModal: React.FC<{
   );
 };
 
-/* ---------------- SAT CASH OUT WALLET MODAL ---------------- */
+/* ---------------- REAL-WORLD FINTECH EUR / CRYPTO PAYOUT PORTAL ---------------- */
+function validateDestination(method: 'PayPal' | 'SEPA EUR' | 'Bitcoin', raw: string): {
+  valid: boolean;
+  normalized: string;
+  hint: string;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: false, normalized: '', hint: '' };
+  }
+  if (method === 'PayPal') {
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+    return {
+      valid: ok,
+      normalized: trimmed.toLowerCase(),
+      hint: ok ? 'Verified PayPal email format' : 'Enter a valid PayPal email address (e.g. name@domain.com)',
+    };
+  }
+  if (method === 'SEPA EUR') {
+    const compact = trimmed.replace(/\s+/g, '').toUpperCase();
+    const ok = /^[A-Z]{2}\d{2}[A-Z0-9]{11,26}$/.test(compact);
+    return {
+      valid: ok,
+      normalized: compact,
+      hint: ok ? `Valid IBAN (${compact.slice(0, 4)} •••• ${compact.slice(-4)})` : 'Enter a valid European IBAN (e.g. FR76 3000 6000 0112 3456 7890 189)',
+    };
+  }
+  const ok = /^(1|3)[a-km-zA-HJ-NP-Z1-9]{25,34}$|^bc1[a-z0-9]{25,62}$/.test(trimmed);
+  return {
+    valid: ok,
+    normalized: trimmed,
+    hint: ok ? 'Valid Bitcoin mainnet address' : 'Enter a valid BTC address starting with bc1, 1, or 3',
+  };
+}
+
 export const CashOutModal: React.FC<{
   state: GameState;
   nowMs: number;
@@ -541,13 +635,19 @@ export const CashOutModal: React.FC<{
   onWatchSatAd,
   onRequestWithdraw,
 }) => {
-  const [method, setMethod] = useState<'PayPal' | 'SEPA EUR' | 'Bitcoin'>('PayPal');
+  const [method, setMethod] = useState<'PayPal' | 'SEPA EUR' | 'Bitcoin'>('SEPA EUR');
   const [address, setAddress] = useState('');
+  const lang = state.settings.language || 'auto';
   const minSat = runtimeConfig?.minWithdrawSat ?? 50_000;
   const satUnitEur = runtimeConfig?.satValueEur ?? 0.0001;
   const satValEur = state.satPoints * satUnitEur;
+  const minEur = minSat * satUnitEur;
+  const feeEur = 0;
+  const netEur = Math.max(0, satValEur - feeEur);
   const pct = Math.min(100, (state.satPoints / minSat) * 100);
-  const canWithdraw = state.satPoints >= minSat;
+  const hasMinBalance = state.satPoints >= minSat;
+  const validation = validateDestination(method, address);
+  const canSubmit = hasMinBalance && validation.valid;
   const satCdLeft = Math.max(0, state.boosts.satDropCooldownUntil - nowMs);
   const payoutsLive = Boolean(runtimeConfig?.payoutsLive);
 
@@ -555,165 +655,304 @@ export const CashOutModal: React.FC<{
     ? cloudWithdrawals.map((r) => ({
         id: r.id,
         method: r.method,
+        address: r.destination,
         amountEur: r.amountEur,
         status: r.status,
+        date: r.createdAtMs ? new Date(r.createdAtMs).toLocaleDateString() : 'Cloud',
       }))
     : state.withdrawHistory.map((r) => ({
         id: r.id,
         method: r.method,
+        address: r.address,
         amountEur: r.amountEur,
         status: r.status,
+        date: new Date(r.timestamp).toLocaleDateString(),
       }));
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 font-sans"
       role="dialog"
       aria-modal="true"
       aria-label="SAT Reward Wallet"
     >
-      <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto pixel-panel-gold p-4 sm:p-5 space-y-4 shadow-2xl">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-display font-bold text-sm sm:text-base text-[#FFE899]">
-            CASH OUT WALLET
-          </h2>
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-xl bg-[#0B1220] border border-[#1E293B] text-[#F1F5F9] shadow-2xl">
+        {/* Clean Fintech Top Bar */}
+        <div className="px-5 py-4 bg-[#0F172A] border-b border-[#1E293B] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+              <Building2 className="w-4.5 h-4.5 text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold tracking-tight text-white truncate">
+                {t(lang, 'cashout_title')}
+              </h2>
+              <p className="text-[11px] text-slate-400 truncate">
+                {t(lang, 'cashout_subtitle')}
+              </p>
+            </div>
+          </div>
+
           <button
             type="button"
             aria-label="Close cash out wallet"
             onClick={onClose}
-            className="game-btn btn-cream w-8 h-8 flex items-center justify-center"
+            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center shrink-0 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Balance Card */}
-        <div className="p-3.5 pixel-panel-dark text-center space-y-1.5">
-          <div className="text-[10px] font-pixel text-[#A3FF52]">
-            1 SAT = €{satUnitEur.toFixed(4)} · MIN WITHDRAW = €5.00 ({minSat.toLocaleString()} SAT)
-          </div>
-          <div className="font-mono-num text-3xl sm:text-4xl font-bold text-[#FFE899]">
-            {formatNumber(state.satPoints)} SAT
-          </div>
-          <div className="font-mono-num text-xl text-[#8BF03B]">
-            ≈ €{satValEur.toFixed(4)}
-          </div>
-          <div className="w-full h-3 bg-[#140E08] border border-[#6E5120] overflow-hidden mt-2">
-            <div className="h-full bg-[#8BF03B]" style={{ width: `${Math.max(2, pct)}%` }} />
-          </div>
-          <div className="text-[10px] font-pixel text-[#E2D7C3]">
-            {pct.toFixed(2)}% toward €5.00 threshold
-          </div>
-        </div>
+        <div className="p-5 space-y-4">
+          {/* Primary Real-Balance Valuation Card */}
+          <div className="rounded-xl bg-gradient-to-br from-[#111C31] to-[#0D1627] border border-[#23324D] p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  {t(lang, 'cashout_available')}
+                </div>
+                <div className="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums mt-0.5">
+                  €{satValEur.toFixed(4)}
+                </div>
+                <div className="text-xs text-emerald-400 tabular-nums mt-0.5">
+                  {Math.floor(state.satPoints).toLocaleString()} SAT · Rate: 1 SAT = €{satUnitEur.toFixed(4)}
+                </div>
+              </div>
 
-        {/* Clear Production Payout Status Notice */}
-        <div className="p-2.5 bg-[#2A1D12] border-2 border-[#B8700E] text-[10px] text-[#FFE29A] leading-snug">
-          {payoutsLive ? (
-            <>
-              <strong>Live Payouts Active:</strong> Verified withdrawal requests are queued for
-              automated settlement.
-            </>
-          ) : (
-            <>
-              <strong>Manual Review Queue:</strong> Requests save securely to your cloud ledger
-              with status <span className="font-mono-num">pending_review</span>. Automated EUR
-              payouts activate once a payout provider key is configured on the server.
-            </>
-          )}
-        </div>
-
-        {!isSignedIn && (
-          <button
-            type="button"
-            onClick={onSignIn}
-            className="game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
-          >
-            <Cloud className="w-3.5 h-3.5" />
-            <span>SIGN IN TO SYNC LEDGER TO CLOUD</span>
-          </button>
-        )}
-
-        {/* Quick Earn Button */}
-        <button
-          type="button"
-          disabled={satCdLeft > 0}
-          onClick={onWatchSatAd}
-          className={`game-btn w-full h-10 text-[10px] sm:text-xs font-pixel font-bold flex items-center justify-center gap-2 ${
-            satCdLeft > 0 ? 'bg-[#5A4E43] text-[#DFD5C7]' : 'btn-lime'
-          }`}
-        >
-          <PlaySquare className="w-4 h-4 shrink-0" />
-          <span>
-            {satCdLeft > 0
-              ? `SAT DROP COOLDOWN (${formatDuration(Math.ceil(satCdLeft / 1000))})`
-              : 'WATCH AD · EARN +25 SAT (€0.0025)'}
-          </span>
-        </button>
-
-        {/* Withdrawal Request Form */}
-        <div className="space-y-2.5 pt-1 border-t-2 border-[#6B4F20]">
-          <div className="text-[10px] font-pixel text-[#FFF9E6]">WITHDRAWAL METHOD</div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(['PayPal', 'SEPA EUR', 'Bitcoin'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMethod(m)}
-                className={`py-2 px-1 text-[9px] font-pixel font-bold border-2 border-[#171007] ${
-                  method === m ? 'bg-[#FFE066] text-[#221404]' : 'bg-[#2B2219] text-[#E5DAC8]'
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1 shrink-0 ${
+                  payoutsLive
+                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                 }`}
               >
-                {m}
-              </button>
-            ))}
-          </div>
-          <input
-            type="text"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder={
-              method === 'Bitcoin'
-                ? 'BTC wallet address'
-                : method === 'SEPA EUR'
-                ? 'SEPA IBAN'
-                : 'PayPal account email'
-            }
-            className="w-full h-9 px-3 bg-[#1A130C] border-2 border-[#6B4F20] text-xs text-[#FFF9E6] placeholder-[#8E8272] focus:outline-none focus:border-[#FFE066]"
-          />
-          <button
-            type="button"
-            disabled={!canWithdraw}
-            onClick={() => {
-              onRequestWithdraw(method, address);
-              setAddress('');
-            }}
-            className={`game-btn w-full h-10 text-xs font-pixel font-bold ${
-              canWithdraw ? 'btn-gold' : 'bg-[#5A4E43] text-[#DFD5C7]'
-            }`}
-          >
-            {canWithdraw ? 'SUBMIT €5.00+ WITHDRAWAL' : 'LOCKED · NEED 50,000 SAT (€5.00)'}
-          </button>
-        </div>
-
-        {/* History */}
-        {historyRows.length > 0 && (
-          <div className="space-y-1.5 pt-2 border-t-2 border-[#6B4F20]">
-            <div className="text-[10px] font-pixel text-[#FFE29A]">
-              {isSignedIn ? 'CLOUD WITHDRAWAL LEDGER' : 'RECENT REQUESTS'}
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>{payoutsLive ? 'Live Gateway' : 'Manual Review Queue'}</span>
+              </span>
             </div>
-            {historyRows.slice(0, 5).map((req) => (
-              <div
-                key={req.id}
-                className="flex items-center justify-between text-[10px] bg-[#1F1710] px-2.5 py-1.5 border border-[#4D3B22]"
-              >
-                <span className="text-[#E2D7C3] truncate">{req.method}</span>
-                <span className="font-mono-num text-[#8BF03B]">
-                  €{req.amountEur.toFixed(2)} · {req.status.replace('_', ' ')}
+
+            {/* Minimum Payout Progress */}
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between text-xs text-slate-300">
+                <span>{t(lang, 'cashout_min_label')}</span>
+                <span className="font-medium tabular-nums">
+                  €{satValEur.toFixed(2)} / €{minEur.toFixed(2)} ({pct.toFixed(1)}%)
                 </span>
               </div>
-            ))}
+              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    hasMinBalance ? 'bg-emerald-500' : 'bg-sky-500'
+                  }`}
+                  style={{ width: `${Math.max(2, pct)}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Breakdown Row */}
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+              <div>
+                <div className="text-slate-400 text-[11px]">Gross</div>
+                <div className="font-semibold text-slate-200 tabular-nums">
+                  €{satValEur.toFixed(2)}
+                </div>
+              </div>
+              <div>
+                <div className="text-slate-400 text-[11px]">Transfer Fee</div>
+                <div className="font-semibold text-emerald-400 tabular-nums">€0.00 (0%)</div>
+              </div>
+              <div>
+                <div className="text-slate-400 text-[11px]">Estimated Net</div>
+                <div className="font-semibold text-white tabular-nums">
+                  €{netEur.toFixed(2)}
+                </div>
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Account Verification & Gateway Transparency */}
+          <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+            <AlertCircle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+            <div>
+              {payoutsLive ? (
+                <span>
+                  Automated SEPA, PayPal, and BTC transfers are active. Settled payouts appear with an immutable reference ID in your ledger below.
+                </span>
+              ) : (
+                <span>
+                  Requests require KYC/account verification and are recorded in your encrypted ledger as <code className="text-amber-300">pending_review</code>. Live bank/PayPal settlement turns on once server payout credentials are linked.
+                </span>
+              )}
+            </div>
+          </div>
+
+          {!isSignedIn && (
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <Cloud className="w-4 h-4" />
+              <span>Verify & Link Google Account for Cloud Ledger</span>
+            </button>
+          )}
+
+          {/* Withdrawal Transfer Form */}
+          <div className="rounded-xl bg-[#0F172A] border border-[#1E293B] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                <Wallet className="w-4 h-4 text-emerald-400" />
+                <span>{t(lang, 'cashout_method')}</span>
+              </span>
+              <span className="text-[11px] text-slate-400">1–3 business days</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {(['SEPA EUR', 'PayPal', 'Bitcoin'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMethod(m)}
+                  className={`h-9 rounded-lg text-xs font-semibold border transition-colors ${
+                    method === m
+                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-medium text-slate-400">
+                {method === 'Bitcoin'
+                  ? 'Destination BTC Address (Mainnet)'
+                  : method === 'SEPA EUR'
+                  ? 'Recipient IBAN (SEPA Zone)'
+                  : 'PayPal Account Email'}
+              </label>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder={
+                  method === 'Bitcoin'
+                    ? 'bc1q...'
+                    : method === 'SEPA EUR'
+                    ? 'FR76 3000 6000 0112 3456 7890 189'
+                    : 'payout@example.com'
+                }
+                className="w-full h-10 px-3 rounded-lg bg-[#080D17] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 tabular-nums"
+              />
+              {validation.hint && (
+                <div
+                  className={`text-[11px] flex items-center gap-1 ${
+                    validation.valid ? 'text-emerald-400' : 'text-rose-400'
+                  }`}
+                >
+                  {validation.valid ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span>{validation.hint}</span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              disabled={!canSubmit}
+              onClick={() => {
+                onRequestWithdraw(method, validation.normalized);
+                setAddress('');
+              }}
+              className={`w-full h-10 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
+                canSubmit
+                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                  : 'bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700'
+              }`}
+            >
+              {hasMinBalance ? (
+                <ArrowUpRight className="w-4 h-4" />
+              ) : (
+                <Lock className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {!hasMinBalance
+                  ? t(lang, 'cashout_locked')
+                  : !validation.valid
+                  ? `Enter valid ${method} destination`
+                  : `${t(lang, 'cashout_submit')} (€${netEur.toFixed(2)})`}
+              </span>
+            </button>
+          </div>
+
+          {/* Payout Ledger Table */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
+              <span>{t(lang, 'cashout_history')}</span>
+              <span className="text-[11px] font-normal text-slate-400">
+                {historyRows.length} record{historyRows.length === 1 ? '' : 's'}
+              </span>
+            </div>
+
+            {historyRows.length === 0 ? (
+              <div className="rounded-lg bg-[#0F172A] border border-[#1E293B] p-3 text-xs text-slate-400 text-center">
+                No payout requests submitted yet. Complete the 5-step SAT quests to reach €5.00.
+              </div>
+            ) : (
+              <div className="rounded-lg border border-[#1E293B] overflow-hidden divide-y divide-[#1E293B] bg-[#0F172A]">
+                {historyRows.slice(0, 6).map((req) => (
+                  <div
+                    key={req.id}
+                    className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-slate-200 truncate">
+                        {req.method} · <span className="text-slate-400">{req.date}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate tabular-nums">
+                        {req.address}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-semibold text-white tabular-nums">
+                        €{req.amountEur.toFixed(2)}
+                      </div>
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300">
+                        {req.status.replace('_', ' ')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Subtle Secondary Action to Top Up Balance via Ad */}
+          <div className="pt-1 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-slate-400">Need more SAT toward €5.00?</span>
+            <button
+              type="button"
+              disabled={satCdLeft > 0}
+              onClick={onWatchSatAd}
+              className={`px-3 h-8 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-colors ${
+                satCdLeft > 0
+                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  : 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700'
+              }`}
+            >
+              <PlaySquare className="w-3.5 h-3.5" />
+              <span>
+                {satCdLeft > 0
+                  ? `Cooldown (${formatDuration(Math.ceil(satCdLeft / 1000))})`
+                  : 'Ad Bonus (+25 SAT)'}
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -9,5 +9,5 @@
     <string name="unity_rewarded_placement_id">BP_Rewarded_Android</string>
     <string name="unity_interstitial_placement_id">BP_Interstitial_Android</string>
     <string name="unity_banner_placement_id">BP_Banner_Android</string>
-    <bool name="unity_test_mode">true</bool>
+    <bool name="unity_test_mode">false</bool>
 </resources>

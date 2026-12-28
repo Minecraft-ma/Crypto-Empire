@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Cloud } from 'lucide-react';
 import { PIXEL_ART_ASSETS } from '../game/data';
+import { t, type SupportedLanguage } from '../game/i18n';
 import { EmpireLogoEmblem } from './CryptoIcons';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface TitleScreenProps {
   hasSavedGame: boolean;
   userEmail: string | null;
+  language?: SupportedLanguage;
   onStart: () => void;
   onSignIn: () => void;
 }
@@ -14,6 +16,7 @@ interface TitleScreenProps {
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   hasSavedGame,
   userEmail,
+  language = 'auto',
   onStart,
   onSignIn,
 }) => {
@@ -32,7 +35,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden bg-[#3B82B6] flex items-center justify-center sm:justify-start"
+      className="relative w-full h-full overflow-hidden bg-[#3B82B6] flex items-center justify-center sm:justify-start pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       role="region"
       aria-label="Crypto Empire Title Screen"
     >
@@ -80,13 +83,15 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           onClick={onStart}
           className="game-btn btn-lime w-full max-w-[270px] sm:w-auto px-8 py-4 font-display text-sm sm:text-base tracking-wider whitespace-nowrap min-h-[52px]"
         >
-          {hasSavedGame ? 'RESUME EMPIRE' : 'START MINING'}
+          {hasSavedGame ? t(language, 'resume_empire') : t(language, 'start_mining')}
         </button>
 
         {userEmail ? (
           <div className="px-3 py-1.5 bg-[#16281A]/90 border border-[#8BF03B]/75 text-[10px] text-[#B8FF7A] font-pixel flex items-center gap-1.5">
             <Cloud className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate max-w-[230px]">CLOUD SYNCED · {userEmail}</span>
+            <span className="truncate max-w-[230px]">
+              {t(language, 'cloud_synced')} · {userEmail}
+            </span>
           </div>
         ) : (
           <button
@@ -95,16 +100,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             className="game-btn btn-cream w-full max-w-[270px] sm:w-auto px-5 h-10 text-[10px] font-pixel font-bold flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <Cloud className="w-3.5 h-3.5 shrink-0" />
-            <span>SIGN IN FOR CLOUD SAVE</span>
+            <span>{t(language, 'sign_in_cloud')}</span>
           </button>
         )}
 
         <PWAInstallButton className="w-full max-w-[270px] sm:w-auto" />
-
-        <p className="mt-1 px-3 py-1 bg-[#1A120A]/80 border border-[#F2B738]/75 text-[10px] text-[#FFF9E6] font-pixel">
-          <span className="sm:hidden">TAP TO MINE · PIXEL TYCOON</span>
-          <span className="hidden sm:inline">ENTER / SPACE START · TAP BAYS · PIXEL TYCOON</span>
-        </p>
       </div>
     </div>
   );

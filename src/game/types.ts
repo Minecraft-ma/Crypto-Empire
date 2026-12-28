@@ -1,3 +1,5 @@
+import type { SupportedLanguage } from './i18n';
+
 export type NavTab = 'mine' | 'upgrades' | 'research' | 'missions' | 'empire' | 'shop';
 
 export type MachineCategory =
@@ -112,6 +114,7 @@ export interface ResearchDef {
   costGemsInstant: number;
   durationSec: number;
   prerequisites: string[];
+  treePos: { col: number; row: number };
   bonusType:
     | 'all_production'
     | 'gpu_boost'
@@ -189,6 +192,7 @@ export interface RuntimeConfig {
 
 export interface ActiveQuest {
   index: number;
+  stepInCycle?: number;
   title: string;
   detail: string;
   metric: 'taps' | 'coins' | 'upgrades' | 'ads';
@@ -222,6 +226,7 @@ export interface ShopOfferDef {
   title: string;
   description: string;
   priceLabel: string;
+  requiresRealPayment?: boolean;
   coinsGrant?: number;
   gemsGrant?: number;
   hubGrant?: number;
@@ -237,6 +242,7 @@ export interface GameSettings {
   compactNumbers: boolean;
   buyAmount: 1 | 10 | 100 | 'max';
   activeTheme: 'industrial' | 'obsidian' | 'brass';
+  language: SupportedLanguage;
 }
 
 export interface GameStats {

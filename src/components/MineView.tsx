@@ -20,6 +20,7 @@ import {
   getTapPower,
 } from '../game/engine';
 import { formatClock, formatNumber, formatRate } from '../game/format';
+import { t } from '../game/i18n';
 import { WORKER_PIXEL_SPRITES } from '../game/pixelSprites';
 import type { GameState } from '../game/types';
 import { CoinIcon, SatCoinIcon } from './CryptoIcons';
@@ -72,6 +73,7 @@ export const MineView: React.FC<MineViewProps> = ({
   const [popId, setPopId] = useState(1);
   const [skyError, setSkyError] = useState(false);
 
+  const lang = state.settings.language;
   const boostMult = getActiveBoostMultiplier(state, nowMs);
   const tapPower = getTapPower(state, nowMs);
   const doubleLeft = Math.max(0, state.boosts.doubleProductionUntil - nowMs);
@@ -192,7 +194,7 @@ export const MineView: React.FC<MineViewProps> = ({
                     onClick={() => onClaimQuest(false)}
                     className="game-btn btn-lime flex-1 max-w-[140px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap"
                   >
-                    CLAIM +{quest.rewardSat} SAT
+                    {t(lang, 'quest_claim')} +{quest.rewardSat} SAT
                   </button>
                   <button
                     type="button"
@@ -201,7 +203,7 @@ export const MineView: React.FC<MineViewProps> = ({
                     className="game-btn btn-sky flex-1 max-w-[130px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap"
                   >
                     <PlaySquare className="w-3 h-3 shrink-0" />
-                    <span>AD x2 (+{quest.rewardSat * 2})</span>
+                    <span>{t(lang, 'quest_double_ad')} (+{quest.rewardSat * 2})</span>
                   </button>
                 </div>
               ) : (
@@ -215,9 +217,9 @@ export const MineView: React.FC<MineViewProps> = ({
                   </span>
                 </div>
               )}
-              {quest.index === 1 && quest.metric === 'taps' && !questDone && (
+              {quest.metric === 'taps' && !questDone && (
                 <div className="text-[8px] sm:text-[9px] font-pixel text-[#B8FF7A] leading-none pt-0.5">
-                  Tap the mining bay below!
+                  {t(lang, 'tap_bay_prompt')}
                 </div>
               )}
             </div>
@@ -387,6 +389,12 @@ export const MineView: React.FC<MineViewProps> = ({
                       <span className="hidden sm:inline px-2 py-0.5 bg-[#1B130B]/80 border border-[#6E4F27] text-[10px] font-pixel font-bold text-[#FFF9E6]">
                         F{floor.id} · {floor.name}
                       </span>
+
+                      {floor.id === 1 && (state.stats.totalTaps < 6 || (quest.metric === 'taps' && !questDone)) && (
+                        <span className="px-2 py-0.5 bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg">
+                          👆 {t(lang, 'tap_bay_prompt')}
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <>
@@ -465,7 +473,7 @@ export const MineView: React.FC<MineViewProps> = ({
                     >
                       <span className="flex items-center gap-1">
                         <ArrowUp className="w-4 h-4 shrink-0" />
-                        <span>UPGRADE +{buyInfo.quantity}</span>
+                        <span>{t(lang, 'upgrade_plus')} +{buyInfo.quantity}</span>
                       </span>
                       <span className="flex items-center gap-1 font-mono-num text-lg leading-none">
                         <CoinIcon className="w-4 h-4" />
@@ -482,7 +490,7 @@ export const MineView: React.FC<MineViewProps> = ({
                         canUnlock ? 'btn-gold' : 'bg-[#695B4E] text-[#DFD5C7]'
                       }`}
                     >
-                      <span>UNLOCK BAY</span>
+                      <span>{t(lang, 'unlock_bay')}</span>
                       <span className="flex items-center gap-1 font-mono-num text-lg leading-none">
                         <CoinIcon className="w-4 h-4" />
                         {formatNumber(floor.unlockCost)}
