@@ -119,8 +119,8 @@ public class MainActivity extends BridgeActivity {
         }
         String idToken = data.getQueryParameter("id_token");
         String accessToken = data.getQueryParameter("access_token");
-        if (idToken != null && !idToken.isEmpty()) {
-            pendingNativeIdToken = idToken;
+        if ((idToken != null && !idToken.isEmpty()) || (accessToken != null && !accessToken.isEmpty())) {
+            pendingNativeIdToken = idToken != null ? idToken : "";
             pendingNativeAccessToken = accessToken != null ? accessToken : "";
             dispatchNativeAuthToWeb(pendingNativeIdToken, pendingNativeAccessToken);
         }
@@ -659,9 +659,11 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void consumePendingToken() {
-            if (pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty()) {
-                String idT = pendingNativeIdToken;
-                String accT = pendingNativeAccessToken;
+            boolean hasId = pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty();
+            boolean hasAccess = pendingNativeAccessToken != null && !pendingNativeAccessToken.isEmpty();
+            if (hasId || hasAccess) {
+                String idT = hasId ? pendingNativeIdToken : "";
+                String accT = hasAccess ? pendingNativeAccessToken : "";
                 pendingNativeIdToken = null;
                 pendingNativeAccessToken = null;
                 dispatchNativeAuthToWeb(idT, accT);

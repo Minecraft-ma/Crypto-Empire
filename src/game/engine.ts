@@ -96,6 +96,9 @@ export function createInitialState(nowMs: number = Date.now()): GameState {
     questBaseTaps: 0,
     questBaseUpgrades: 0,
     questBaseAds: 0,
+    questBaseResearch: 0,
+    questBaseExchanges: 0,
+    questBaseWorkers: 0,
     withdrawHistory: [],
     empireTokens: 0,
     xp: 0,
@@ -258,6 +261,15 @@ export function validateSaveEnvelope(raw: unknown): {
     questBaseAds: Number.isFinite(p.questBaseAds)
       ? Math.max(0, Math.min(p.questBaseAds, p.admob?.rewardedAdsWatched || 0))
       : p.admob?.rewardedAdsWatched || 0,
+    questBaseResearch: Number.isFinite(p.questBaseResearch)
+      ? Math.max(0, Math.min(p.questBaseResearch, getResearchProgressCount(p as GameState)))
+      : getResearchProgressCount(p as GameState),
+    questBaseExchanges: Number.isFinite(p.questBaseExchanges)
+      ? Math.max(0, Math.min(p.questBaseExchanges, p.stats?.totalCryptoExchanged || 0))
+      : p.stats?.totalCryptoExchanged || 0,
+    questBaseWorkers: Number.isFinite(p.questBaseWorkers)
+      ? Math.max(0, Math.min(p.questBaseWorkers, getWorkerActionCount(p as GameState)))
+      : getWorkerActionCount(p as GameState),
     withdrawHistory: Array.isArray(p.withdrawHistory)
       ? p.withdrawHistory.slice(0, 20).map((w) => {
           const rawMethod = String(w.method || 'PayPal').replace(' (Sim)', '');
@@ -1071,6 +1083,9 @@ export function performPrestigeReset(state: GameState, nowMs: number = Date.now(
     questBaseTaps: state.stats.totalTaps,
     questBaseUpgrades: state.stats.totalUpgradesBought,
     questBaseAds: state.admob.rewardedAdsWatched,
+    questBaseResearch: 0,
+    questBaseExchanges: state.stats.totalCryptoExchanged,
+    questBaseWorkers: getWorkerActionCount(state),
     withdrawHistory: state.withdrawHistory,
     empireTokens: state.empireTokens + tokensEarned,
     xp: state.xp,
@@ -1213,11 +1228,60 @@ export function getSatValueEur(satPoints: number): number {
   return Math.max(0, satPoints) * SAT_VALUE_EUR;
 }
 
+export function getResearchProgressCount(state: Partial<GameState>): number {
+  const completed = Array.isArray(state.completedResearch) ? state.completedResearch.length : 0;
+  const active = state.activeResearch ? 1 : 0;
+  return completed + active;
+}
+
+export function getWorkerActionCount(state: Partial<GameState>): number {
+  if (!state.workers || typeof state.workers !== 'object') return 0;
+  return Object.values(state.workers).reduce((sum, w) => sum + Math.max(1, w?.level || 1), 0);
+}
+
+export function getCryptoExchangePreview(
+  state: GameState,
+  symbol: string,
+  nowMs: number = Date.now()
+): { balance: number; rate: number; payout: number; canSell: boolean } {
+  const balance = state.cryptoBalances[symbol] || 0;
+  const rate = state.market.rates[symbol] || 0;
+  const empireScale = Math.max(1, Math.sqrt(getTotalProductionPerSec(state, nowMs) + 1) * 0.45);
+  const canSell = balance > 0.0001 && rate > 0;
+  const payout = canSell ? Math.max(1, Math.floor(balance * rate * empireScale)) : 0;
+  return { balance, rate, payout, canSell };
+}
+
+export function getLabSummary(state: GameState): {
+  allProductionPct: number;
+  tapPowerPct: number;
+  cryptoRatePct: number;
+  workerBoostPct: number;
+  offlineCapBonusHours: number;
+  offlineRatePct: number;
+} {
+  return {
+    allProductionPct: Math.round(
+      (getResearchBonusSum(state, 'all_production') +
+        getResearchBonusSum(state, 'gpu_boost') +
+        getResearchBonusSum(state, 'asic_boost')) *
+        100
+    ),
+    tapPowerPct: Math.round(getResearchBonusSum(state, 'tap_power') * 100),
+    cryptoRatePct: Math.round(getResearchBonusSum(state, 'crypto_rate') * 100),
+    workerBoostPct: Math.round(getResearchBonusSum(state, 'worker_boost') * 100),
+    offlineCapBonusHours: Math.round(getResearchBonusSum(state, 'offline_cap_hours')),
+    offlineRatePct: Math.round(getResearchBonusSum(state, 'offline_rate') * 100),
+  };
+}
+
+export const SAT_QUEST_CYCLE_LENGTH = 8;
+
 export function getActiveQuest(state: GameState): ActiveQuest {
   const idx = Math.max(1, state.questIndex || 1);
-  const slot = (idx - 1) % 5;
+  const slot = (idx - 1) % SAT_QUEST_CYCLE_LENGTH;
   const stepInCycle = slot + 1;
-  const tier = Math.floor((idx - 1) / 5);
+  const tier = Math.floor((idx - 1) / SAT_QUEST_CYCLE_LENGTH);
   const scale = Math.pow(1.45, Math.min(tier, 20));
   const rewardCoins = Math.round(75 * scale);
   const rewardXp = 25 + Math.min(tier * 10, 120);
@@ -1228,8 +1292,9 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     return {
       index: idx,
       stepInCycle,
-      title: `SAT Quest #${idx} (1/5)`,
-      detail: `Tap Mining Bay ${target}x`,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (1/8)`,
+      detail: `Tap Mine Bay ${target}x`,
       metric: 'taps',
       progress,
       target,
@@ -1239,19 +1304,19 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 1) {
-    // Deterministic boost-immune target so activating 2x/3x ads or upgrading never pushes the goal away
     const target = Math.max(60, Math.round(60 * Math.pow(1.85, Math.min(tier, 24))));
     const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
     return {
       index: idx,
       stepInCycle,
-      title: `SAT Quest #${idx} (2/5)`,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (2/8)`,
       detail: `Earn ${target.toLocaleString()} Coins`,
       metric: 'coins',
       progress,
       target,
       rewardSat: 1,
-      rewardCoins: Math.round(rewardCoins * 1.3),
+      rewardCoins: Math.round(rewardCoins * 1.25),
       rewardXp,
     };
   }
@@ -1261,30 +1326,86 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     return {
       index: idx,
       stepInCycle,
-      title: `SAT Quest #${idx} (3/5)`,
-      detail: `Upgrade Machines ${target}x`,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (3/8)`,
+      detail: `Upgrade Rigs ${target}x`,
       metric: 'upgrades',
       progress,
       target,
       rewardSat: 2,
-      rewardCoins: Math.round(rewardCoins * 1.6),
+      rewardCoins: Math.round(rewardCoins * 1.5),
       rewardXp: rewardXp + 15,
     };
   }
   if (slot === 3) {
     const target = 1;
+    const progress = Math.max(0, state.stats.totalCryptoExchanged - (state.questBaseExchanges || 0));
+    return {
+      index: idx,
+      stepInCycle,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (4/8)`,
+      detail: 'Trade Crypto Once',
+      metric: 'exchange',
+      progress,
+      target,
+      rewardSat: 2,
+      rewardCoins: Math.round(rewardCoins * 1.65),
+      rewardXp: rewardXp + 15,
+    };
+  }
+  if (slot === 4) {
+    const target = 1;
+    const allDone = state.completedResearch.length >= RESEARCH_NODES.length;
+    const progress = allDone
+      ? target
+      : Math.max(0, getResearchProgressCount(state) - (state.questBaseResearch || 0));
+    return {
+      index: idx,
+      stepInCycle,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (5/8)`,
+      detail: allDone ? 'Lab Mastered!' : 'Start 1 Lab Research',
+      metric: 'research',
+      progress,
+      target,
+      rewardSat: 2,
+      rewardCoins: Math.round(rewardCoins * 1.8),
+      rewardXp: rewardXp + 20,
+    };
+  }
+  if (slot === 5) {
+    const target = 1;
+    const progress = Math.max(0, getWorkerActionCount(state) - (state.questBaseWorkers || 0));
+    return {
+      index: idx,
+      stepInCycle,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (6/8)`,
+      detail: 'Hire or Level 1 Crew',
+      metric: 'workers',
+      progress,
+      target,
+      rewardSat: 2,
+      rewardCoins: Math.round(rewardCoins * 1.9),
+      rewardXp: rewardXp + 20,
+    };
+  }
+  if (slot === 6) {
+    const target = 1;
     const progress = Math.max(0, state.admob.rewardedAdsWatched - (state.questBaseAds || 0));
     return {
       index: idx,
       stepInCycle,
-      title: `SAT Quest #${idx} (4/5)`,
+      cycleLength: SAT_QUEST_CYCLE_LENGTH,
+      title: `SAT #${idx} (7/8)`,
       detail: 'Watch 1 Rewarded Ad',
       metric: 'ads',
       progress,
       target,
       rewardSat: 2,
-      rewardCoins: Math.round(rewardCoins * 2),
-      rewardXp: rewardXp + 20,
+      rewardCoins: Math.round(rewardCoins * 2.1),
+      rewardXp: rewardXp + 25,
     };
   }
   const target = Math.min(150, 20 + tier * 8);
@@ -1292,14 +1413,15 @@ export function getActiveQuest(state: GameState): ActiveQuest {
   return {
     index: idx,
     stepInCycle,
-    title: `SAT Quest #${idx} (5/5)`,
+    cycleLength: SAT_QUEST_CYCLE_LENGTH,
+    title: `SAT #${idx} (8/8)`,
     detail: `Boss Sprint: Tap ${target}x`,
     metric: 'taps',
     progress,
     target,
     rewardSat: 2,
-    rewardCoins: Math.round(rewardCoins * 2.5),
-    rewardXp: rewardXp + 30,
+    rewardCoins: Math.round(rewardCoins * 2.6),
+    rewardXp: rewardXp + 35,
   };
 }
 
@@ -1307,14 +1429,15 @@ export function claimActiveQuest(
   state: GameState,
   doubledByAd: boolean = false,
   nowMs: number = Date.now()
-): { state: GameState; satGained: number; coinsGained: number } {
+): { state: GameState; satGained: number; coinsGained: number; cycleCompleted: boolean } {
   const q = getActiveQuest(state);
   if (q.progress < q.target) {
-    return { state, satGained: 0, coinsGained: 0 };
+    return { state, satGained: 0, coinsGained: 0, cycleCompleted: false };
   }
   const mult = doubledByAd ? 2 : 1;
   const satGained = q.rewardSat * mult;
   const coinsGained = q.rewardCoins * mult;
+  const cycleCompleted = (q.stepInCycle || 0) === SAT_QUEST_CYCLE_LENGTH;
 
   let next: GameState = {
     ...state,
@@ -1328,10 +1451,13 @@ export function claimActiveQuest(
     questBaseTaps: state.stats.totalTaps,
     questBaseUpgrades: state.stats.totalUpgradesBought,
     questBaseAds: state.admob.rewardedAdsWatched,
+    questBaseResearch: getResearchProgressCount(state),
+    questBaseExchanges: state.stats.totalCryptoExchanged,
+    questBaseWorkers: getWorkerActionCount(state),
     lastSavedAt: nowMs,
   };
   next = grantXp(next, q.rewardXp * mult);
-  return { state: next, satGained, coinsGained };
+  return { state: next, satGained, coinsGained, cycleCompleted };
 }
 
 export function requestSatWithdrawal(

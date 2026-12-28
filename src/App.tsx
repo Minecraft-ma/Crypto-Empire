@@ -28,7 +28,7 @@ import {
   syncLeaderboardEntry,
   type CloudWithdrawalDoc,
 } from './game/cloudRepository';
-import { MISSIONS } from './game/data';
+import { CRYPTO_CURRENCIES, MISSIONS, RESEARCH_NODES, WORKERS } from './game/data';
 import {
   advanceSimulation,
   applyManualTap,
@@ -38,11 +38,14 @@ import {
   buyPrestigeUpgrade,
   calculateOfflineEarnings,
   calculatePrestigeTokensEarned,
+  canStartResearch,
   claimActiveQuest,
   claimMission,
   exchangeCryptoToCoins,
   finishResearchInstantly,
+  getCryptoExchangePreview,
   getMissionProgress,
+  getUnlockedFloorCount,
   grantAdMobReward,
   levelUpWorker,
   MIN_OFFLINE_SEC_FOR_MODAL,
@@ -107,8 +110,22 @@ const DEFAULT_ANDROID_AUTH_WEB_ORIGIN =
   'https://ais-pre-iqik22gpitrerwidms5ym2-198496768198.europe-west2.run.app';
 
 function getAndroidAuthUrl(): string {
-  if (typeof window !== 'undefined' && window.location.origin.startsWith('https://')) {
-    return `${window.location.origin}/?android_auth=1`;
+  if (typeof window !== 'undefined') {
+    try {
+      const parsed = new URL(window.location.href);
+      const host = parsed.hostname.toLowerCase();
+      const isLocalOrNative =
+        parsed.protocol !== 'https:' ||
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === '0.0.0.0' ||
+        host.endsWith('.local');
+      if (!isLocalOrNative) {
+        return `${parsed.origin}/?android_auth=1`;
+      }
+    } catch {
+      // Fallback to hosted origin below
+    }
   }
   return `${DEFAULT_ANDROID_AUTH_WEB_ORIGIN}/?android_auth=1`;
 }
@@ -117,7 +134,7 @@ function buildNativeAuthDeepLink(res: UserCredential): string | null {
   const cred = GoogleAuthProvider.credentialFromResult(res);
   const idToken = cred?.idToken || '';
   const accessToken = cred?.accessToken || '';
-  if (!idToken) return null;
+  if (!idToken && !accessToken) return null;
   return `com.cryptoempire.tycoon://auth?id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
 }
 
@@ -130,7 +147,7 @@ const AndroidOAuthHandoff: React.FC = () => {
     const link = buildNativeAuthDeepLink(res);
     if (!link) {
       setStatus('error');
-      setErrorMsg('Google did not return an ID token. Please try signing in again.');
+      setErrorMsg('Google did not return a sign-in token. Please try signing in again.');
       return;
     }
     setDeepLink(link);
@@ -286,6 +303,32 @@ export default function App() {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
   }, []);
+
+  const adOverlayBlockedRef = useRef(false);
+  adOverlayBlockedRef.current =
+    showTutorial ||
+    Boolean(pendingAd) ||
+    Boolean(offlineReport) ||
+    showCashOut ||
+    showSettings ||
+    showStats ||
+    showLeaderboard;
+  const sessionInterstitialsRef = useRef(sessionInterstitials);
+  sessionInterstitialsRef.current = sessionInterstitials;
+
+  const maybeShowAdBreak = useCallback(
+    (targetState: GameState) => {
+      if (adOverlayBlockedRef.current) return false;
+      const now = Date.now();
+      if (!canShowInterstitial(targetState, now, sessionInterstitialsRef.current)) {
+        return false;
+      }
+      showToast('Short ad break...');
+      setPendingAd({ mode: 'interstitial' });
+      return true;
+    },
+    [showToast]
+  );
 
   // Load non-secret runtime server config (/api/config)
   useEffect(() => {
@@ -627,16 +670,17 @@ export default function App() {
     (floorId: number) => {
       soundEngine.playUnlockFloor();
       bumpFloorPulse(floorId);
-      setState((prev) => {
-        const next = unlockFloor(prev, floorId, Date.now());
-        gameRepository.save(next, Date.now());
-        if (next.floors[floorId]?.unlocked && !prev.floors[floorId]?.unlocked) {
-          showToast(`Floor ${floorId} excavated and online`);
-        }
-        return next;
-      });
+      const prev = stateRef.current;
+      const now = Date.now();
+      const next = unlockFloor(prev, floorId, now);
+      setState(next);
+      gameRepository.save(next, now);
+      if (next.floors[floorId]?.unlocked && !prev.floors[floorId]?.unlocked) {
+        showToast(`Floor ${floorId} excavated and online`);
+        maybeShowAdBreak(next);
+      }
     },
-    [bumpFloorPulse, showToast]
+    [bumpFloorPulse, maybeShowAdBreak, showToast]
   );
 
   const handleChangeBuyAmount = useCallback((amount: 1 | 10 | 100 | 'max') => {
@@ -658,6 +702,33 @@ export default function App() {
     },
     [showToast]
   );
+
+  const handleExchangeAllCrypto = useCallback(() => {
+    const now = Date.now();
+    let next = stateRef.current;
+    const unlockedCount = getUnlockedFloorCount(next);
+    let totalCoins = 0;
+    let soldCount = 0;
+
+    for (const c of CRYPTO_CURRENCIES) {
+      if (unlockedCount < c.unlockFloor) continue;
+      const preview = getCryptoExchangePreview(next, c.id, now);
+      if (!preview.canSell) continue;
+      const res = exchangeCryptoToCoins(next, c.id, 1);
+      if (res.coinsReceived > 0) {
+        next = res.state;
+        totalCoins += res.coinsReceived;
+        soldCount += 1;
+      }
+    }
+
+    if (totalCoins > 0) {
+      soundEngine.playClaim();
+      setState(next);
+      gameRepository.save(next, now);
+      showToast(`Sold ${soldCount} crypto for +${formatNumber(totalCoins)} coins!`);
+    }
+  }, [showToast]);
 
   const handleStartResearch = useCallback(
     (researchId: string) => {
@@ -732,19 +803,16 @@ export default function App() {
 
   const handlePrestigeConfirm = useCallback(() => {
     soundEngine.playPrestige();
-    setState((prev) => {
-      const earned = calculatePrestigeTokensEarned(prev);
-      const next = performPrestigeReset(prev, Date.now());
-      gameRepository.save(next, Date.now());
-      showToast(`Prestige complete: +${earned} Empire Tokens`);
-      // Natural break interstitial check (only if cooldown & policy allow)
-      if (canShowInterstitial(next, Date.now(), sessionInterstitials)) {
-        setPendingAd({ mode: 'interstitial' });
-      }
-      return next;
-    });
+    const prev = stateRef.current;
+    const now = Date.now();
+    const earned = calculatePrestigeTokensEarned(prev);
+    const next = performPrestigeReset(prev, now);
+    setState(next);
+    gameRepository.save(next, now);
+    showToast(`Prestige complete: +${earned} Empire Tokens`);
     setActiveTab('mine');
-  }, [sessionInterstitials, showToast]);
+    maybeShowAdBreak(next);
+  }, [maybeShowAdBreak, showToast]);
 
   const handleBuyPrestigeUpgrade = useCallback((upgradeId: string) => {
     soundEngine.playUpgrade();
@@ -892,10 +960,17 @@ export default function App() {
         soundEngine.playClaim();
         setState(res.state);
         gameRepository.save(res.state, now);
-        showToast(`Quest cleared: +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`);
+        showToast(
+          res.cycleCompleted
+            ? `SAT Cycle cleared! +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`
+            : `Quest cleared: +${res.satGained} SAT & +${formatNumber(res.coinsGained)} Coins!`
+        );
+        if (res.cycleCompleted) {
+          maybeShowAdBreak(res.state);
+        }
       }
     },
-    [showToast]
+    [maybeShowAdBreak, showToast]
   );
 
   const claimableMissionsCount = useMemo(
@@ -905,6 +980,31 @@ export default function App() {
           !state.claimedMissions.includes(m.id) &&
           getMissionProgress(state, m) >= m.target
       ).length,
+    [state]
+  );
+
+  const hasCryptoReadyToSell = useMemo(() => {
+    const unlockedCount = getUnlockedFloorCount(state);
+    return CRYPTO_CURRENCIES.some(
+      (c) =>
+        unlockedCount >= c.unlockFloor &&
+        getCryptoExchangePreview(state, c.id, nowMs).canSell
+    );
+  }, [state, nowMs]);
+
+  const canStartAnyResearch = useMemo(
+    () => RESEARCH_NODES.some((n) => canStartResearch(state, n.id)),
+    [state]
+  );
+
+  const canRecruitWorker = useMemo(
+    () =>
+      WORKERS.some(
+        (w) =>
+          !state.workers[w.id] &&
+          state.coins >= w.hireCostCoins &&
+          state.gems >= w.hireCostGems
+      ),
     [state]
   );
 
@@ -967,6 +1067,7 @@ export default function App() {
             onOpenShop={() => setActiveTab('shop')}
             onOpenCashOut={() => setShowCashOut(true)}
             onOpenLeaderboard={() => setShowLeaderboard(true)}
+            onNavigateTab={setActiveTab}
             onClaimQuest={handleClaimQuest}
             onWatchRewardedAd={(placement) =>
               setPendingAd({ mode: 'rewarded', placement })
@@ -980,6 +1081,7 @@ export default function App() {
             nowMs={nowMs}
             onUpgradeFloor={handleUpgradeFloor}
             onExchangeCrypto={handleExchangeCrypto}
+            onExchangeAllCrypto={handleExchangeAllCrypto}
           />
         )}
 
@@ -1051,12 +1153,20 @@ export default function App() {
       <BottomNavDock
         activeTab={activeTab}
         onSelectTab={(tab) => {
+          soundEngine.unlockFromGesture();
           soundEngine.playClick();
+          const changed = tab !== activeTab;
           setActiveTab(tab);
+          if (changed) {
+            maybeShowAdBreak(stateRef.current);
+          }
         }}
         claimableMissionsCount={claimableMissionsCount}
         hasActiveResearch={Boolean(state.activeResearch)}
+        canStartAnyResearch={canStartAnyResearch}
+        hasCryptoReadyToSell={hasCryptoReadyToSell}
         canPrestige={canPrestige}
+        canRecruitWorker={canRecruitWorker}
         theme={state.settings.activeTheme}
         language={state.settings.language}
       />

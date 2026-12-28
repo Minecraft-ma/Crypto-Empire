@@ -15,7 +15,10 @@ interface BottomNavDockProps {
   onSelectTab: (tab: NavTab) => void;
   claimableMissionsCount: number;
   hasActiveResearch: boolean;
+  canStartAnyResearch?: boolean;
+  hasCryptoReadyToSell?: boolean;
   canPrestige: boolean;
+  canRecruitWorker?: boolean;
   theme: 'industrial' | 'obsidian' | 'brass';
   language?: SupportedLanguage;
 }
@@ -38,7 +41,10 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
   onSelectTab,
   claimableMissionsCount,
   hasActiveResearch,
+  canStartAnyResearch = false,
+  hasCryptoReadyToSell = false,
   canPrestige,
+  canRecruitWorker = false,
   language = 'auto',
 }) => {
   return (
@@ -56,6 +62,10 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             : item.id === 'empire' && canPrestige
             ? 1
             : 0;
+        const readyDot =
+          (item.id === 'upgrades' && hasCryptoReadyToSell) ||
+          (item.id === 'research' && canStartAnyResearch && !hasActiveResearch) ||
+          (item.id === 'empire' && canRecruitWorker && !canPrestige);
         const showProgressText = item.id === 'research' && hasActiveResearch;
 
         return (
@@ -79,6 +89,9 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
               <span className="absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 bg-[#E53935] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none">
                 {alertCount}
               </span>
+            )}
+            {alertCount === 0 && readyDot && (
+              <span className="absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B] animate-pulse" />
             )}
             {showProgressText && (
               <span className="absolute top-0.5 right-1 sm:static text-[9px] sm:text-[10px] text-[#0284C7] leading-none">

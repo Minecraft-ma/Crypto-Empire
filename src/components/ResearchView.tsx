@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Clock, Cpu, GitBranch, Lock, Zap } from 'lucide-react';
+import { Check, Clock, Cpu, GitBranch, Lock, Sparkles, Zap } from 'lucide-react';
 import { RESEARCH_CATEGORY_LABELS, RESEARCH_NODES } from '../game/data';
-import { canStartResearch } from '../game/engine';
-import { formatDuration, formatNumber } from '../game/format';
+import { canStartResearch, getLabSummary, getTotalProductionPerSec } from '../game/engine';
+import { formatDuration, formatNumber, formatRate } from '../game/format';
 import { t } from '../game/i18n';
 import type { GameState, ResearchDef } from '../game/types';
 import { CoinIcon, GemIcon } from './CryptoIcons';
@@ -23,6 +23,36 @@ function nodeCenterPct(node: ResearchDef): { x: number; y: number } {
   return { x, y };
 }
 
+function getShortBonusLabel(node: ResearchDef): string {
+  const pct = Math.round(node.bonusValue * 100);
+  switch (node.bonusType) {
+    case 'all_production':
+      return `+${pct}% ALL CPS`;
+    case 'gpu_boost':
+      return `+${pct}% GPU CPS`;
+    case 'asic_boost':
+      return `+${pct}% ASIC CPS`;
+    case 'quantum_boost':
+      return `+${pct}% QUANTUM`;
+    case 'tap_power':
+      return `+${pct}% TAP`;
+    case 'crypto_rate':
+      return `+${pct}% CRYPTO`;
+    case 'worker_boost':
+      return `+${pct}% CREW`;
+    case 'offline_rate':
+      return `+${pct}% OFFLINE`;
+    case 'offline_cap_hours':
+      return `+${node.bonusValue}h OFFLINE`;
+    case 'research_speed':
+      return `+${pct}% LAB SPD`;
+    case 'energy_discount':
+      return `-${pct}% COST`;
+    default:
+      return `+${pct}% BOOST`;
+  }
+}
+
 export const ResearchView: React.FC<ResearchViewProps> = ({
   state,
   nowMs,
@@ -35,6 +65,9 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
     RESEARCH_NODES.find((n) => canStartResearch(state, n.id))?.id ||
     RESEARCH_NODES[0].id;
   const [selectedId, setSelectedId] = useState<string>(defaultSelected);
+
+  const labSummary = getLabSummary(state);
+  const currentCps = getTotalProductionPerSec(state, nowMs);
 
   const activeDef = state.activeResearch
     ? RESEARCH_NODES.find((r) => r.id === state.activeResearch?.id)
@@ -59,7 +92,16 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
     [selectedId]
   );
 
-  // Build SVG prerequisite connection paths between tree nodes
+  // Live BEFORE -> AFTER preview for selected node!
+  const previewCpsAfter = useMemo(() => {
+    if (state.completedResearch.includes(selectedNode.id)) return currentCps;
+    const simulated: GameState = {
+      ...state,
+      completedResearch: [...state.completedResearch, selectedNode.id],
+    };
+    return getTotalProductionPerSec(simulated, nowMs);
+  }, [state, selectedNode.id, currentCps, nowMs]);
+
   const edges = useMemo(() => {
     const list: Array<{
       id: string;
@@ -98,48 +140,69 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
     state.completedResearch.includes(p)
   );
   const selStartable = canStartResearch(state, selectedNode.id);
+  const selShortBonus = getShortBonusLabel(selectedNode);
 
   return (
     <div className="w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg">
       <div className="max-w-6xl mx-auto space-y-4 pb-4">
-        {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <GitBranch className="w-5 h-5 text-[#7DD3FC] shrink-0" />
-            <div>
-              <h2 className="font-display font-bold text-base sm:text-xl tracking-wide text-[#F5F0E6]">
-                {t(lang, 'research_lab')}
-              </h2>
-              <p className="text-[11px] sm:text-xs text-[#E2D7C3] mt-0.5">
-                {state.completedResearch.length} / {RESEARCH_NODES.length} · {t(lang, 'research_sub')}
-              </p>
+        {/* Crystal-clear Top Lab Purpose & LIVE Active Bonus Bar */}
+        <div className="pixel-panel-blue p-3.5 sm:p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-start gap-2.5">
+              <GitBranch className="w-5 h-5 text-[#7DD3FC] shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-display font-bold text-sm sm:text-lg text-[#FFF9E6]">
+                  {t(lang, 'research_lab')} ({state.completedResearch.length}/{RESEARCH_NODES.length})
+                </h2>
+                <p className="text-xs text-[#CBE9FF] mt-0.5 leading-snug">
+                  {t(lang, 'lab_explain')}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-[10px] font-pixel">
-            <span className="flex items-center gap-1 text-[#34D399]">
-              <span className="w-2.5 h-2.5 bg-[#34D399] inline-block" /> Done
-            </span>
-            <span className="flex items-center gap-1 text-[#FFE066]">
-              <span className="w-2.5 h-2.5 bg-[#FFE066] inline-block" /> Ready
-            </span>
-            <span className="flex items-center gap-1 text-[#9E9283]">
-              <span className="w-2.5 h-2.5 bg-[#524B42] inline-block" /> Locked
-            </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div className="px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between">
+              <span className="text-[9px] font-pixel text-[#9EC7E8]">COINS/s</span>
+              <span className="font-mono-num text-base font-bold text-[#8BF03B]">
+                +{labSummary.allProductionPct}%
+              </span>
+            </div>
+            <div className="px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between">
+              <span className="text-[9px] font-pixel text-[#9EC7E8]">TAP PWR</span>
+              <span className="font-mono-num text-base font-bold text-[#FFE066]">
+                +{labSummary.tapPowerPct}%
+              </span>
+            </div>
+            <div className="px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between">
+              <span className="text-[9px] font-pixel text-[#9EC7E8]">CRYPTO</span>
+              <span className="font-mono-num text-base font-bold text-[#7DD3FC]">
+                +{labSummary.cryptoRatePct}%
+              </span>
+            </div>
+            <div className="px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between">
+              <span className="text-[9px] font-pixel text-[#9EC7E8]">OFFLINE</span>
+              <span className="font-mono-num text-base font-bold text-[#FDBA74]">
+                +{labSummary.offlineCapBonusHours}h / +{labSummary.offlineRatePct}%
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Active research live bar */}
         {activeDef && (
-          <div className="p-3.5 pixel-panel-blue flex flex-wrap items-center justify-between gap-4">
+          <div className="p-3.5 pixel-panel-gold flex flex-wrap items-center justify-between gap-4">
             <div className="flex-1 min-w-[200px]">
-              <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-[#E0F2FE]">
-                <span>Researching: {activeDef.name}</span>
-                <span className="font-mono-num text-sm text-[#7DD3FC]">
+              <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-[#FFF9E6]">
+                <span>
+                  Researching: {activeDef.name}{' '}
+                  <span className="text-[#8BF03B]">({getShortBonusLabel(activeDef)})</span>
+                </span>
+                <span className="font-mono-num text-sm text-[#FFE066]">
                   {formatDuration(activeRemainingSec)} left
                 </span>
               </div>
-              <div className="mt-2 h-2.5 w-full bg-[#111920] border border-[#2B4E6E] overflow-hidden">
+              <div className="mt-2 h-2.5 w-full bg-[#140D07] border border-[#8A6424] overflow-hidden">
                 <div
                   className="h-full bg-[#38BDF8] transition-[width] duration-200"
                   style={{ width: `${activePct}%` }}
@@ -164,12 +227,16 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-4 items-start">
           {/* Interactive Branching Skill Tree */}
           <div className="pixel-panel-dark p-3 sm:p-4 overflow-x-auto mine-scroll">
-            <div className="text-[10px] font-pixel text-[#FFE29A] mb-2 flex items-center justify-between">
-              <span>GPU / AUTOMATION · CORE EFFICIENCY · OFFLINE / CRYO</span>
-              <span className="text-[#9E9283]">Tap node to inspect</span>
+            <div className="text-[10px] font-pixel text-[#FFE29A] mb-2 flex items-center justify-between gap-2">
+              <span>TAP A NODE TO SEE BEFORE → AFTER</span>
+              <span className="flex items-center gap-2 shrink-0 text-[9px]">
+                <span className="text-[#34D399]">■ Done</span>
+                <span className="text-[#FFE066]">■ Ready</span>
+                <span className="text-[#9E9283]">■ Locked</span>
+              </span>
             </div>
 
-            <div className="relative min-w-[500px] h-[640px] sm:h-[680px]">
+            <div className="relative min-w-[520px] h-[680px] sm:h-[710px]">
               {/* SVG Edge Connectors */}
               <svg
                 className="pointer-events-none absolute inset-0 w-full h-full"
@@ -209,6 +276,7 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                 const startable = canStartResearch(state, node.id);
                 const isSelected = selectedId === node.id;
                 const pos = nodeCenterPct(node);
+                const shortBonus = getShortBonusLabel(node);
 
                 return (
                   <div
@@ -217,7 +285,7 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                       left: `${pos.x}%`,
                       top: `${pos.y}%`,
                     }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 w-[30%] max-w-[175px]"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 w-[31%] max-w-[180px]"
                   >
                     <button
                       type="button"
@@ -231,11 +299,11 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                           ? 'pixel-panel-blue'
                           : prereqsMet
                           ? 'pixel-panel-gold'
-                          : 'pixel-panel-dark opacity-75'
+                          : 'pixel-panel-dark opacity-70'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-1">
-                        <span className="text-[10px] sm:text-[11px] font-pixel font-bold text-[#FFF9E6] leading-tight line-clamp-2">
+                        <span className="text-[10px] font-pixel font-bold text-[#FFF9E6] leading-tight line-clamp-1">
                           {node.name}
                         </span>
                         {completed ? (
@@ -245,11 +313,16 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                         ) : null}
                       </div>
 
+                      {/* BOLD VISIBLE BONUS PILL RIGHT ON EVERY NODE */}
+                      <div className="mt-1 px-1.5 py-0.5 bg-black/45 border border-white/15 text-[9px] font-mono-num font-bold text-[#8BF03B] text-center truncate">
+                        {shortBonus}
+                      </div>
+
                       <div className="mt-1 flex items-center justify-between text-[9px] font-mono-num">
                         {completed ? (
-                          <span className="text-[#8BF03B] font-pixel">ACTIVE BONUS</span>
+                          <span className="text-[#8BF03B] font-pixel">ACTIVE</span>
                         ) : isActive ? (
-                          <span className="text-[#7DD3FC] font-pixel">IN LAB...</span>
+                          <span className="text-[#7DD3FC] font-pixel">RUNNING...</span>
                         ) : (
                           <>
                             <span className="flex items-center gap-0.5 text-[#FFE899]">
@@ -257,14 +330,13 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                               {formatNumber(node.costCoins)}
                             </span>
                             <span className={startable ? 'text-[#8BF03B]' : 'text-[#A89D8E]'}>
-                              T{node.tier}
+                              {formatDuration(node.durationSec)}
                             </span>
                           </>
                         )}
                       </div>
                     </button>
 
-                    {/* Keep direct quick research testid accessible */}
                     {!completed && !isActive && (
                       <button
                         type="button"
@@ -276,11 +348,13 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
                         }}
                         className={`game-btn w-full mt-1 h-6 text-[9px] font-pixel font-bold flex items-center justify-center gap-1 ${
                           startable
-                            ? 'btn-lime'
+                            ? 'btn-lime animate-pulse'
                             : 'bg-[#2C251F] text-[#8E8272] border-[#1A140F]'
                         }`}
                       >
-                        <span>{startable ? 'RESEARCH' : prereqsMet ? 'NEED COINS' : 'LOCKED'}</span>
+                        <span>
+                          {startable ? 'BUY BOOST' : prereqsMet ? 'NEED COINS' : 'LOCKED'}
+                        </span>
                       </button>
                     )}
                   </div>
@@ -289,7 +363,7 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
             </div>
           </div>
 
-          {/* Sticky Selected Technology Inspector */}
+          {/* Sticky Selected Technology Inspector with LIVE BEFORE -> AFTER */}
           <aside className="pixel-panel p-4 space-y-3.5 lg:sticky lg:top-2">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -308,15 +382,31 @@ export const ResearchView: React.FC<ResearchViewProps> = ({
               {selCompleted && <Check className="w-5 h-5 text-[#34D399] shrink-0" />}
             </div>
 
-            <p className="text-xs text-[#E2D7C3] leading-relaxed bg-[#1F2732] border border-[#12171E] p-3">
-              {selectedNode.description}
-            </p>
+            {/* Huge Impact Callout */}
+            <div className="p-3 bg-[#10261A] border-2 border-[#34D399] space-y-1">
+              <div className="text-[9px] font-pixel text-[#A7F3D0] flex items-center gap-1">
+                <Sparkles className="w-3 h-3" />
+                <span>{t(lang, 'lab_effect_preview')}</span>
+              </div>
+              <div className="font-mono-num text-xl font-bold text-[#8BF03B]">
+                {selShortBonus}
+              </div>
+              {previewCpsAfter > currentCps && !selCompleted && (
+                <div className="text-xs font-mono-num text-[#FFF9E6]">
+                  Mine Output: {formatRate(currentCps)} →{' '}
+                  <span className="text-[#FFE066] font-bold">{formatRate(previewCpsAfter)}</span>
+                </div>
+              )}
+              <p className="text-xs text-[#D7FBE2] pt-0.5 leading-snug">
+                {selectedNode.description}
+              </p>
+            </div>
 
             {/* Prerequisites chain */}
             <div className="space-y-1">
               <div className="text-[10px] font-pixel text-[#B4A796] uppercase">Prerequisites</div>
               {selectedNode.prerequisites.length === 0 ? (
-                <div className="text-xs text-[#8BF03B]">Root Technology — No prerequisite</div>
+                <div className="text-xs text-[#8BF03B]">Starter Node — Available immediately</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {selectedNode.prerequisites.map((pId) => {

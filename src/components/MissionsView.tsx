@@ -4,7 +4,7 @@ import { MISSIONS } from '../game/data';
 import { getActiveQuest, getMissionProgress } from '../game/engine';
 import { formatNumber } from '../game/format';
 import { resolveLanguage, t } from '../game/i18n';
-import type { GameState, MissionKind, MissionMetric, NavTab } from '../game/types';
+import type { ActiveQuest, GameState, MissionKind, MissionMetric, NavTab } from '../game/types';
 import { CoinIcon, GemIcon, HubIcon, SatCoinIcon } from './CryptoIcons';
 
 interface MissionsViewProps {
@@ -15,55 +15,100 @@ interface MissionsViewProps {
   onNavigateTab: (tab: NavTab) => void;
 }
 
-const SAT_STEPS = [
-  { step: 1, key: 'tap', reward: '+1 SAT', en: 'Tap Floor 1 Bay', fr: 'Taper Étage 1', es: 'Tocar Piso 1', de: 'Ebene 1 tippen', pt: 'Tocar Piso 1', tab: 'mine' as NavTab },
-  { step: 2, key: 'coins', reward: '+1 SAT', en: 'Earn Coins', fr: 'Gagner Pièces', es: 'Ganar Monedas', de: 'Münzen sammeln', pt: 'Ganhar Moedas', tab: 'mine' as NavTab },
-  { step: 3, key: 'upgrade', reward: '+2 SAT', en: 'Upgrade Rigs', fr: 'Améliorer', es: 'Mejorar', de: 'Ausbauen', pt: 'Melhorar', tab: 'mine' as NavTab },
-  { step: 4, key: 'ad', reward: '+2 SAT', en: 'Watch 1 Ad', fr: 'Voir 1 Pub', es: 'Ver 1 Anuncio', de: '1 Werbung', pt: 'Ver 1 Anúncio', tab: 'shop' as NavTab },
-  { step: 5, key: 'boss', reward: '+2 SAT', en: 'Boss Tap Sprint', fr: 'Sprint Taps', es: 'Sprint Taps', de: 'Tipp-Sprint', pt: 'Sprint Toques', tab: 'mine' as NavTab },
+const SAT_STEPS: Array<{
+  step: number;
+  reward: string;
+  en: string;
+  fr: string;
+  es: string;
+  de: string;
+  pt: string;
+  tab: NavTab;
+}> = [
+  { step: 1, reward: '+1', en: 'Tap Bay', fr: 'Taper', es: 'Tocar', de: 'Tippen', pt: 'Tocar', tab: 'mine' },
+  { step: 2, reward: '+1', en: 'Coins', fr: 'Pièces', es: 'Monedas', de: 'Münzen', pt: 'Moedas', tab: 'mine' },
+  { step: 3, reward: '+2', en: 'Upgrade', fr: 'Amélio.', es: 'Mejorar', de: 'Ausbau', pt: 'Melhorar', tab: 'mine' },
+  { step: 4, reward: '+2', en: 'Trade', fr: 'Échange', es: 'Cambio', de: 'Handel', pt: 'Troca', tab: 'upgrades' },
+  { step: 5, reward: '+2', en: 'Lab Tech', fr: 'Labo', es: 'Labo', de: 'Labor', pt: 'Labo', tab: 'research' },
+  { step: 6, reward: '+2', en: 'Crew', fr: 'Équipe', es: 'Equipo', de: 'Crew', pt: 'Equipe', tab: 'empire' },
+  { step: 7, reward: '+2', en: '1 Ad', fr: '1 Pub', es: '1 Anuncio', de: '1 Werb.', pt: '1 Anún.', tab: 'shop' },
+  { step: 8, reward: '+2', en: 'Boss Tap', fr: 'Sprint', es: 'Sprint', de: 'Sprint', pt: 'Sprint', tab: 'mine' },
 ];
 
-function getQuestGuide(metric: 'taps' | 'coins' | 'upgrades' | 'ads', langPref: GameState['settings']['language']): {
+function getQuestGuide(
+  metric: ActiveQuest['metric'],
+  langPref: GameState['settings']['language']
+): {
   howTo: string;
   targetTab: NavTab;
 } {
   const lang = resolveLanguage(langPref);
   if (metric === 'taps') {
     const map = {
-      en: 'Go to Mine tab and tap directly inside the sunlit Floor 1 mining bay artwork (on the miner & rigs).',
-      fr: 'Va dans l’onglet Mine et tape directement sur l’image souterraine de l’Étage 1 (sur le mineur et les machines).',
-      es: 'Ve a Mina y toca directamente dentro de la bahía del Piso 1 (sobre el minero y las máquinas).',
-      de: 'Gehe zu Mine und tippe direkt in das beleuchtete Abteil von Ebene 1 (auf die Maschinen).',
-      pt: 'Vá para Mina e toque diretamente dentro da área subterrânea do Piso 1 (nas máquinas).',
+      en: 'Go to Mine and tap directly inside the Floor 1 mining bay (on the miner & machines).',
+      fr: 'Va dans Mine et tape directement sur l’image souterraine de l’Étage 1 (le mineur et les machines).',
+      es: 'Ve a Mina y toca directamente dentro de la bahía del Piso 1.',
+      de: 'Gehe zu Mine und tippe direkt in das Abteil von Ebene 1.',
+      pt: 'Vá para Mina e toque diretamente dentro do Piso 1.',
     };
     return { howTo: map[lang], targetTab: 'mine' };
   }
   if (metric === 'coins') {
     const map = {
-      en: 'Coins fill up automatically every second from your bays, or tap Floor 1 repeatedly to finish faster.',
-      fr: 'Les pièces montent automatiquement chaque seconde, ou tape sur l’Étage 1 pour aller plus vite.',
-      es: 'Las monedas suben cada segundo automáticamente, o toca el Piso 1 para acelerar.',
-      de: 'Münzen steigen automatisch pro Sekunde — oder tippe auf Ebene 1, um es zu beschleunigen.',
-      pt: 'As moedas sobem automaticamente a cada segundo, ou toque no Piso 1 para acelerar.',
+      en: 'Your rigs earn Coins every second automatically — tap Floor 1 to finish even faster.',
+      fr: 'Tes étages gagnent des pièces chaque seconde — tape sur l’Étage 1 pour aller plus vite.',
+      es: 'Tus pisos producen monedas cada segundo — toca el Piso 1 para acelerar.',
+      de: 'Deine Ebenen sammeln automatisch Münzen — tippe Ebene 1 für extra Tempo.',
+      pt: 'Seus pisos geram moedas por segundo — toque no Piso 1 para acelerar.',
     };
     return { howTo: map[lang], targetTab: 'mine' };
   }
   if (metric === 'upgrades') {
     const map = {
-      en: 'Go to Mine or Trade and press the green UPGRADE button beside any unlocked mining bay.',
-      fr: 'Va dans Mine ou Échange et appuie sur le bouton vert AMÉLIORER à côté d’un étage.',
-      es: 'Ve a Mina o Cambio y pulsa el botón verde MEJORAR junto a cualquier piso.',
-      de: 'Gehe zu Mine oder Handel und tippe neben einem Abteil auf den grünen AUSBAUEN-Button.',
-      pt: 'Vá para Mina ou Troca e clique no botão verde MELHORAR ao lado de qualquer piso.',
+      en: 'Open Mine and press the green UPGRADE button beside any mining bay to boost CPS.',
+      fr: 'Va dans Mine et appuie sur le bouton vert AMÉLIORER à côté d’un étage.',
+      es: 'Abre Mina y pulsa el botón verde MEJORAR junto a cualquier piso.',
+      de: 'Öffne Mine und tippe auf den grünen AUSBAUEN-Button neben einer Ebene.',
+      pt: 'Abra Mina e clique no botão verde MELHORAR ao lado de qualquer piso.',
     };
     return { howTo: map[lang], targetTab: 'mine' };
   }
+  if (metric === 'exchange') {
+    const map = {
+      en: 'Open Trade and press the green SELL ALL CRYPTO button to convert mined crypto into bonus Coins!',
+      fr: 'Ouvre Échange et clique sur TOUT VENDRE pour convertir ta crypto minée en pièces bonus !',
+      es: 'Abre Cambio y pulsa VENDER TODO para convertir tu cripto en monedas.',
+      de: 'Öffne Handel und tippe auf ALLES VERKAUFEN, um Krypto in Münzen zu tauschen.',
+      pt: 'Abra Troca e clique em VENDER TUDO para trocar sua cripto por moedas.',
+    };
+    return { howTo: map[lang], targetTab: 'upgrades' };
+  }
+  if (metric === 'research') {
+    const map = {
+      en: 'Open Lab and buy any glowing green node on the Tech Tree for permanent +% production boosts!',
+      fr: 'Ouvre Labo et lance une recherche verte dans l’arbre pour obtenir un boost +% permanent !',
+      es: 'Abre Lab y activa cualquier nodo verde en el árbol para ganar bonos +% permanentes.',
+      de: 'Öffne Labor und starte eine grüne Technologie für dauerhafte +%-Boni!',
+      pt: 'Abra Lab e inicie qualquer pesquisa verde para bônus +% permanentes!',
+    };
+    return { howTo: map[lang], targetTab: 'research' };
+  }
+  if (metric === 'workers') {
+    const map = {
+      en: 'Open Crew and recruit a worker (or level up an existing worker) to multiply bay output.',
+      fr: 'Ouvre Équipe et recrute un mineur (ou monte son niveau) pour multiplier ta production.',
+      es: 'Abre Equipo y contrata o mejora un trabajador para multiplicar la producción.',
+      de: 'Öffne Crew und stelle einen Arbeiter ein (oder levele ihn auf).',
+      pt: 'Abra Equipe e contrate ou evolua um trabalhador para multiplicar os ganhos.',
+    };
+    return { howTo: map[lang], targetTab: 'empire' };
+  }
   const map = {
-    en: 'Tap AD 2X / AD 3X at the top of the Mine tab, or open Shop and watch any Free Ad Reward.',
-    fr: 'Appuie sur AD 2X / AD 3X dans Mine ou ouvre Boutique pour lancer 1 pub récompensée.',
-    es: 'Pulsa AD 2X / AD 3X en Mina o ve a Tienda y mira 1 anuncio gratuito.',
-    de: 'Tippe auf AD 2X / AD 3X in der Mine oder schaue eine kostenlose Belohnungs-Werbung im Shop.',
-    pt: 'Toque em AD 2X / AD 3X na Mina ou abra Loja e assista a 1 anúncio gratuito.',
+    en: 'Tap AD 2X / AD 3X in Mine or watch any Free Reward Ad in Shop for +2 SAT AND multiplied Coins!',
+    fr: 'Lance AD 2X / AD 3X dans Mine ou une pub gratuite dans Boutique (+2 SAT + bonus Coins !).',
+    es: 'Mira 1 anuncio AD 2X / AD 3X en Mina o en la Tienda (+2 SAT y monedas extra).',
+    de: 'Schaue 1 Belohnungs-Werbung in Mine oder Shop (+2 SAT und Boost!).',
+    pt: 'Assista 1 anúncio AD 2X / AD 3X na Mina ou na Loja (+2 SAT e bônus).',
   };
   return { howTo: map[lang], targetTab: 'shop' };
 }
@@ -71,19 +116,19 @@ function getQuestGuide(metric: 'taps' | 'coins' | 'upgrades' | 'ads', langPref: 
 function getMissionActionTarget(metric: MissionMetric): { tab: NavTab; hint: string } {
   switch (metric) {
     case 'manual_taps':
-      return { tab: 'mine', hint: 'Open Mine -> Tap inside Floor 1 bay' };
+      return { tab: 'mine', hint: 'Open Mine → Tap inside Floor 1 bay' };
     case 'upgrades_bought':
     case 'floors_unlocked':
-      return { tab: 'mine', hint: 'Open Mine -> Tap green UPGRADE / UNLOCK BAY' };
+      return { tab: 'mine', hint: 'Open Mine → Press green UPGRADE / UNLOCK BAY' };
     case 'workers_recruited':
     case 'prestige_count':
-      return { tab: 'empire', hint: 'Open Crew tab -> Hire Crew or Prestige' };
+      return { tab: 'empire', hint: 'Open Crew → Hire Crew or Prestige' };
     case 'research_completed':
-      return { tab: 'research', hint: 'Open Lab tab -> Start a node on the Tech Tree' };
+      return { tab: 'research', hint: 'Open Lab → Buy a glowing Tech Tree node' };
     case 'crypto_exchanged':
-      return { tab: 'upgrades', hint: 'Open Trade tab -> Convert mined Crypto' };
+      return { tab: 'upgrades', hint: 'Open Trade → Press SELL ALL CRYPTO' };
     case 'ads_watched':
-      return { tab: 'shop', hint: 'Open Shop or Mine -> Watch 1 Rewarded Ad' };
+      return { tab: 'shop', hint: 'Open Shop or Mine → Watch 1 Rewarded Ad' };
     default:
       return { tab: 'mine', hint: 'Keep mining & upgrading bays in Mine' };
   }
@@ -102,7 +147,7 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
   const filtered = MISSIONS.filter((m) => m.kind === filter);
 
   const activeQuest = getActiveQuest(state);
-  const currentStep = activeQuest.stepInCycle ?? ((activeQuest.index - 1) % 5) + 1;
+  const currentStep = activeQuest.stepInCycle ?? ((activeQuest.index - 1) % 8) + 1;
   const questDone = activeQuest.progress >= activeQuest.target;
   const questPct = Math.min(100, Math.round((activeQuest.progress / Math.max(1, activeQuest.target)) * 100));
   const questGuide = getQuestGuide(activeQuest.metric, lang);
@@ -152,6 +197,8 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
                   className={`px-1.5 sm:px-3 py-2 sm:py-1.5 text-[10px] sm:text-xs font-pixel font-bold whitespace-nowrap transition-colors ${
                     active
                       ? 'bg-[#FFE066] text-[#1C140A]'
+                      : ready > 0
+                      ? 'text-[#8BF03B]'
                       : 'text-[#E0D4BE] hover:text-[#FFF9E6]'
                   }`}
                 >
@@ -164,14 +211,14 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
           </div>
         </div>
 
-        {/* FEATURED 5-STEP SAT QUEST ROADMAP & ACTIVE QUEST */}
+        {/* FEATURED 8-STEP SAT QUEST ROADMAP (Mine · Coins · Upgrade · Trade · Lab · Crew · Ad · Boss) */}
         <section className="pixel-panel-gold p-4 space-y-3.5 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <SatCoinIcon className="w-6 h-6 shrink-0" />
               <div>
                 <div className="text-[10px] font-pixel uppercase tracking-wider text-[#FFE29A]">
-                  {t(lang, 'quest_cycle_title')}
+                  {t(lang, 'quest_cycle_title')} (+14 SAT / cycle)
                 </div>
                 <h3 className="text-sm sm:text-base font-pixel font-bold text-[#FFF9E6]">
                   {activeQuest.title}: {activeQuest.detail}
@@ -189,38 +236,40 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
             </div>
           </div>
 
-          {/* 5-Step Visual Stepper */}
-          <div className="grid grid-cols-5 gap-1.5">
+          {/* Interactive 8-Step Visual Stepper (tap any step to visit that feature!) */}
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
             {SAT_STEPS.map((s) => {
               const done = s.step < currentStep;
               const isCurrent = s.step === currentStep;
               const label = s[resolvedLang] || s.en;
               return (
-                <div
+                <button
                   key={s.step}
-                  className={`p-1.5 sm:p-2 border-2 text-center flex flex-col items-center justify-between gap-1 ${
+                  type="button"
+                  onClick={() => onNavigateTab(s.tab)}
+                  className={`p-1.5 border-2 text-center flex flex-col items-center justify-between gap-0.5 transition-transform hover:brightness-110 ${
                     done
                       ? 'bg-[#1D4722] border-[#70E338] text-[#D7FFBF]'
                       : isCurrent
-                      ? 'bg-[#5A3F13] border-[#FFE066] text-[#FFF9E6] ring-1 ring-[#FFE066]'
+                      ? 'bg-[#5A3F13] border-[#FFE066] text-[#FFF9E6] ring-2 ring-[#FFE066]'
                       : 'bg-[#211912] border-[#4A3A28] text-[#9E9283]'
                   }`}
                 >
-                  <span className="text-[9px] font-pixel font-bold leading-none">
-                    #{s.step} {done ? '✓' : ''}
+                  <span className="text-[8px] font-pixel font-bold leading-none">
+                    {s.step} {done ? '✓' : ''}
                   </span>
-                  <span className="text-[8px] sm:text-[10px] font-pixel leading-tight line-clamp-2">
+                  <span className="text-[9px] font-pixel leading-tight truncate w-full">
                     {label}
                   </span>
-                  <span className="text-[8px] sm:text-[9px] font-mono-num text-[#FB923C] leading-none">
-                    {s.reward}
+                  <span className="text-[8px] font-mono-num text-[#FB923C] leading-none">
+                    {s.reward} SAT
                   </span>
-                </div>
+                </button>
               );
             })}
           </div>
 
-          {/* Active SAT Quest Progress Bar */}
+          {/* Active SAT Quest Progress Bar + Crystal-Clear Instruction */}
           <div className="space-y-2">
             <div className="relative w-full h-6 bg-[#140D07] border-2 border-[#8A6424] overflow-hidden">
               <div
@@ -234,7 +283,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
               </span>
             </div>
 
-            {/* Crystal-clear "How to do it" instruction + Direct Action button */}
             <div className="p-2.5 bg-[#1D150E] border border-[#6E5120] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-start gap-2 text-xs text-[#FFF3D6] leading-snug">
                 <Compass className="w-4 h-4 text-[#FFE066] shrink-0 mt-0.5" />
@@ -311,7 +359,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
                     </div>
                   )}
 
-                  {/* Progress bar */}
                   <div className="flex items-center gap-2.5 pt-0.5">
                     <div className="flex-1 h-2.5 bg-[#14110F] border border-[#3B332B] overflow-hidden">
                       <div
@@ -324,7 +371,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
                     </span>
                   </div>
 
-                  {/* Reward line */}
                   <div className="flex flex-wrap items-center gap-3 text-xs pt-0.5">
                     {m.rewardCoins > 0 && (
                       <span className="flex items-center gap-1 font-mono-num text-[#FFE29A]">
@@ -348,7 +394,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Action buttons */}
                 <div className="flex items-center gap-2 shrink-0">
                   {claimed ? (
                     <span className="text-xs font-semibold text-[#34D399] px-3">Claimed</span>
@@ -366,7 +411,6 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
                         type="button"
                         onClick={() => onClaimMissionDoubledWithAd(m.id)}
                         className="game-btn btn-sky px-3 h-9 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                        title="Watch rewarded video to claim 2x rewards"
                       >
                         <PlaySquare className="w-3.5 h-3.5" />
                         <span>{t(lang, 'quest_double_ad')}</span>

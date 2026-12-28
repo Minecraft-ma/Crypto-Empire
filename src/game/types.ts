@@ -193,9 +193,10 @@ export interface RuntimeConfig {
 export interface ActiveQuest {
   index: number;
   stepInCycle?: number;
+  cycleLength?: number;
   title: string;
   detail: string;
-  metric: 'taps' | 'coins' | 'upgrades' | 'ads';
+  metric: 'taps' | 'coins' | 'upgrades' | 'ads' | 'research' | 'exchange' | 'workers';
   progress: number;
   target: number;
   rewardSat: 1 | 2;
@@ -292,6 +293,9 @@ export interface GameState {
   questBaseTaps: number;
   questBaseUpgrades: number;
   questBaseAds: number;
+  questBaseResearch: number;
+  questBaseExchanges: number;
+  questBaseWorkers: number;
   withdrawHistory: WithdrawRequest[];
   empireTokens: number;
   xp: number;

@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   ArrowUp,
   BarChart3,
   Globe,
   Lock,
   PlaySquare,
-  ShoppingCart,
-  Trophy,
   User,
-  Wallet,
   Zap,
 } from 'lucide-react';
 import { FLOORS, PIXEL_ART_ASSETS, WORKERS } from '../game/data';
@@ -22,7 +20,7 @@ import {
 import { formatClock, formatNumber, formatRate } from '../game/format';
 import { t } from '../game/i18n';
 import { WORKER_PIXEL_SPRITES } from '../game/pixelSprites';
-import type { GameState } from '../game/types';
+import type { GameState, NavTab } from '../game/types';
 import { CoinIcon, SatCoinIcon } from './CryptoIcons';
 import { MiningFloorCanvas } from './MiningFloorCanvas';
 import { PixelSprite } from './PixelSprite';
@@ -41,6 +39,7 @@ interface MineViewProps {
   onOpenShop: () => void;
   onOpenCashOut: () => void;
   onOpenLeaderboard: () => void;
+  onNavigateTab: (tab: NavTab) => void;
   onClaimQuest: (doubledByAd: boolean) => void;
   onWatchRewardedAd: (placement: 'double_production' | 'overdrive') => void;
 }
@@ -63,9 +62,10 @@ export const MineView: React.FC<MineViewProps> = ({
   onOpenWorkers,
   onOpenStats,
   onOpenMissions,
-  onOpenShop,
-  onOpenCashOut,
+  onOpenShop: _onOpenShop,
+  onOpenCashOut: _onOpenCashOut,
   onOpenLeaderboard,
+  onNavigateTab,
   onClaimQuest,
   onWatchRewardedAd,
 }) => {
@@ -127,45 +127,25 @@ export const MineView: React.FC<MineViewProps> = ({
           {/* Subtle scrim for crisp HUD contrast */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/22 via-transparent to-black/28" />
 
-          {/* Organized Top HUD Cluster (Left quick buttons · Center Mission #N card · Right quick buttons) */}
+          {/* Organized, Uncluttered Top HUD Cluster (Bays/Stats · Active SAT Quest Card · Rank/Tap) */}
           <div className="relative z-10 flex items-start justify-between gap-1.5 sm:gap-3">
-            {/* Left square cream buttons */}
+            {/* Left: Stats button + Bay Counter */}
             <div className="flex flex-col gap-1.5 shrink-0">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={onOpenStats}
-                  title="Statistics"
-                  aria-label="Open statistics"
-                  className="game-btn btn-cream w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenWorkers}
-                  title="Crew & Workers"
-                  aria-label="Open workers"
-                  className="game-btn btn-cream w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center"
-                >
-                  <User className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenLeaderboard}
-                  title="Global Leaderboard"
-                  aria-label="Open leaderboard"
-                  className="game-btn btn-cream hidden sm:flex w-9 h-9 items-center justify-center"
-                >
-                  <Globe className="w-4 h-4 text-[#0369A1]" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onOpenStats}
+                title="Statistics"
+                aria-label="Open statistics"
+                className="game-btn btn-cream w-9 h-9 flex items-center justify-center"
+              >
+                <BarChart3 className="w-4 h-4" />
+              </button>
               <div className="pixel-plaque px-2 py-1 text-[9px] sm:text-[10px] font-pixel text-[#B8FF7A] text-center whitespace-nowrap">
                 {highestUnlocked}/{FLOORS.length} <span className="hidden sm:inline">BAYS</span>
               </div>
             </div>
 
-            {/* Center Gold-Beveled Endless Mission #N Quest Card (exact screenshot motif!) */}
+            {/* Center Gold-Beveled Active SAT Quest Card (with direct GO jump button!) */}
             <div
               data-testid="hud-quest-card"
               data-tutorial="quest-card"
@@ -173,7 +153,12 @@ export const MineView: React.FC<MineViewProps> = ({
                 questDone ? 'ring-2 ring-[#A3FF52] shadow-[0_0_16px_rgba(163,255,82,0.55)]' : ''
               }`}
             >
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap leading-none">
+              <button
+                type="button"
+                onClick={onOpenMissions}
+                className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap leading-none hover:brightness-110"
+                title="View full 8-step SAT Quest Cycle"
+              >
                 <span className="text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6]">
                   {quest.title}
                 </span>
@@ -184,7 +169,7 @@ export const MineView: React.FC<MineViewProps> = ({
                   <SatCoinIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   +{quest.rewardSat}
                 </span>
-              </div>
+              </button>
 
               {questDone ? (
                 <div className="w-full flex items-center justify-center gap-1.5 pt-0.5">
@@ -207,14 +192,34 @@ export const MineView: React.FC<MineViewProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="relative w-full h-4 sm:h-[18px] bg-[#140D07] border border-[#8A6424] overflow-hidden mt-0.5">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#D97706] to-[#FACC15] transition-[width] duration-200"
-                    style={{ width: `${questPct}%` }}
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center font-mono-num text-[11px] sm:text-xs font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]">
-                    {formatNumber(Math.min(quest.progress, quest.target))} / {formatNumber(quest.target)}
-                  </span>
+                <div className="w-full flex items-center gap-1.5 mt-0.5">
+                  <div className="relative flex-1 h-4 sm:h-[18px] bg-[#140D07] border border-[#8A6424] overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#D97706] to-[#FACC15] transition-[width] duration-200"
+                      style={{ width: `${questPct}%` }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center font-mono-num text-[11px] sm:text-xs font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]">
+                      {formatNumber(Math.min(quest.progress, quest.target))} / {formatNumber(quest.target)}
+                    </span>
+                  </div>
+                  {(quest.metric === 'exchange' ||
+                    quest.metric === 'research' ||
+                    quest.metric === 'workers' ||
+                    quest.metric === 'ads') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (quest.metric === 'exchange') onNavigateTab('upgrades');
+                        else if (quest.metric === 'research') onNavigateTab('research');
+                        else if (quest.metric === 'workers') onNavigateTab('empire');
+                        else onNavigateTab('shop');
+                      }}
+                      className="game-btn btn-gold h-5 sm:h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0"
+                    >
+                      <span>{t(lang, 'go_btn')}</span>
+                      <ArrowRight className="w-2.5 h-2.5" />
+                    </button>
+                  )}
                 </div>
               )}
               {quest.metric === 'taps' && !questDone && (
@@ -224,37 +229,17 @@ export const MineView: React.FC<MineViewProps> = ({
               )}
             </div>
 
-            {/* Right square icon buttons (Cash Out · Goals · Shop) */}
+            {/* Right: Leaderboard button + Tap Power Plaque */}
             <div className="flex flex-col items-end gap-1.5 shrink-0">
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={onOpenCashOut}
-                  title="SAT Cash Out Wallet"
-                  aria-label="Open cash out wallet"
-                  className="game-btn btn-lime w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center"
-                >
-                  <Wallet className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenMissions}
-                  title="Daily & Weekly Missions"
-                  aria-label="Open missions"
-                  className="game-btn btn-cream w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center"
-                >
-                  <Trophy className="w-4 h-4 text-[#B45309]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenShop}
-                  title="Shop & Free Ads"
-                  aria-label="Open shop"
-                  className="game-btn btn-cream hidden sm:flex w-9 h-9 items-center justify-center"
-                >
-                  <ShoppingCart className="w-4 h-4 text-[#0369A1]" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onOpenLeaderboard}
+                title="Global Leaderboard"
+                aria-label="Open leaderboard"
+                className="game-btn btn-cream w-9 h-9 flex items-center justify-center"
+              >
+                <Globe className="w-4 h-4 text-[#0369A1]" />
+              </button>
               <div className="hidden sm:flex pixel-plaque px-2 py-1 text-[10px] font-pixel text-[#FFE29A] whitespace-nowrap">
                 TAP +{formatNumber(tapPower)}
               </div>

@@ -295,19 +295,23 @@ test('SAT coin quest target stays fixed when boosts or upgrades activate', () =>
   assert.equal(q2After.target, q2Before.target);
 });
 
-test('full 5-quest SAT cycle advances sequentially from Mission #1 through Mission #6', () => {
+test('full 8-quest SAT cycle advances sequentially from Mission #1 through Mission #9', () => {
   const now = 10_000;
-  let s = createInitialState(now);
+  let s = { ...createInitialState(now), coins: 1000 };
 
-  // Quest #1 (1/5): taps (+1 SAT)
+  // Quest #1 (1/8): taps (+1 SAT)
   const q1 = getActiveQuest(s);
   assert.equal(q1.stepInCycle, 1);
+  assert.equal(q1.cycleLength, 8);
+  assert.equal(q1.metric, 'taps');
   for (let i = 0; i < q1.target; i++) s = applyManualTap(s, now).state;
-  s = claimActiveQuest(s, false, now).state;
+  const c1 = claimActiveQuest(s, false, now);
+  s = c1.state;
   assert.equal(s.satPoints, 1);
+  assert.equal(c1.cycleCompleted, false);
   assert.equal(getActiveQuest(s).index, 2);
 
-  // Quest #2 (2/5): coins (+1 SAT)
+  // Quest #2 (2/8): coins (+1 SAT)
   const q2 = getActiveQuest(s);
   assert.equal(q2.stepInCycle, 2);
   assert.equal(q2.metric, 'coins');
@@ -316,7 +320,7 @@ test('full 5-quest SAT cycle advances sequentially from Mission #1 through Missi
   assert.equal(s.satPoints, 2);
   assert.equal(getActiveQuest(s).index, 3);
 
-  // Quest #3 (3/5): upgrades (+2 SAT)
+  // Quest #3 (3/8): upgrades (+2 SAT)
   const q3 = getActiveQuest(s);
   assert.equal(q3.stepInCycle, 3);
   assert.equal(q3.metric, 'upgrades');
@@ -326,24 +330,59 @@ test('full 5-quest SAT cycle advances sequentially from Mission #1 through Missi
   assert.equal(s.satPoints, 4);
   assert.equal(getActiveQuest(s).index, 4);
 
-  // Quest #4 (4/5): watch 1 rewarded ad (+2 SAT)
+  // Quest #4 (4/8): crypto trade / exchange (+2 SAT)
   const q4 = getActiveQuest(s);
   assert.equal(q4.stepInCycle, 4);
-  assert.equal(q4.metric, 'ads');
-  s = grantAdMobReward(s, 'double_production', now).state;
-  assert.equal(getActiveQuest(s).progress, 1);
+  assert.equal(q4.metric, 'exchange');
+  s = { ...s, cryptoBalances: { ...s.cryptoBalances, BTC: 1 } };
+  s = exchangeCryptoToCoins(s, 'BTC', 1).state;
+  assert.ok(getActiveQuest(s).progress >= q4.target);
   s = claimActiveQuest(s, false, now).state;
   assert.equal(s.satPoints, 6);
   assert.equal(getActiveQuest(s).index, 5);
 
-  // Quest #5 (5/5): boss sprint taps (+2 SAT) -> loops to #6
+  // Quest #5 (5/8): lab research (+2 SAT) — immediately claimable once started
   const q5 = getActiveQuest(s);
   assert.equal(q5.stepInCycle, 5);
-  assert.equal(q5.metric, 'taps');
-  for (let i = 0; i < q5.target; i++) s = applyManualTap(s, now).state;
+  assert.equal(q5.metric, 'research');
+  s = startResearch(s, 'r_pickaxe_sync', now);
+  assert.equal(s.activeResearch?.id, 'r_pickaxe_sync');
+  assert.ok(getActiveQuest(s).progress >= q5.target);
   s = claimActiveQuest(s, false, now).state;
   assert.equal(s.satPoints, 8);
   assert.equal(getActiveQuest(s).index, 6);
+
+  // Quest #6 (6/8): crew worker action (+2 SAT)
+  const q6 = getActiveQuest(s);
+  assert.equal(q6.stepInCycle, 6);
+  assert.equal(q6.metric, 'workers');
+  s = { ...s, coins: s.coins + 5000 };
+  s = recruitWorker(s, 'w_marco');
+  assert.ok(getActiveQuest(s).progress >= q6.target);
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 10);
+  assert.equal(getActiveQuest(s).index, 7);
+
+  // Quest #7 (7/8): watch 1 rewarded ad (+2 SAT)
+  const q7 = getActiveQuest(s);
+  assert.equal(q7.stepInCycle, 7);
+  assert.equal(q7.metric, 'ads');
+  s = grantAdMobReward(s, 'double_production', now).state;
+  assert.equal(getActiveQuest(s).progress, 1);
+  s = claimActiveQuest(s, false, now).state;
+  assert.equal(s.satPoints, 12);
+  assert.equal(getActiveQuest(s).index, 8);
+
+  // Quest #8 (8/8): boss sprint taps (+2 SAT) -> cycleCompleted & loops to #9
+  const q8 = getActiveQuest(s);
+  assert.equal(q8.stepInCycle, 8);
+  assert.equal(q8.metric, 'taps');
+  for (let i = 0; i < q8.target; i++) s = applyManualTap(s, now).state;
+  const c8 = claimActiveQuest(s, false, now);
+  s = c8.state;
+  assert.equal(c8.cycleCompleted, true);
+  assert.equal(s.satPoints, 14);
+  assert.equal(getActiveQuest(s).index, 9);
   assert.equal(getActiveQuest(s).stepInCycle, 1);
 });
 
@@ -366,6 +405,9 @@ test('prestige preserves questBaseCoins equal to lifetimeCoins and save loader c
     questBaseCoins: 99999,
     questBaseUpgrades: 50,
     questBaseAds: 10,
+    questBaseResearch: 7,
+    questBaseExchanges: 8,
+    questBaseWorkers: 9,
   };
   const env = wrapSaveEnvelope(drifted, 1000);
   const loaded = validateSaveEnvelope(env);
@@ -374,4 +416,7 @@ test('prestige preserves questBaseCoins equal to lifetimeCoins and save loader c
   assert.equal(loaded.state!.questBaseCoins, drifted.lifetimeCoins);
   assert.equal(loaded.state!.questBaseUpgrades, 0);
   assert.equal(loaded.state!.questBaseAds, 0);
+  assert.equal(loaded.state!.questBaseResearch, 0);
+  assert.equal(loaded.state!.questBaseExchanges, 0);
+  assert.equal(loaded.state!.questBaseWorkers, 0);
 });
