@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -26,6 +28,10 @@ import java.net.URL;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private static final long RETRY_DELAY_MS = 5000L;
+    private static final int MAX_AUTO_RETRIES = 5;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean unityInitialized = false;
     private boolean unityInitializing = false;
     private boolean rewardedReady = false;
@@ -34,9 +40,12 @@ public class MainActivity extends BridgeActivity {
     private boolean interstitialLoading = false;
     private boolean bannerWanted = false;
     private BannerView bannerView = null;
+    private int rewardedRetryCount = 0;
+    private int interstitialRetryCount = 0;
 
-    private String loadedRewardedPlacement = "";
-    private String loadedInterstitialPlacement = "";
+    private final Runnable rewardedRetryRunnable = this::preloadRewarded;
+    private final Runnable interstitialRetryRunnable = this::preloadInterstitial;
+
     private String initStatus = "not_started";
     private String rewardedStatus = "idle";
     private String interstitialStatus = "idle";
@@ -59,6 +68,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
         destroyBannerView();
         super.onDestroy();
     }
@@ -68,7 +78,7 @@ public class MainActivity extends BridgeActivity {
         unityInitializing = true;
         initStatus = "initializing";
         String gameId = getString(R.string.unity_game_id);
-        boolean testMode = getResources().getBoolean(R.bool.unity_test_mode);
+        boolean testMode = true;
 
         UnityAds.initialize(
             getApplicationContext(),
@@ -80,11 +90,11 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> {
                         unityInitializing = false;
                         unityInitialized = true;
-                        initStatus = "ready";
+                        initStatus = "ready (testMode=true)";
                         preloadRewarded();
                         preloadInterstitial();
                         if (bannerWanted) {
-                            loadAndAttachBanner(getString(R.string.unity_banner_placement_id), true);
+                            loadAndAttachBanner();
                         }
                     });
                 }
@@ -104,12 +114,24 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    private void preloadRewarded() {
-        loadRewardedPlacement(getString(R.string.unity_rewarded_placement_id), true);
+    private void scheduleRewardedRetry() {
+        if (rewardedRetryCount >= MAX_AUTO_RETRIES) return;
+        rewardedRetryCount += 1;
+        mainHandler.removeCallbacks(rewardedRetryRunnable);
+        mainHandler.postDelayed(rewardedRetryRunnable, RETRY_DELAY_MS);
     }
 
-    private void loadRewardedPlacement(String placementId, boolean allowFallback) {
+    private void scheduleInterstitialRetry() {
+        if (interstitialRetryCount >= MAX_AUTO_RETRIES) return;
+        interstitialRetryCount += 1;
+        mainHandler.removeCallbacks(interstitialRetryRunnable);
+        mainHandler.postDelayed(interstitialRetryRunnable, RETRY_DELAY_MS);
+    }
+
+    private void preloadRewarded() {
         if (!unityInitialized || rewardedReady || rewardedLoading) return;
+        mainHandler.removeCallbacks(rewardedRetryRunnable);
+        String placementId = getString(R.string.unity_rewarded_placement_id);
         rewardedLoading = true;
         rewardedStatus = "loading:" + placementId;
         UnityAds.load(
@@ -120,7 +142,7 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> {
                         rewardedLoading = false;
                         rewardedReady = true;
-                        loadedRewardedPlacement = placementId;
+                        rewardedRetryCount = 0;
                         rewardedStatus = "ready:" + placementId;
                     });
                 }
@@ -137,11 +159,10 @@ public class MainActivity extends BridgeActivity {
                         rewardedStatus =
                             "failed:" + placementId + ":" + error + (message != null ? " (" + message + ")" : "");
                         if (
-                            allowFallback
-                                && error == UnityAds.UnityAdsLoadError.INVALID_ARGUMENT
-                                && !"Rewarded_Android".equals(placementId)
+                            error == UnityAds.UnityAdsLoadError.TIMEOUT
+                                || error == UnityAds.UnityAdsLoadError.INTERNAL_ERROR
                         ) {
-                            loadRewardedPlacement("Rewarded_Android", false);
+                            scheduleRewardedRetry();
                         }
                     });
                 }
@@ -150,11 +171,9 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void preloadInterstitial() {
-        loadInterstitialPlacement(getString(R.string.unity_interstitial_placement_id), true);
-    }
-
-    private void loadInterstitialPlacement(String placementId, boolean allowFallback) {
         if (!unityInitialized || interstitialReady || interstitialLoading) return;
+        mainHandler.removeCallbacks(interstitialRetryRunnable);
+        String placementId = getString(R.string.unity_interstitial_placement_id);
         interstitialLoading = true;
         interstitialStatus = "loading:" + placementId;
         UnityAds.load(
@@ -165,7 +184,7 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> {
                         interstitialLoading = false;
                         interstitialReady = true;
-                        loadedInterstitialPlacement = placementId;
+                        interstitialRetryCount = 0;
                         interstitialStatus = "ready:" + placementId;
                     });
                 }
@@ -182,11 +201,10 @@ public class MainActivity extends BridgeActivity {
                         interstitialStatus =
                             "failed:" + placementId + ":" + error + (message != null ? " (" + message + ")" : "");
                         if (
-                            allowFallback
-                                && error == UnityAds.UnityAdsLoadError.INVALID_ARGUMENT
-                                && !"Interstitial_Android".equals(placementId)
+                            error == UnityAds.UnityAdsLoadError.TIMEOUT
+                                || error == UnityAds.UnityAdsLoadError.INTERNAL_ERROR
                         ) {
-                            loadInterstitialPlacement("Interstitial_Android", false);
+                            scheduleInterstitialRetry();
                         }
                     });
                 }
@@ -194,11 +212,12 @@ public class MainActivity extends BridgeActivity {
         );
     }
 
-    private void loadAndAttachBanner(String placementId, boolean allowFallback) {
+    private void loadAndAttachBanner() {
         if (!unityInitialized || !bannerWanted) return;
         if (bannerView != null) {
             return;
         }
+        String placementId = getString(R.string.unity_banner_placement_id);
         bannerStatus = "loading:" + placementId;
         bannerView = new BannerView(MainActivity.this, placementId, new UnityBannerSize(320, 50));
         bannerView.setListener(new BannerView.Listener() {
@@ -233,9 +252,6 @@ public class MainActivity extends BridgeActivity {
                     bannerStatus = "failed:" + placementId + ":" + errMsg;
                     notifyBannerHeight(0);
                     destroyBannerView();
-                    if (allowFallback && !"Banner_Android".equals(placementId)) {
-                        loadAndAttachBanner("Banner_Android", false);
-                    }
                 });
             }
         });
@@ -340,14 +356,32 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void retryLoad() {
+            runOnUiThread(() -> {
+                rewardedRetryCount = 0;
+                interstitialRetryCount = 0;
+                if (!unityInitialized) {
+                    initUnityAds();
+                } else {
+                    preloadRewarded();
+                    preloadInterstitial();
+                    if (bannerWanted) {
+                        destroyBannerView();
+                        loadAndAttachBanner();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void setBannerVisible(boolean visible) {
             runOnUiThread(() -> {
                 bannerWanted = visible;
                 if (visible) {
-                    if (!unityInitialized) {
+                    if (unityInitialized) {
+                        loadAndAttachBanner();
+                    } else if (!unityInitializing) {
                         initUnityAds();
-                    } else {
-                        loadAndAttachBanner(getString(R.string.unity_banner_placement_id), true);
                     }
                 } else {
                     destroyBannerView();
@@ -359,19 +393,20 @@ public class MainActivity extends BridgeActivity {
         public void showRewarded(String requestId) {
             runOnUiThread(() -> {
                 if (!unityInitialized) {
-                    initUnityAds();
+                    if (!unityInitializing) {
+                        initUnityAds();
+                    }
                     notifyWeb(requestId, false, "not_ready:" + initStatus);
                     return;
                 }
                 if (!rewardedReady) {
+                    rewardedRetryCount = 0;
                     preloadRewarded();
                     notifyWeb(requestId, false, "not_ready:" + rewardedStatus);
                     return;
                 }
                 rewardedReady = false;
-                String placementId = loadedRewardedPlacement.isEmpty()
-                    ? getString(R.string.unity_rewarded_placement_id)
-                    : loadedRewardedPlacement;
+                String placementId = getString(R.string.unity_rewarded_placement_id);
                 UnityAds.show(
                     MainActivity.this,
                     placementId,
@@ -416,19 +451,20 @@ public class MainActivity extends BridgeActivity {
         public void showInterstitial(String requestId) {
             runOnUiThread(() -> {
                 if (!unityInitialized) {
-                    initUnityAds();
+                    if (!unityInitializing) {
+                        initUnityAds();
+                    }
                     notifyWeb(requestId, false, "not_ready:" + initStatus);
                     return;
                 }
                 if (!interstitialReady) {
+                    interstitialRetryCount = 0;
                     preloadInterstitial();
                     notifyWeb(requestId, false, "not_ready:" + interstitialStatus);
                     return;
                 }
                 interstitialReady = false;
-                String placementId = loadedInterstitialPlacement.isEmpty()
-                    ? getString(R.string.unity_interstitial_placement_id)
-                    : loadedInterstitialPlacement;
+                String placementId = getString(R.string.unity_interstitial_placement_id);
                 UnityAds.show(
                     MainActivity.this,
                     placementId,

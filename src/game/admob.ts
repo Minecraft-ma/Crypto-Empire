@@ -128,6 +128,7 @@ interface AndroidNativeAdsBridge {
   isAvailable?: () => boolean;
   getProvider?: () => string;
   getStatus?: () => string;
+  retryLoad?: () => void;
   showRewarded?: (requestId: string) => void;
   showInterstitial?: (requestId: string) => void;
   setBannerVisible?: (visible: boolean) => void;
@@ -154,6 +155,16 @@ export function getNativeAdDiagnostic(): string | null {
     return bridge.getStatus() || null;
   } catch {
     return null;
+  }
+}
+
+export function retryNativeAdsLoad(): void {
+  const bridge = getNativeAdsBridge();
+  if (!bridge?.isAvailable?.() || !bridge.retryLoad) return;
+  try {
+    bridge.retryLoad();
+  } catch {
+    // ignore bridge errors
   }
 }
 

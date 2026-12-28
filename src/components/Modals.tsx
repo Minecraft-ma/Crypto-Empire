@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Clock, Cloud, Download, HelpCircle, LogOut, PlaySquare, RefreshCw, Tv, X } from 'lucide-react';
 import {
   getNativeAdDiagnostic,
+  retryNativeAdsLoad,
   REWARDED_PLACEMENTS,
   triggerNativeAndroidAd,
   UNITY_ADS_CONFIG,
@@ -261,6 +262,7 @@ export const SettingsModal: React.FC<{
   onCheckUpdates,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [adDiag, setAdDiag] = useState<string | null>(() => getNativeAdDiagnostic());
 
   return (
     <div
@@ -396,9 +398,19 @@ export const SettingsModal: React.FC<{
               <span className="text-[9px] opacity-85">v{appVersion}</span>
             </button>
 
-            {getNativeAdDiagnostic() && (
-              <div className="p-2 bg-[#181411] border border-[#3E352D] text-[10px] font-mono-num text-[#BAE6FD] break-words">
-                Unity Ads: {getNativeAdDiagnostic()}
+            {adDiag && (
+              <div className="p-2 bg-[#181411] border border-[#3E352D] space-y-1.5 text-[10px] font-mono-num text-[#BAE6FD] break-words">
+                <div>Unity Ads: {adDiag}</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    retryNativeAdsLoad();
+                    window.setTimeout(() => setAdDiag(getNativeAdDiagnostic()), 800);
+                  }}
+                  className="game-btn btn-cream px-2 py-1 text-[9px] font-pixel font-bold"
+                >
+                  RELOAD ADS
+                </button>
               </div>
             )}
 

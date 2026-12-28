@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "f9784f8a734f6a304b51663ad4fd3849"
   }, {
     "url": "index.html",
-    "revision": "483f64ffd6d9103a394165b8c230a98d"
+    "revision": "c06532a2067cef11ef26b955690f0129"
   }, {
     "url": "icon.svg",
     "revision": "18757d490bdb5d4344ebfd161f436f86"
@@ -155,13 +155,16 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/tex_granite_foundry_1798378951053-4BLCX6Od.jpg",
     "revision": null
   }, {
-    "url": "assets/index-CSf0_qkS.js",
-    "revision": null
-  }, {
     "url": "assets/index-BSeQymWB.css",
     "revision": null
   }, {
+    "url": "assets/index-4xhhp_Yw.js",
+    "revision": null
+  }, {
     "url": "assets/aistudio/image_4db1e743.png",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_2026-12-28-00-58-54-947_com.cryptoempire.tycoon_7e1ddd83.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_2026-12-27-14-49-26-838_com.fumbgames.bitcoinminor_0b1397c1.jpg",
