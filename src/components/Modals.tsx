@@ -13,6 +13,7 @@ import {
   LogOut,
   PlaySquare,
   RefreshCw,
+  ScrollText,
   ShieldCheck,
   Tv,
   Upload,
@@ -27,6 +28,7 @@ import {
   UNITY_ADS_CONFIG,
   type AdRewardPlacement,
 } from '../game/admob';
+import { getLocalizedChangelog } from '../game/changelog';
 import type { CloudWithdrawalDoc } from '../game/cloudRepository';
 import { FLOORS } from '../game/data';
 import { formatDuration, formatNumber, formatRate } from '../game/format';
@@ -270,6 +272,7 @@ export const SettingsModal: React.FC<{
   updateCheckState: UpdateCheckState;
   onCheckUpdates: () => void;
   onStartUpdateDownload: (info: ApkUpdateInfo) => void;
+  onOpenChangelog: () => void;
 }> = ({
   state,
   userEmail,
@@ -288,6 +291,7 @@ export const SettingsModal: React.FC<{
   updateCheckState,
   onCheckUpdates,
   onStartUpdateDownload,
+  onOpenChangelog,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [adDiag, setAdDiag] = useState<string | null>(() => getNativeAdDiagnostic());
@@ -522,6 +526,16 @@ export const SettingsModal: React.FC<{
                 <ShieldCheck className="w-3 h-3 text-[#8BF03B] shrink-0" />
                 <span>{t(lang, 'save_protected_hint')}</span>
               </div>
+
+              <button
+                type="button"
+                data-testid="open-changelog-button"
+                onClick={onOpenChangelog}
+                className="game-btn btn-cream w-full h-8 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
+              >
+                <ScrollText className="w-3.5 h-3.5" />
+                <span>{t(lang, 'changelog_btn')}</span>
+              </button>
             </div>
 
             {adDiag && (
@@ -1122,6 +1136,91 @@ export const UpdateAvailableModal: React.FC<{
             <span>{isBackingUp ? 'SAUVEGARDE...' : 'METTRE À JOUR'}</span>
           </button>
         </div>
+      </div>
+    </div>
+  );
+};
+
+/* ---------------- CHANGELOG MODAL ---------------- */
+export const ChangelogModal: React.FC<{
+  language?: SupportedLanguage;
+  appVersion: string;
+  onClose: () => void;
+}> = ({ language = 'auto', appVersion, onClose }) => {
+  const entries = getLocalizedChangelog(language);
+  const tagStyles: Record<'NEW' | 'AUDIO' | 'FIX' | 'CLOUD', string> = {
+    AUDIO: 'bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/50',
+    CLOUD: 'bg-[#34D399]/20 text-[#86EFAC] border-[#34D399]/50',
+    NEW: 'bg-[#F5A623]/20 text-[#FFE29A] border-[#F5A623]/50',
+    FIX: 'bg-[#A78BFA]/20 text-[#DDD6FE] border-[#A78BFA]/50',
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[55] bg-black/80 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Changelog"
+    >
+      <div className="w-full max-w-md max-h-[85dvh] overflow-y-auto pixel-panel-gold p-4 sm:p-5 space-y-3 shadow-2xl">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <ScrollText className="w-5 h-5 text-[#F5A623] shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-display font-bold text-base sm:text-lg text-[#FFE29A] truncate">
+                {t(language, 'changelog_title')}
+              </h2>
+              <div className="text-[10px] font-pixel text-[#B8AC99]">
+                Crypto Empire · v{appVersion}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Close changelog"
+            onClick={onClose}
+            className="w-8 h-8 rounded bg-[#302822] hover:bg-[#3E342C] flex items-center justify-center text-[#D8CEC0] shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {entries.map((entry) => (
+            <div
+              key={entry.version}
+              className="p-3 bg-[#181411] border border-[#4A4035] space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <span className="font-pixel text-[11px] font-bold text-[#FFE29A]">
+                    v{entry.version}
+                  </span>
+                  <span
+                    className={`px-1.5 py-0.5 border text-[9px] font-pixel font-bold ${tagStyles[entry.tag]}`}
+                  >
+                    {entry.tag}
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono-num text-[#9E9283]">{entry.date}</span>
+              </div>
+              <div className="text-xs font-semibold text-[#FFF9E6]">{entry.title}</div>
+              <ul className="space-y-1 text-[11px] text-[#D5C9B8] leading-snug list-disc pl-4">
+                {entry.items.map((item, idx) => (
+                  <li key={idx}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="game-btn btn-gold w-full h-9 text-[10px] font-pixel font-bold"
+        >
+          OK
+        </button>
       </div>
     </div>
   );

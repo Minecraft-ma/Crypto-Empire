@@ -72,6 +72,7 @@ import { MissionsView } from './components/MissionsView';
 import {
   AdMobModal,
   CashOutModal,
+  ChangelogModal,
   OfflineEarningsModal,
   SettingsModal,
   StatsModal,
@@ -315,6 +316,7 @@ export default function App() {
   const [pulseCounters, setPulseCounters] = useState<Record<number, number>>({});
 
   const [showSettings, setShowSettings] = useState(false);
+  const [showChangelog, setShowChangelog] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showCashOut, setShowCashOut] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
@@ -373,6 +375,7 @@ export default function App() {
     Boolean(offlineReport) ||
     showCashOut ||
     showSettings ||
+    showChangelog ||
     showStats ||
     showLeaderboard;
   const sessionInterstitialsRef = useRef(sessionInterstitials);
@@ -695,6 +698,7 @@ export default function App() {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
       if (e.key === 'Escape') {
         setShowSettings(false);
+        setShowChangelog(false);
         setShowStats(false);
         setShowCashOut(false);
         setShowLeaderboard(false);
@@ -1411,11 +1415,7 @@ export default function App() {
         onSelectTab={(tab) => {
           soundEngine.unlockFromGesture();
           soundEngine.playClick();
-          const changed = tab !== activeTab;
           setActiveTab(tab);
-          if (changed) {
-            maybeShowAdBreak(stateRef.current);
-          }
         }}
         claimableMissionsCount={claimableMissionsCount}
         hasActiveResearch={Boolean(state.activeResearch)}
@@ -1467,6 +1467,15 @@ export default function App() {
           updateCheckState={updateCheckState}
           onCheckUpdates={() => void handleCheckUpdates()}
           onStartUpdateDownload={(info) => void handleStartUpdateDownload(info)}
+          onOpenChangelog={() => setShowChangelog(true)}
+        />
+      )}
+
+      {showChangelog && (
+        <ChangelogModal
+          language={state.settings.language}
+          appVersion={getInstalledAppVersion()}
+          onClose={() => setShowChangelog(false)}
         />
       )}
 
@@ -1538,6 +1547,7 @@ export default function App() {
         !offlineReport &&
         !pendingAd &&
         !showSettings &&
+        !showChangelog &&
         !showStats &&
         !showCashOut &&
         !showLeaderboard && (

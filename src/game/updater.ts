@@ -31,7 +31,7 @@ export interface UpdateCheckState {
 }
 
 const DEFAULT_REPO = import.meta.env.VITE_GITHUB_REPO || 'Minecraft-ma/Crypto-Empire';
-export const WEB_APP_VERSION = import.meta.env.VITE_APP_VERSION || '1.0.1';
+export const WEB_APP_VERSION = import.meta.env.VITE_APP_VERSION || '1.1.0';
 export const APK_VERSION_MANIFEST_URL = `https://github.com/${DEFAULT_REPO}/releases/download/apk-latest/version.json`;
 
 function getBridge(): AndroidUpdaterBridge | undefined {

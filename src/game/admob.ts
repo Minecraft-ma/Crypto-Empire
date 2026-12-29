@@ -95,8 +95,8 @@ export const REWARDED_PLACEMENTS: Record<AdRewardPlacement, AdUnitSpec> = {
   },
 };
 
-export const INTERSTITIAL_COOLDOWN_MS = 2.5 * 60_000; // minimum 2.5 min gap
-export const MAX_INTERSTITIALS_PER_SESSION = 6;
+export const INTERSTITIAL_COOLDOWN_MS = 3.5 * 60_000; // minimum 3.5 min gap
+export const MAX_INTERSTITIALS_PER_SESSION = 4;
 
 export function canShowInterstitial(
   state: GameState,
@@ -105,7 +105,7 @@ export function canShowInterstitial(
 ): boolean {
   if (state.admob.adFreePassOwned) return false;
   if (sessionShownCount >= MAX_INTERSTITIALS_PER_SESSION) return false;
-  if (state.stats.totalTimePlayedSec < 75) return false; // protect early session UX
+  if (state.stats.totalTimePlayedSec < 120) return false; // protect early session UX
   if (state.admob.lastInterstitialAt > 0 && nowMs - state.admob.lastInterstitialAt < INTERSTITIAL_COOLDOWN_MS) {
     return false;
   }

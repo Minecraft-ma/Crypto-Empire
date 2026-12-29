@@ -536,6 +536,10 @@
     z-index: 50;
   }
 
+  .z-\[55\] {
+    z-index: 55;
+  }
+
   .z-\[60\] {
     z-index: 60;
   }
@@ -605,6 +609,10 @@
 
   .hidden {
     display: none;
+  }
+
+  .inline {
+    display: inline;
   }
 
   .inline-block {
@@ -979,6 +987,10 @@
 
   .resize {
     resize: both;
+  }
+
+  .list-disc {
+    list-style-type: disc;
   }
 
   .grid-cols-1 {
@@ -1388,6 +1400,10 @@
     border-color: oklab(77.2944% -.146957 .0443044 / .6);
   }
 
+  .border-\[\#38BDF8\]\/50 {
+    border-color: oklab(75.3513% -.0842999 -.110505 / .5);
+  }
+
   .border-\[\#38BDF8\]\/60 {
     border-color: oklab(75.3513% -.0842999 -.110505 / .6);
   }
@@ -1446,6 +1462,10 @@
 
   .border-\[\#A3FF52\] {
     border-color: #a3ff52;
+  }
+
+  .border-\[\#A78BFA\]\/50 {
+    border-color: oklab(70.8969% .0635732 -.145921 / .5);
   }
 
   .border-\[\#B8700E\] {
@@ -1708,8 +1728,16 @@
     background-color: #34d399;
   }
 
+  .bg-\[\#34D399\]\/20 {
+    background-color: oklab(77.2944% -.146957 .0443044 / .2);
+  }
+
   .bg-\[\#38BDF8\] {
     background-color: #38bdf8;
+  }
+
+  .bg-\[\#38BDF8\]\/20 {
+    background-color: oklab(75.3513% -.0842999 -.110505 / .2);
   }
 
   .bg-\[\#080D17\] {
@@ -1888,6 +1916,10 @@
     background-color: #332922;
   }
 
+  .bg-\[\#A78BFA\]\/20 {
+    background-color: oklab(70.8969% .0635732 -.145921 / .2);
+  }
+
   .bg-\[\#D946EF\] {
     background-color: #d946ef;
   }
@@ -1902,6 +1934,10 @@
 
   .bg-\[\#F5A623\] {
     background-color: #f5a623;
+  }
+
+  .bg-\[\#F5A623\]\/20 {
+    background-color: oklab(78.3652% .0464284 .151778 / .2);
   }
 
   .bg-\[\#F97316\] {
@@ -2331,6 +2367,10 @@
     padding-bottom: max(.375rem, env(safe-area-inset-bottom));
   }
 
+  .pl-4 {
+    padding-left: calc(var(--spacing) * 4);
+  }
+
   .text-center {
     text-align: center;
   }
@@ -2670,6 +2710,10 @@
     color: #ddd3c5;
   }
 
+  .text-\[\#DDD6FE\] {
+    color: #ddd6fe;
+  }
+
   .text-\[\#DFD5C7\] {
     color: #dfd5c7;
   }
@@ -2952,6 +2996,11 @@
   .outline {
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
+  }
+
+  .blur {
+    --tw-blur: blur(8px);
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
 
   .drop-shadow-\[1px_1px_0_\#1B1108\] {

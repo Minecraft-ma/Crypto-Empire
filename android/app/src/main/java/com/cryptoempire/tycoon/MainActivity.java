@@ -214,9 +214,33 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void notifyWebLifecycle(String lifecycleState) {
+        runOnUiThread(() -> {
+            WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+            if (webView == null) return;
+            String js = "window.__onAppLifecycleChange && window.__onAppLifecycleChange("
+                + JSONObject.quote(lifecycleState)
+                + ");";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    @Override
+    public void onPause() {
+        notifyWebLifecycle("pause");
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        notifyWebLifecycle("pause");
+        super.onStop();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        notifyWebLifecycle("resume");
         boolean hasId = pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty();
         boolean hasAccess = pendingNativeAccessToken != null && !pendingNativeAccessToken.isEmpty();
         if (hasId || hasAccess) {

@@ -21728,9 +21728,9 @@ var REWARDED_PLACEMENTS = {
 };
 function canShowInterstitial(state, nowMs = Date.now(), sessionShownCount = 0) {
 	if (state.admob.adFreePassOwned) return false;
-	if (sessionShownCount >= 6) return false;
-	if (state.stats.totalTimePlayedSec < 75) return false;
-	if (state.admob.lastInterstitialAt > 0 && nowMs - state.admob.lastInterstitialAt < 15e4) return false;
+	if (sessionShownCount >= 4) return false;
+	if (state.stats.totalTimePlayedSec < 120) return false;
+	if (state.admob.lastInterstitialAt > 0 && nowMs - state.admob.lastInterstitialAt < 21e4) return false;
 	return true;
 }
 function recordInterstitialShown(state, nowMs = Date.now()) {
@@ -21806,35 +21806,67 @@ function triggerNativeAndroidAd(mode, onResult) {
 	return false;
 }
 // src/game/audio.ts
-var MELODY_NOTES = [
+var LEAD_NOTES = [
 	523.25,
 	0,
 	659.25,
+	0,
+	783.99,
+	659.25,
 	587.33,
+	0,
 	523.25,
 	0,
 	392,
 	0,
 	440,
-	0,
+	493.88,
 	523.25,
-	587.33,
+	0,
+	698.46,
+	0,
 	659.25,
 	0,
 	587.33,
 	0,
 	523.25,
+	0,
+	587.33,
 	659.25,
 	783.99,
 	0,
 	659.25,
+	587.33,
+	493.88,
 	0,
+	880,
+	0,
+	783.99,
+	0,
+	659.25,
 	587.33,
 	523.25,
-	440,
 	0,
-	392,
-	440,
+	659.25,
+	0,
+	783.99,
+	880,
+	783.99,
+	0,
+	659.25,
+	0,
+	698.46,
+	783.99,
+	880,
+	0,
+	783.99,
+	659.25,
+	587.33,
+	0,
+	659.25,
+	0,
+	587.33,
+	0,
 	523.25,
 	0,
 	0,
@@ -21843,27 +21875,59 @@ var MELODY_NOTES = [
 var BASS_NOTES = [
 	130.81,
 	0,
-	0,
+	196,
 	0,
 	130.81,
 	0,
+	196,
+	0,
+	130.81,
+	0,
+	196,
+	0,
 	146.83,
 	0,
-	174.61,
-	0,
-	0,
+	164.81,
 	0,
 	174.61,
+	0,
+	261.63,
+	0,
+	174.61,
+	0,
+	220,
+	0,
+	196,
+	0,
+	293.66,
+	0,
+	196,
+	0,
+	246.94,
+	0,
+	110,
+	0,
+	164.81,
+	0,
+	110,
+	0,
+	164.81,
+	0,
+	164.81,
+	0,
+	246.94,
 	0,
 	164.81,
 	0,
 	196,
 	0,
+	174.61,
 	0,
+	261.63,
 	0,
 	196,
 	0,
-	174.61,
+	293.66,
 	0,
 	130.81,
 	0,
@@ -21878,59 +21942,159 @@ var ARP_NOTES = [
 	261.63,
 	329.63,
 	392,
+	523.25,
+	392,
+	329.63,
+	261.63,
 	329.63,
 	261.63,
 	329.63,
 	392,
+	523.25,
+	392,
 	329.63,
+	261.63,
+	329.63,
+	349.23,
+	440,
+	523.25,
+	440,
+	349.23,
+	440,
+	523.25,
+	440,
+	392,
+	493.88,
+	587.33,
+	493.88,
+	392,
+	493.88,
+	587.33,
+	493.88,
 	220,
 	261.63,
 	329.63,
+	440,
+	329.63,
 	261.63,
 	220,
 	261.63,
 	329.63,
-	261.63,
-	196,
-	246.94,
-	293.66,
-	246.94,
-	196,
-	246.94,
-	293.66,
-	246.94,
+	392,
+	493.88,
+	392,
+	329.63,
+	392,
+	493.88,
+	392,
+	349.23,
+	440,
+	523.25,
+	440,
+	392,
+	493.88,
+	587.33,
+	493.88,
 	261.63,
 	329.63,
 	392,
+	523.25,
+	392,
 	329.63,
 	261.63,
-	329.63,
-	392,
-	329.63
+	0
+];
+var DRUM_PATTERN = [
+	1,
+	2,
+	0,
+	2,
+	3,
+	2,
+	1,
+	2,
+	1,
+	2,
+	0,
+	2,
+	3,
+	2,
+	2,
+	2
 ];
 var GameAudioEngine = class {
 	constructor() {
 		this.ctx = null;
 		this.musicMasterGain = null;
+		this.musicFilter = null;
+		this.noiseBuffer = null;
 		this.sequencerId = null;
 		this.stepIndex = 0;
 		this.musicStarted = false;
+		this.isAppInBackground = false;
+		this.lifecycleBound = false;
 		this.settings = {
 			sfxEnabled: true,
 			musicEnabled: true,
 			muted: false
 		};
+		this.bindLifecycleListeners();
+	}
+	bindLifecycleListeners() {
+		if (typeof window === "undefined" || this.lifecycleBound) return;
+		this.lifecycleBound = true;
+		const handleVisibility = () => {
+			if (document.hidden || document.visibilityState === "hidden") this.pauseForBackground();
+			else this.resumeFromBackground();
+		};
+		const handleHide = () => this.pauseForBackground();
+		const handleShow = () => this.resumeFromBackground();
+		document.addEventListener("visibilitychange", handleVisibility);
+		window.addEventListener("pagehide", handleHide);
+		window.addEventListener("pageshow", handleShow);
+		window.addEventListener("blur", handleHide);
+		window.addEventListener("focus", handleShow);
+		window.__onAppLifecycleChange = (state) => {
+			if (state === "pause") this.pauseForBackground();
+			else this.resumeFromBackground();
+		};
+	}
+	pauseForBackground() {
+		this.isAppInBackground = true;
+		this.stopSequencer();
+		if (this.musicMasterGain && this.ctx) try {
+			this.musicMasterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+			this.musicMasterGain.gain.setValueAtTime(0, this.ctx.currentTime);
+		} catch {}
+		if (this.ctx && this.ctx.state === "running") this.ctx.suspend().catch(() => void 0);
+	}
+	resumeFromBackground() {
+		this.isAppInBackground = false;
+		if (typeof document !== "undefined" && document.hidden) return;
+		if (!this.musicStarted || this.settings.muted || !this.settings.musicEnabled) return;
+		const ctx = this.ensureContext();
+		if (!ctx) return;
+		if (this.musicMasterGain) this.musicMasterGain.gain.setTargetAtTime(.16, ctx.currentTime, .08);
+		this.startSequencer();
+	}
+	stopSequencer() {
+		if (this.sequencerId !== null) {
+			window.clearInterval(this.sequencerId);
+			this.sequencerId = null;
+		}
 	}
 	syncSettings(settings) {
 		this.settings = { ...settings };
-		if (this.musicMasterGain && this.ctx) {
-			const target = !settings.muted && settings.musicEnabled ? .14 : 0;
-			this.musicMasterGain.gain.setTargetAtTime(target, this.ctx.currentTime, .12);
+		if (settings.muted || !settings.musicEnabled) {
+			this.stopSequencer();
+			if (this.musicMasterGain && this.ctx) this.musicMasterGain.gain.setTargetAtTime(0, this.ctx.currentTime, .04);
+			return;
 		}
-		if (!settings.muted && settings.musicEnabled && this.musicStarted && this.sequencerId === null) this.startSequencer();
+		if (this.musicMasterGain && this.ctx && !this.isAppInBackground) this.musicMasterGain.gain.setTargetAtTime(.16, this.ctx.currentTime, .08);
+		if (this.musicStarted && !this.isAppInBackground && this.sequencerId === null) this.startSequencer();
 	}
 	ensureContext() {
-		if (typeof window === "undefined") return null;
+		if (typeof window === "undefined" || this.isAppInBackground) return null;
 		if (!this.ctx) {
 			const AudioCtx = window.AudioContext || window.webkitAudioContext;
 			if (!AudioCtx) return null;
@@ -21940,32 +22104,43 @@ var GameAudioEngine = class {
 				return null;
 			}
 		}
-		if (this.ctx.state === "suspended") this.ctx.resume().catch(() => void 0);
+		if (this.ctx.state === "suspended" && !this.isAppInBackground) this.ctx.resume().catch(() => void 0);
 		if (!this.musicMasterGain && this.ctx) {
 			const master = this.ctx.createGain();
 			const filter = this.ctx.createBiquadFilter();
 			filter.type = "lowpass";
-			filter.frequency.value = 1850;
-			master.gain.value = !this.settings.muted && this.settings.musicEnabled ? .14 : 0;
+			filter.frequency.value = 2600;
+			master.gain.value = !this.settings.muted && this.settings.musicEnabled ? .16 : 0;
 			filter.connect(master);
 			master.connect(this.ctx.destination);
+			this.musicFilter = filter;
 			this.musicMasterGain = master;
+		}
+		if (!this.noiseBuffer && this.ctx) {
+			const sampleRate = this.ctx.sampleRate;
+			const length = Math.floor(sampleRate * .2);
+			const buffer = this.ctx.createBuffer(1, length, sampleRate);
+			const data = buffer.getChannelData(0);
+			for (let i = 0; i < length; i++) data[i] = i % 2 === 0 ? Math.random() * 2 - 1 : data[Math.max(0, i - 1)];
+			this.noiseBuffer = buffer;
 		}
 		return this.ctx;
 	}
-	playMusicNote(freq, durationSec, volume, type) {
-		if (!freq || this.settings.muted || !this.settings.musicEnabled) return;
+	playMusicNote(freq, durationSec, volume, type, detuneCents = 0) {
+		if (!freq || this.isAppInBackground || this.settings.muted || !this.settings.musicEnabled) return;
 		const ctx = this.ctx;
-		const dest = this.musicMasterGain;
+		const dest = this.musicFilter || this.musicMasterGain;
 		if (!ctx || !dest || ctx.state !== "running") return;
 		try {
-			const start = ctx.currentTime + .01;
+			const start = ctx.currentTime + .008;
 			const osc = ctx.createOscillator();
 			const env = ctx.createGain();
 			osc.type = type;
 			osc.frequency.setValueAtTime(freq, start);
+			if (detuneCents !== 0) osc.detune.setValueAtTime(detuneCents, start);
 			env.gain.setValueAtTime(1e-4, start);
-			env.gain.linearRampToValueAtTime(volume, start + .018);
+			env.gain.linearRampToValueAtTime(volume, start + .008);
+			env.gain.setValueAtTime(volume * .72, start + durationSec * .55);
 			env.gain.exponentialRampToValueAtTime(1e-4, start + durationSec);
 			osc.connect(env);
 			env.connect(dest);
@@ -21973,39 +22148,99 @@ var GameAudioEngine = class {
 			osc.stop(start + durationSec + .02);
 		} catch {}
 	}
+	playDrum(hit) {
+		if (this.isAppInBackground || this.settings.muted || !this.settings.musicEnabled) return;
+		const ctx = this.ctx;
+		const dest = this.musicFilter || this.musicMasterGain;
+		if (!ctx || !dest || ctx.state !== "running") return;
+		const start = ctx.currentTime + .008;
+		try {
+			if (hit === 1) {
+				const osc = ctx.createOscillator();
+				const env = ctx.createGain();
+				osc.type = "triangle";
+				osc.frequency.setValueAtTime(160, start);
+				osc.frequency.exponentialRampToValueAtTime(42, start + .09);
+				env.gain.setValueAtTime(.32, start);
+				env.gain.exponentialRampToValueAtTime(1e-4, start + .11);
+				osc.connect(env);
+				env.connect(dest);
+				osc.start(start);
+				osc.stop(start + .12);
+			} else if (hit === 2 && this.noiseBuffer) {
+				const src = ctx.createBufferSource();
+				src.buffer = this.noiseBuffer;
+				const hp = ctx.createBiquadFilter();
+				hp.type = "highpass";
+				hp.frequency.value = 5e3;
+				const env = ctx.createGain();
+				env.gain.setValueAtTime(.08, start);
+				env.gain.exponentialRampToValueAtTime(1e-4, start + .035);
+				src.connect(hp);
+				hp.connect(env);
+				env.connect(dest);
+				src.start(start);
+				src.stop(start + .045);
+			} else if (hit === 3 && this.noiseBuffer) {
+				const src = ctx.createBufferSource();
+				src.buffer = this.noiseBuffer;
+				const bp = ctx.createBiquadFilter();
+				bp.type = "bandpass";
+				bp.frequency.value = 1800;
+				const env = ctx.createGain();
+				env.gain.setValueAtTime(.18, start);
+				env.gain.exponentialRampToValueAtTime(1e-4, start + .09);
+				src.connect(bp);
+				bp.connect(env);
+				env.connect(dest);
+				src.start(start);
+				src.stop(start + .1);
+			}
+		} catch {}
+	}
 	startSequencer() {
-		if (typeof window === "undefined" || this.sequencerId !== null) return;
-		const stepMs = 215;
+		if (typeof window === "undefined" || this.sequencerId !== null || this.isAppInBackground) return;
+		const stepMs = 155;
 		this.sequencerId = window.setInterval(() => {
+			if (this.isAppInBackground || typeof document !== "undefined" && document.hidden) {
+				this.pauseForBackground();
+				return;
+			}
 			if (this.settings.muted || !this.settings.musicEnabled) return;
-			const i = this.stepIndex % MELODY_NOTES.length;
-			this.stepIndex = (this.stepIndex + 1) % MELODY_NOTES.length;
-			const mel = MELODY_NOTES[i];
-			if (mel > 0) this.playMusicNote(mel, .28, .26, "triangle");
+			const i = this.stepIndex % LEAD_NOTES.length;
+			this.stepIndex = (this.stepIndex + 1) % LEAD_NOTES.length;
+			const lead = LEAD_NOTES[i];
+			if (lead > 0) {
+				this.playMusicNote(lead, .18, .14, "square", -4);
+				this.playMusicNote(lead, .18, .06, "sawtooth", 6);
+			}
 			const bass = BASS_NOTES[i];
-			if (bass > 0) this.playMusicNote(bass, .36, .34, "sine");
+			if (bass > 0) this.playMusicNote(bass, .22, .28, "triangle");
 			const arp = ARP_NOTES[i];
-			if (arp > 0) this.playMusicNote(arp, .14, .08, "sine");
+			if (arp > 0) this.playMusicNote(arp, .085, .055, "square");
+			const drum = DRUM_PATTERN[i % DRUM_PATTERN.length];
+			if (drum > 0) this.playDrum(drum);
 		}, stepMs);
 	}
 	startAmbient() {
 		this.musicStarted = true;
+		if (this.isAppInBackground || typeof document !== "undefined" && document.hidden) return;
 		const ctx = this.ensureContext();
 		if (!ctx) return;
 		if (this.musicMasterGain) {
-			const target = !this.settings.muted && this.settings.musicEnabled ? .14 : 0;
-			this.musicMasterGain.gain.setTargetAtTime(target, ctx.currentTime, .12);
+			const target = !this.settings.muted && this.settings.musicEnabled ? .16 : 0;
+			this.musicMasterGain.gain.setTargetAtTime(target, ctx.currentTime, .08);
 		}
 		this.startSequencer();
 	}
 	unlockFromGesture() {
-		if (!this.musicStarted) return;
+		if (!this.musicStarted || this.isAppInBackground) return;
 		const ctx = this.ensureContext();
 		if (ctx && ctx.state === "suspended") ctx.resume().catch(() => void 0);
-		if (this.sequencerId === null) this.startSequencer();
+		if (!this.settings.muted && this.settings.musicEnabled && this.sequencerId === null) this.startSequencer();
 	}
-	playTone(freq, endFreq, durationSec, volume, type = "sine", delaySec = 0) {
-		if (this.settings.muted || !this.settings.sfxEnabled) return;
+	playTone(freq, endFreq, durationSec, volume, type = "square", delaySec = 0) {
+		if (this.isAppInBackground || this.settings.muted || !this.settings.sfxEnabled) return;
 		const ctx = this.ensureContext();
 		if (!ctx) return;
 		try {
@@ -22016,46 +22251,58 @@ var GameAudioEngine = class {
 			osc.frequency.setValueAtTime(freq, start);
 			if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + durationSec);
 			gain.gain.setValueAtTime(.001, start);
-			gain.gain.linearRampToValueAtTime(volume, start + .012);
+			gain.gain.linearRampToValueAtTime(volume, start + .006);
+			gain.gain.setValueAtTime(volume * .85, start + durationSec * .45);
 			gain.gain.exponentialRampToValueAtTime(1e-4, start + durationSec);
 			osc.connect(gain);
 			gain.connect(ctx.destination);
 			osc.start(start);
-			osc.stop(start + durationSec + .02);
+			osc.stop(start + durationSec + .015);
 		} catch {}
 	}
 	playTap() {
 		this.unlockFromGesture();
-		const jitter = .92 + Math.random() * .16;
-		this.playTone(540 * jitter, 760 * jitter, .08, .045, "triangle");
+		const jitter = .94 + Math.random() * .12;
+		this.playTone(620 * jitter, 1180 * jitter, .055, .035, "square");
+		this.playTone(310 * jitter, 190 * jitter, .045, .03, "triangle", .015);
 	}
 	playUpgrade() {
 		this.unlockFromGesture();
-		this.playTone(440, 554, .09, .06, "triangle", 0);
-		this.playTone(659, 659, .14, .055, "triangle", .065);
+		this.playTone(392, 392, .055, .045, "square", 0);
+		this.playTone(523.25, 523.25, .055, .045, "square", .05);
+		this.playTone(659.25, 783.99, .11, .05, "square", .1);
 	}
 	playUnlockFloor() {
 		this.unlockFromGesture();
-		this.playTone(330, 330, .12, .065, "triangle", 0);
-		this.playTone(440, 440, .12, .065, "triangle", .08);
-		this.playTone(554, 554, .14, .065, "triangle", .16);
-		this.playTone(659, 659, .24, .075, "sine", .24);
+		this.playTone(261.63, 261.63, .075, .05, "square", 0);
+		this.playTone(329.63, 329.63, .075, .05, "square", .07);
+		this.playTone(392, 392, .075, .05, "square", .14);
+		this.playTone(523.25, 523.25, .09, .055, "square", .21);
+		this.playTone(783.99, 1046.5, .22, .06, "triangle", .29);
 	}
 	playClaim() {
 		this.unlockFromGesture();
-		this.playTone(587, 880, .12, .06, "sine", 0);
-		this.playTone(880, 1174, .18, .065, "sine", .08);
+		this.playTone(987.77, 987.77, .065, .05, "square", 0);
+		this.playTone(1318.51, 1318.51, .2, .055, "square", .06);
 	}
 	playClick() {
 		this.unlockFromGesture();
-		this.playTone(320, 260, .045, .025, "square");
+		this.playTone(520, 380, .032, .025, "square");
 	}
 	playPrestige() {
 		this.unlockFromGesture();
-		this.playTone(261.6, 261.6, .18, .07, "triangle", 0);
-		this.playTone(329.6, 329.6, .18, .07, "triangle", .1);
-		this.playTone(392, 392, .22, .07, "triangle", .2);
-		this.playTone(523.2, 523.2, .36, .08, "sine", .3);
+		const fanfare = [
+			261.63,
+			329.63,
+			392,
+			523.25,
+			659.25,
+			783.99,
+			1046.5
+		];
+		fanfare.forEach((f, idx) => {
+			this.playTone(f, f * 1.01, idx === fanfare.length - 1 ? .32 : .07, .05, "square", idx * .065);
+		});
 	}
 };
 var soundEngine = new GameAudioEngine();
@@ -54209,6 +54456,30 @@ var RefreshCw = createLucideIcon("refresh-cw", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ScrollText = createLucideIcon("scroll-text", [
+	["path", {
+		d: "M15 12h-5",
+		key: "r7krc0"
+	}],
+	["path", {
+		d: "M15 8h-5",
+		key: "1khuty"
+	}],
+	["path", {
+		d: "M19 17V5a2 2 0 0 0-2-2H4",
+		key: "zz82l3"
+	}],
+	["path", {
+		d: "M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3",
+		key: "1ph1d7"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Settings = createLucideIcon("settings", [["path", {
 	d: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",
 	key: "1i5ecw"
@@ -54588,6 +54859,8 @@ var TRANSLATIONS = {
 		check_updates: "CHECK FOR UPDATES",
 		check_updates_checking: "CHECKING...",
 		update_install_now: "DOWNLOAD & UPDATE",
+		changelog_btn: "CHANGELOG · WHAT’S NEW",
+		changelog_title: "Update Changelog",
 		replay_tutorial: "REPLAY TUTORIAL",
 		export_save: "Export Save",
 		import_save: "Import Save",
@@ -54665,6 +54938,8 @@ var TRANSLATIONS = {
 		check_updates: "VÉRIFIER LES MISES À JOUR",
 		check_updates_checking: "VÉRIFICATION...",
 		update_install_now: "TÉLÉCHARGER & METTRE À JOUR",
+		changelog_btn: "CHANGELOG · NOUVEAUTÉS",
+		changelog_title: "Notes de Mise à Jour",
 		replay_tutorial: "REVOIR LE TUTORIEL",
 		export_save: "Exporter",
 		import_save: "Importer",
@@ -54742,6 +55017,8 @@ var TRANSLATIONS = {
 		check_updates: "BUSCAR ACTUALIZACIONES",
 		check_updates_checking: "COMPROBANDO...",
 		update_install_now: "DESCARGAR Y ACTUALIZAR",
+		changelog_btn: "CHANGELOG · NOVEDADES",
+		changelog_title: "Notas de la Versión",
 		replay_tutorial: "VER TUTORIAL",
 		export_save: "Exportar",
 		import_save: "Importar",
@@ -54819,6 +55096,8 @@ var TRANSLATIONS = {
 		check_updates: "UPDATES PRÜFEN",
 		check_updates_checking: "PRÜFE...",
 		update_install_now: "HERUNTERLADEN & UPDATEN",
+		changelog_btn: "CHANGELOG · NEUIGKEITEN",
+		changelog_title: "Update-Verlauf",
 		replay_tutorial: "TUTORIAL WIEDERHOLEN",
 		export_save: "Exportieren",
 		import_save: "Importieren",
@@ -54896,6 +55175,8 @@ var TRANSLATIONS = {
 		check_updates: "VERIFICAR ATUALIZAÇÕES",
 		check_updates_checking: "VERIFICANDO...",
 		update_install_now: "BAIXAR E ATUALIZAR",
+		changelog_btn: "CHANGELOG · NOVIDADES",
+		changelog_title: "Notas da Atualização",
 		replay_tutorial: "REPETIR TUTORIAL",
 		export_save: "Exportar",
 		import_save: "Importar",
@@ -57939,6 +58220,111 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 		})
 	});
 };
+// src/game/changelog.ts
+var CHANGELOG_ENTRIES = [
+	{
+		version: "1.1.0",
+		date: "2026-12-28",
+		tag: "AUDIO",
+		title: {
+			fr: "Musique 8-bits / 16-bits, Pubs corrigées & Changelog",
+			en: "8-bit / 16-bit Chiptune Music, Ad Fix & Changelog"
+		},
+		items: {
+			fr: [
+				"Nouvelle bande-son chiptune 8-bits / 16-bits (mélodie square, basse triangle, arpèges & batterie rétro).",
+				"Nouveaux bruitages arcade 8-bits pour les clics, upgrades, coffres, quêtes SAT et prestiges.",
+				"La musique se coupe automatiquement dès que tu quittes l’application (sans la fermer en forcé) et reprend au retour.",
+				"Finies les pubs surprises en changeant d’onglet (Mine / Échange / Labo / Quêtes / Équipe / Boutique).",
+				"Nouvel écran Nouveautés (Changelog) directement accessible dans les Paramètres."
+			],
+			en: [
+				"Brand-new 8-bit / 16-bit chiptune soundtrack (square lead, triangle bass, sparkles & retro noise drums).",
+				"Crisp 8-bit arcade SFX for taps, upgrades, floor unlocks, SAT claims, and prestige.",
+				"Music automatically pauses when leaving/backgrounding the app and resumes cleanly on return.",
+				"Removed unexpected interstitial ads when switching tabs (Mine / Trade / Lab / Goals / Crew / Shop).",
+				"Added a built-in Changelog viewer right inside Settings."
+			]
+		}
+	},
+	{
+		version: "1.0.12",
+		date: "2026-12-28",
+		tag: "CLOUD",
+		title: {
+			fr: "Google Sign-In Natif Android & Auto-Mise à Jour GitHub",
+			en: "Native Android Google Sign-In & GitHub Auto-Update"
+		},
+		items: {
+			fr: [
+				"Connexion Google 100 % native sur Android (plus aucun lien AI Studio ni redirection navigateur).",
+				"Protection anti-effacement Firebase : une mise à jour ne peut plus écraser une sauvegarde plus avancée.",
+				"Double sauvegarde automatique (Cloud + locale) avant chaque mise à jour + bouton Importer (.json).",
+				"Support du keystore de signature permanent via GitHub Secrets pour garder la même signature et le même SHA-1.",
+				"Vérificateur de mise à jour repensé avec état en direct, notes de version et horodatage."
+			],
+			en: [
+				"100% native Google Sign-In on Android (zero AI Studio links or browser redirects).",
+				"Firebase anti-wipe guard: updates can never overwrite a higher-progress cloud save.",
+				"Automatic pre-update Cloud + local backup plus manual JSON Import button.",
+				"Persistent signing keystore support in GitHub Actions for seamless updates & fixed SHA-1.",
+				"Upgraded inline update checker with live progress, release notes & timestamp."
+			]
+		}
+	},
+	{
+		version: "1.0.11",
+		date: "2026-12-27",
+		tag: "NEW",
+		title: {
+			fr: "Difficulté progressive des Quêtes SAT & Nouveau Logo",
+			en: "Progressive SAT Quest Scaling & New Pixel Logo"
+		},
+		items: {
+			fr: [
+				"Les 8 quêtes du cycle SAT deviennent progressivement plus exigeantes selon les cycles, étages et prestiges.",
+				"Nouveau logo pixel-art haute résolution pour l’application, la PWA et les icônes Android.",
+				"Traduction automatique améliorée (FR, EN, ES, DE, PT)."
+			],
+			en: [
+				"All 8 SAT cycle quests now scale harder across completed cycles, unlocked floors, and prestiges.",
+				"New high-resolution pixel-art logo applied to the app, PWA manifest, and Android launcher icons.",
+				"Improved auto-translation across FR, EN, ES, DE, and PT."
+			]
+		}
+	},
+	{
+		version: "1.0.10",
+		date: "2026-12-26",
+		tag: "FIX",
+		title: {
+			fr: "Interface Échange, Labo, Quêtes & Tutoriel v3",
+			en: "Trade, Lab, Quests Clarity & Tutorial v3"
+		},
+		items: {
+			fr: [
+				"Explications visuelles dans Échange, Labo et Quêtes + bouton Tout Vendre pour la crypto.",
+				"Indicateurs lumineux PRÊT sur la barre de navigation du bas.",
+				"Nouveau tutoriel guidé en 8 étapes."
+			],
+			en: [
+				"Clear visual guides in Trade, Lab & Quests plus one-tap Sell All crypto button.",
+				"READY indicator dots on the bottom navigation dock.",
+				"Updated 8-step interactive tutorial."
+			]
+		}
+	}
+];
+function getLocalizedChangelog(langPref) {
+	const key = resolveLanguage(langPref) === "fr" ? "fr" : "en";
+	return CHANGELOG_ENTRIES.map((entry) => ({
+		version: entry.version,
+		date: entry.date,
+		tag: entry.tag,
+		title: entry.title[key],
+		items: entry.items[key]
+	}));
+}
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
 	const [deferredPrompt, setDeferredPrompt] = import_react$1.useState(null);
@@ -58233,7 +58619,7 @@ var AdMobModal = ({ mode, placement, runtimeConfig: _runtimeConfig, onComplete, 
 		})
 	});
 };
-var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings, onResetSave, onSignIn, onSignOut, onSyncNow, onExportBackup, onImportBackup, onReplayTutorial, appVersion, isNativeAndroid, updateCheckState, onCheckUpdates, onStartUpdateDownload }) => {
+var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings, onResetSave, onSignIn, onSignOut, onSyncNow, onExportBackup, onImportBackup, onReplayTutorial, appVersion, isNativeAndroid, updateCheckState, onCheckUpdates, onStartUpdateDownload, onOpenChangelog }) => {
 	const [confirmReset, setConfirmReset] = import_react$1.useState(false);
 	const [adDiag, setAdDiag] = import_react$1.useState(() => getNativeAdDiagnostic());
 	const importInputRef = import_react$1.useRef(null);
@@ -58437,6 +58823,13 @@ var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings,
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "text-[10px] text-[#9E9283] flex items-center gap-1",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3 h-3 text-[#8BF03B] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "save_protected_hint") })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"data-testid": "open-changelog-button",
+										onClick: onOpenChangelog,
+										className: "game-btn btn-cream w-full h-8 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ScrollText, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "changelog_btn") })]
 									})
 								]
 							}),
@@ -58941,6 +59334,86 @@ var UpdateAvailableModal = ({ info, isBackingUp = false, onDownload, onClose }) 
 						className: "game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1 disabled:opacity-75",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isBackingUp ? "SAUVEGARDE..." : "METTRE À JOUR" })]
 					})]
+				})
+			]
+		})
+	});
+};
+var ChangelogModal = ({ language = "auto", appVersion, onClose }) => {
+	const entries = getLocalizedChangelog(language);
+	const tagStyles = {
+		AUDIO: "bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/50",
+		CLOUD: "bg-[#34D399]/20 text-[#86EFAC] border-[#34D399]/50",
+		NEW: "bg-[#F5A623]/20 text-[#FFE29A] border-[#F5A623]/50",
+		FIX: "bg-[#A78BFA]/20 text-[#DDD6FE] border-[#A78BFA]/50"
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[55] bg-black/80 flex items-center justify-center p-4",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Changelog",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md max-h-[85dvh] overflow-y-auto pixel-panel-gold p-4 sm:p-5 space-y-3 shadow-2xl",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ScrollText, { className: "w-5 h-5 text-[#F5A623] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "font-display font-bold text-base sm:text-lg text-[#FFE29A] truncate",
+								children: t(language, "changelog_title")
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[10px] font-pixel text-[#B8AC99]",
+								children: ["Crypto Empire · v", appVersion]
+							})]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						"aria-label": "Close changelog",
+						onClick: onClose,
+						className: "w-8 h-8 rounded bg-[#302822] hover:bg-[#3E342C] flex items-center justify-center text-[#D8CEC0] shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "space-y-3",
+					children: entries.map((entry) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3 bg-[#181411] border border-[#4A4035] space-y-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2 flex-wrap",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-pixel text-[11px] font-bold text-[#FFE29A]",
+										children: ["v", entry.version]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `px-1.5 py-0.5 border text-[9px] font-pixel font-bold ${tagStyles[entry.tag]}`,
+										children: entry.tag
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10px] font-mono-num text-[#9E9283]",
+									children: entry.date
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-xs font-semibold text-[#FFF9E6]",
+								children: entry.title
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+								className: "space-y-1 text-[11px] text-[#D5C9B8] leading-snug list-disc pl-4",
+								children: entry.items.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: item }, idx))
+							})
+						]
+					}, entry.version))
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onClose,
+					className: "game-btn btn-gold w-full h-9 text-[10px] font-pixel font-bold",
+					children: "OK"
 				})
 			]
 		})
@@ -60761,7 +61234,7 @@ var UpgradesExchangeView = ({ state, nowMs, onUpgradeFloor, onExchangeCrypto, on
 };
 // src/game/updater.ts
 var DEFAULT_REPO = "Minecraft-ma/Crypto-Empire";
-var WEB_APP_VERSION = "1.0.1";
+var WEB_APP_VERSION = "1.1.0";
 var APK_VERSION_MANIFEST_URL = `https://github.com/${DEFAULT_REPO}/releases/download/apk-latest/version.json`;
 function getBridge() {
 	if (typeof window === "undefined") return void 0;
@@ -60772,7 +61245,7 @@ function isNativeAndroidUpdaterAvailable() {
 }
 function getInstalledAppVersion() {
 	const bridge = getBridge();
-	if (bridge?.isAvailable?.() && bridge.getVersionName) return bridge.getVersionName() || "1.0.1";
+	if (bridge?.isAvailable?.() && bridge.getVersionName) return bridge.getVersionName() || "1.1.0";
 	return WEB_APP_VERSION;
 }
 function checkForApkUpdate() {
@@ -61008,6 +61481,7 @@ function App() {
 	const [nowMs, setNowMs] = import_react$1.useState(() => Date.now());
 	const [pulseCounters, setPulseCounters] = import_react$1.useState({});
 	const [showSettings, setShowSettings] = import_react$1.useState(false);
+	const [showChangelog, setShowChangelog] = import_react$1.useState(false);
 	const [showStats, setShowStats] = import_react$1.useState(false);
 	const [showCashOut, setShowCashOut] = import_react$1.useState(false);
 	const [showLeaderboard, setShowLeaderboard] = import_react$1.useState(false);
@@ -61053,7 +61527,7 @@ function App() {
 		toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
 	}, []);
 	const adOverlayBlockedRef = import_react$1.useRef(false);
-	adOverlayBlockedRef.current = showTutorial || Boolean(pendingAd) || Boolean(offlineReport) || showCashOut || showSettings || showStats || showLeaderboard;
+	adOverlayBlockedRef.current = showTutorial || Boolean(pendingAd) || Boolean(offlineReport) || showCashOut || showSettings || showChangelog || showStats || showLeaderboard;
 	const sessionInterstitialsRef = import_react$1.useRef(sessionInterstitials);
 	sessionInterstitialsRef.current = sessionInterstitials;
 	const maybeShowAdBreak = import_react$1.useCallback((targetState) => {
@@ -61292,6 +61766,7 @@ function App() {
 			if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
 			if (e.key === "Escape") {
 				setShowSettings(false);
+				setShowChangelog(false);
 				setShowStats(false);
 				setShowCashOut(false);
 				setShowLeaderboard(false);
@@ -61878,9 +62353,7 @@ function App() {
 				onSelectTab: (tab) => {
 					soundEngine.unlockFromGesture();
 					soundEngine.playClick();
-					const changed = tab !== activeTab;
 					setActiveTab(tab);
-					if (changed) maybeShowAdBreak(stateRef.current);
 				},
 				claimableMissionsCount,
 				hasActiveResearch: Boolean(state.activeResearch),
@@ -61929,7 +62402,13 @@ function App() {
 				isNativeAndroid: isNativeAndroidUpdaterAvailable(),
 				updateCheckState,
 				onCheckUpdates: () => void handleCheckUpdates(),
-				onStartUpdateDownload: (info) => void handleStartUpdateDownload(info)
+				onStartUpdateDownload: (info) => void handleStartUpdateDownload(info),
+				onOpenChangelog: () => setShowChangelog(true)
+			}),
+			showChangelog && /* @__PURE__ */ import_jsx_runtime.jsx(ChangelogModal, {
+				language: state.settings.language,
+				appVersion: getInstalledAppVersion(),
+				onClose: () => setShowChangelog(false)
 			}),
 			apkUpdate && /* @__PURE__ */ import_jsx_runtime.jsx(UpdateAvailableModal, {
 				info: apkUpdate,
@@ -61985,7 +62464,7 @@ function App() {
 					}
 				}
 			}),
-			showTutorial && !offlineReport && !pendingAd && !showSettings && !showStats && !showCashOut && !showLeaderboard && /* @__PURE__ */ import_jsx_runtime.jsx(TutorialOverlay, {
+			showTutorial && !offlineReport && !pendingAd && !showSettings && !showChangelog && !showStats && !showCashOut && !showLeaderboard && /* @__PURE__ */ import_jsx_runtime.jsx(TutorialOverlay, {
 				stepIndex: tutorialStep,
 				totalTaps: state.stats.totalTaps,
 				totalUpgrades: state.stats.totalUpgradesBought,
