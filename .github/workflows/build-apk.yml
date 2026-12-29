@@ -61,14 +61,14 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/release.keystore
             echo "has_keystore=true" >> "$GITHUB_OUTPUT"
             echo "ANDROID_KEYSTORE_PATH=/tmp/release.keystore" >> "$GITHUB_ENV"
             echo "Using persistent signing keystore (updates keep local data & SHA-1 stays fixed)."
           else
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
-            echo "WARNING: ANDROID_KEYSTORE_BASE64 secret not set — using ephemeral debug keystore."
+            echo "INFO: All 4 keystore secrets not set — using default Android debug keystore."
           fi
 
       - name: Build Android APK
