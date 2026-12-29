@@ -2,12 +2,14 @@ import { createInitialState, validateSaveEnvelope, wrapSaveEnvelope } from './en
 import type { GameState, HubTransaction, SaveEnvelope } from './types';
 
 const STORAGE_KEY = 'crypto_empire_save_v1';
+const BACKUP_STORAGE_KEY = 'crypto_empire_save_backup_v1';
 
 export interface GameRepository {
   load(): { state: GameState; restoredFromSave: boolean; tamperWarning: string | null };
   save(state: GameState, nowMs?: number): boolean;
   reset(): GameState;
   exportJson(state: GameState): string;
+  importJson(rawJson: string): { ok: boolean; state?: GameState; error?: string };
 }
 
 export interface RewardRepository {
@@ -17,31 +19,54 @@ export interface RewardRepository {
 }
 
 export class LocalGameRepository implements GameRepository {
-  load(): { state: GameState; restoredFromSave: boolean; tamperWarning: string | null } {
+  private tryReadKey(key: string): { state: GameState | null; reason?: string } {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return { state: createInitialState(), restoredFromSave: false, tamperWarning: null };
-      }
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return { state: null };
       const parsed: unknown = JSON.parse(raw);
       const result = validateSaveEnvelope(parsed);
-      if (!result.valid || !result.state) {
-        return {
-          state: createInitialState(),
-          restoredFromSave: false,
-          tamperWarning: result.reason || 'Previous save could not be verified. Starting fresh.',
-        };
+      if (result.valid && result.state) {
+        return { state: result.state };
       }
-      return { state: result.state, restoredFromSave: true, tamperWarning: null };
+      return { state: null, reason: result.reason };
     } catch {
-      return { state: createInitialState(), restoredFromSave: false, tamperWarning: null };
+      return { state: null, reason: 'Corrupted save data' };
     }
+  }
+
+  load(): { state: GameState; restoredFromSave: boolean; tamperWarning: string | null } {
+    const primary = this.tryReadKey(STORAGE_KEY);
+    if (primary.state) {
+      return { state: primary.state, restoredFromSave: true, tamperWarning: null };
+    }
+
+    // Automatic recovery from redundant backup slot if primary save was wiped/corrupted
+    const backup = this.tryReadKey(BACKUP_STORAGE_KEY);
+    if (backup.state) {
+      this.save(backup.state, backup.state.lastSavedAt || Date.now());
+      return {
+        state: backup.state,
+        restoredFromSave: true,
+        tamperWarning: 'Primary save recovered from backup.',
+      };
+    }
+
+    return {
+      state: createInitialState(),
+      restoredFromSave: false,
+      tamperWarning: primary.reason || null,
+    };
   }
 
   save(state: GameState, nowMs: number = Date.now()): boolean {
     try {
       const envelope: SaveEnvelope = wrapSaveEnvelope(state, nowMs);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+      const serialized = JSON.stringify(envelope);
+      window.localStorage.setItem(STORAGE_KEY, serialized);
+      // Keep a mirrored backup whenever player has real progress so updates never reset it
+      if (state.lifetimeCoins > 10 || state.stats.totalTaps > 0 || state.lifetimeSatEarned > 0) {
+        window.localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+      }
       return true;
     } catch {
       return false;
@@ -51,6 +76,7 @@ export class LocalGameRepository implements GameRepository {
   reset(): GameState {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(BACKUP_STORAGE_KEY);
     } catch {
       // ignore storage errors
     }
@@ -61,6 +87,20 @@ export class LocalGameRepository implements GameRepository {
 
   exportJson(state: GameState): string {
     return JSON.stringify(wrapSaveEnvelope(state), null, 2);
+  }
+
+  importJson(rawJson: string): { ok: boolean; state?: GameState; error?: string } {
+    try {
+      const parsed: unknown = JSON.parse(rawJson);
+      const result = validateSaveEnvelope(parsed);
+      if (!result.valid || !result.state) {
+        return { ok: false, error: result.reason || 'Invalid backup file' };
+      }
+      this.save(result.state, Date.now());
+      return { ok: true, state: result.state };
+    } catch {
+      return { ok: false, error: 'Could not read JSON backup file' };
+    }
   }
 }
 

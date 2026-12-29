@@ -20,6 +20,13 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 import com.unity3d.ads.IUnityAdsInitializationListener;
 import com.unity3d.ads.IUnityAdsLoadListener;
 import com.unity3d.ads.IUnityAdsShowListener;
@@ -37,8 +44,10 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity {
     private static final long RETRY_DELAY_MS = 5000L;
     private static final int MAX_AUTO_RETRIES = 5;
+    private static final int RC_GOOGLE_SIGN_IN = 9001;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private GoogleSignInClient googleSignInClient = null;
     private boolean unityInitialized = false;
     private boolean unityInitializing = false;
     private boolean rewardedReady = false;
@@ -66,6 +75,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
 
         applySystemBarInsetsAndColors();
+        initGoogleSignInClient();
         initUnityAds();
 
         if (getBridge() != null && getBridge().getWebView() != null) {
@@ -130,13 +140,91 @@ public class MainActivity extends BridgeActivity {
         runOnUiThread(() -> {
             WebView webView = getBridge() != null ? getBridge().getWebView() : null;
             if (webView == null) return;
-            String js = "window.__onNativeGoogleAuth && window.__onNativeGoogleAuth("
+            String js = "(function(){ if (typeof window.__onNativeGoogleAuth === 'function') { window.__onNativeGoogleAuth("
                 + JSONObject.quote(idToken)
                 + ", "
                 + JSONObject.quote(accessToken == null ? "" : accessToken)
+                + "); return 'dispatched'; } return 'missing'; })();";
+            webView.evaluateJavascript(js, result -> {
+                if (result != null && result.contains("dispatched")) {
+                    pendingNativeIdToken = null;
+                    pendingNativeAccessToken = null;
+                }
+            });
+        });
+    }
+
+    private void initGoogleSignInClient() {
+        try {
+            String webClientId = getString(R.string.google_web_client_id);
+            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(webClientId)
+                .requestEmail()
+                .build();
+            googleSignInClient = GoogleSignIn.getClient(this, gso);
+        } catch (Exception ex) {
+            googleSignInClient = null;
+        }
+    }
+
+    private void dispatchNativeAuthErrorToWeb(int code, String message) {
+        runOnUiThread(() -> {
+            WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+            if (webView == null) return;
+            String js = "window.__onNativeGoogleAuthError && window.__onNativeGoogleAuthError("
+                + code
+                + ", "
+                + JSONObject.quote(message == null ? "" : message)
                 + ");";
             webView.evaluateJavascript(js, null);
         });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != RC_GOOGLE_SIGN_IN) return;
+        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+        try {
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            String idToken = account != null ? account.getIdToken() : null;
+            if (idToken != null && !idToken.isEmpty()) {
+                pendingNativeIdToken = idToken;
+                pendingNativeAccessToken = "";
+                dispatchNativeAuthToWeb(idToken, "");
+            } else {
+                dispatchNativeAuthErrorToWeb(
+                    -1,
+                    "Google n’a renvoyé aucun jeton ID. Vérifie google_web_client_id et SHA-1."
+                );
+            }
+        } catch (ApiException ex) {
+            int code = ex.getStatusCode();
+            String msg;
+            if (code == GoogleSignInStatusCodes.SIGN_IN_CANCELLED || code == 12501) {
+                msg = "Connexion Google annulée.";
+            } else if (code == 10) {
+                msg = "SHA-1 de cet APK manquant dans Firebase Console (erreur 10). Ajoute l’empreinte SHA-1 affichée dans GitHub Actions.";
+            } else if (code == 7) {
+                msg = "Erreur réseau Google Play Services (erreur 7).";
+            } else {
+                msg = "Erreur Google Sign-In (code " + code + ").";
+            }
+            dispatchNativeAuthErrorToWeb(code, msg);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        boolean hasId = pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty();
+        boolean hasAccess = pendingNativeAccessToken != null && !pendingNativeAccessToken.isEmpty();
+        if (hasId || hasAccess) {
+            dispatchNativeAuthToWeb(
+                hasId ? pendingNativeIdToken : "",
+                hasAccess ? pendingNativeAccessToken : ""
+            );
+        }
     }
 
     @Override
@@ -371,7 +459,8 @@ public class MainActivity extends BridgeActivity {
         boolean hasUpdate,
         String versionName,
         String apkUrl,
-        String error
+        String error,
+        String notes
     ) {
         runOnUiThread(() -> {
             WebView webView = getBridge() != null ? getBridge().getWebView() : null;
@@ -386,6 +475,8 @@ public class MainActivity extends BridgeActivity {
                 + JSONObject.quote(apkUrl == null ? "" : apkUrl)
                 + ", "
                 + JSONObject.quote(error == null ? "" : error)
+                + ", "
+                + JSONObject.quote(notes == null ? "" : notes)
                 + ");";
             webView.evaluateJavascript(js, null);
         });
@@ -599,15 +690,29 @@ public class MainActivity extends BridgeActivity {
             new Thread(() -> {
                 HttpURLConnection conn = null;
                 try {
-                    URL url = new URL(manifestUrl);
+                    String sep = manifestUrl.contains("?") ? "&" : "?";
+                    URL url = new URL(manifestUrl + sep + "t=" + System.currentTimeMillis());
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setInstanceFollowRedirects(true);
-                    conn.setConnectTimeout(6000);
-                    conn.setReadTimeout(6000);
+                    conn.setUseCaches(false);
+                    conn.setConnectTimeout(7000);
+                    conn.setReadTimeout(7000);
                     conn.setRequestProperty("Accept", "application/json");
+                    conn.setRequestProperty("Cache-Control", "no-cache");
                     int status = conn.getResponseCode();
+                    if (status == 404) {
+                        notifyUpdateWeb(
+                            requestId,
+                            false,
+                            "",
+                            "",
+                            "HTTP 404 (release apk-latest absente ou dépôt GitHub privé)",
+                            ""
+                        );
+                        return;
+                    }
                     if (status < 200 || status >= 300) {
-                        notifyUpdateWeb(requestId, false, "", "", "HTTP " + status);
+                        notifyUpdateWeb(requestId, false, "", "", "HTTP " + status, "");
                         return;
                     }
                     StringBuilder sb = new StringBuilder();
@@ -621,11 +726,12 @@ public class MainActivity extends BridgeActivity {
                     long remoteCode = json.optLong("versionCode", 0L);
                     String remoteName = json.optString("versionName", "");
                     String apkUrl = json.optString("apkUrl", "");
+                    String notes = json.optString("notes", "");
                     long localCode = getCurrentVersionCode();
                     boolean hasUpdate = remoteCode > localCode && apkUrl.startsWith("https://");
-                    notifyUpdateWeb(requestId, hasUpdate, remoteName, apkUrl, "");
+                    notifyUpdateWeb(requestId, hasUpdate, remoteName, apkUrl, "", notes);
                 } catch (Exception ex) {
-                    notifyUpdateWeb(requestId, false, "", "", ex.getMessage());
+                    notifyUpdateWeb(requestId, false, "", "", ex.getMessage(), "");
                 } finally {
                     if (conn != null) conn.disconnect();
                 }
@@ -649,11 +755,54 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean isNativeGoogleSignInAvailable() {
+            return googleSignInClient != null;
+        }
+
+        @JavascriptInterface
+        public void startNativeGoogleSignIn() {
+            runOnUiThread(() -> {
+                if (googleSignInClient == null) {
+                    initGoogleSignInClient();
+                }
+                if (googleSignInClient == null) {
+                    dispatchNativeAuthErrorToWeb(-1, "Google Play Services indisponible sur cet appareil.");
+                    return;
+                }
+                try {
+                    Intent signInIntent = googleSignInClient.getSignInIntent();
+                    startActivityForResult(signInIntent, RC_GOOGLE_SIGN_IN);
+                } catch (Exception ex) {
+                    dispatchNativeAuthErrorToWeb(-1, "Impossible d’ouvrir le sélecteur Google.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void signOutNative() {
+            runOnUiThread(() -> {
+                if (googleSignInClient != null) {
+                    googleSignInClient.signOut();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void openBrowserSignIn(String authUrl) {
             if (authUrl == null || !authUrl.startsWith("https://")) return;
             runOnUiThread(() -> {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(authUrl));
-                startActivity(intent);
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(authUrl));
+                    intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception ex) {
+                    android.widget.Toast.makeText(
+                        MainActivity.this,
+                        "Aucun navigateur disponible pour la connexion Google.",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show();
+                }
             });
         }
 
@@ -662,11 +811,10 @@ public class MainActivity extends BridgeActivity {
             boolean hasId = pendingNativeIdToken != null && !pendingNativeIdToken.isEmpty();
             boolean hasAccess = pendingNativeAccessToken != null && !pendingNativeAccessToken.isEmpty();
             if (hasId || hasAccess) {
-                String idT = hasId ? pendingNativeIdToken : "";
-                String accT = hasAccess ? pendingNativeAccessToken : "";
-                pendingNativeIdToken = null;
-                pendingNativeAccessToken = null;
-                dispatchNativeAuthToWeb(idT, accT);
+                dispatchNativeAuthToWeb(
+                    hasId ? pendingNativeIdToken : "",
+                    hasAccess ? pendingNativeAccessToken : ""
+                );
             }
         }
     }

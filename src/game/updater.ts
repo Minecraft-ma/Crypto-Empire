@@ -11,7 +11,23 @@ export interface ApkUpdateInfo {
   currentVersion: string;
   remoteVersion: string;
   apkUrl: string;
+  notes?: string;
   error?: string;
+}
+
+export type UpdateCheckStatus =
+  | 'idle'
+  | 'checking'
+  | 'up_to_date'
+  | 'update_available'
+  | 'error'
+  | 'web_auto';
+
+export interface UpdateCheckState {
+  status: UpdateCheckStatus;
+  checkedAtMs: number | null;
+  message: string | null;
+  updateInfo: ApkUpdateInfo | null;
 }
 
 const DEFAULT_REPO = import.meta.env.VITE_GITHUB_REPO || 'Minecraft-ma/Crypto-Empire';
@@ -55,7 +71,8 @@ export function checkForApkUpdate(): Promise<ApkUpdateInfo> {
         hasUpdate: boolean,
         versionName: string,
         apkUrl: string,
-        error: string
+        error: string,
+        notes?: string
       ) => void;
       __nativeUpdateCallbacks?: Record<string, (info: ApkUpdateInfo) => void>;
     };
@@ -71,7 +88,7 @@ export function checkForApkUpdate(): Promise<ApkUpdateInfo> {
           currentVersion,
           remoteVersion: currentVersion,
           apkUrl: '',
-          error: 'Timeout checking updates',
+          error: 'Timeout (7s) — vérifie ta connexion Internet.',
         });
       }
     }, 7000);
@@ -87,7 +104,8 @@ export function checkForApkUpdate(): Promise<ApkUpdateInfo> {
         hasUpdate: boolean,
         versionName: string,
         apkUrl: string,
-        error: string
+        error: string,
+        notes?: string
       ) => {
         const cb = win.__nativeUpdateCallbacks?.[id];
         if (cb && win.__nativeUpdateCallbacks) {
@@ -97,6 +115,7 @@ export function checkForApkUpdate(): Promise<ApkUpdateInfo> {
             currentVersion: getInstalledAppVersion(),
             remoteVersion: versionName || currentVersion,
             apkUrl: apkUrl || '',
+            notes: notes || undefined,
             error: error || undefined,
           });
         }
@@ -114,15 +133,45 @@ export function launchApkUpdateDownload(apkUrl: string): boolean {
   return true;
 }
 
-export async function triggerWebPwaUpdateCheck(): Promise<'updated' | 'up_to_date' | 'unsupported'> {
+export async function triggerWebPwaUpdateCheck(): Promise<{
+  status: 'updated' | 'up_to_date' | 'unsupported' | 'error';
+  detail?: string;
+}> {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-    return 'unsupported';
+    return { status: 'unsupported' };
   }
-  const reg = await navigator.serviceWorker.getRegistration();
-  if (!reg) return 'unsupported';
-  await reg.update();
-  if (reg.waiting || reg.installing) {
-    return 'updated';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return { status: 'unsupported' };
+    await reg.update();
+
+    if (reg.waiting) {
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      return { status: 'updated' };
+    }
+    if (reg.installing) {
+      await new Promise<void>((resolve) => {
+        const sw = reg.installing!;
+        const timeout = window.setTimeout(resolve, 4000);
+        sw.addEventListener('statechange', () => {
+          if (sw.state === 'installed' || sw.state === 'activated' || sw.state === 'redundant') {
+            window.clearTimeout(timeout);
+            resolve();
+          }
+        });
+      });
+      const refreshed = await navigator.serviceWorker.getRegistration();
+      if (refreshed?.waiting) {
+        refreshed.waiting.postMessage({ type: 'SKIP_WAITING' });
+        return { status: 'updated' };
+      }
+      return { status: 'updated' };
+    }
+    return { status: 'up_to_date' };
+  } catch (err) {
+    return {
+      status: 'error',
+      detail: err instanceof Error ? err.message : 'Network error',
+    };
   }
-  return 'up_to_date';
 }

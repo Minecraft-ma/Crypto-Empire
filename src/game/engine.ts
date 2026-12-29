@@ -198,38 +198,10 @@ export function wrapSaveEnvelope(state: GameState, nowMs: number = Date.now()): 
   };
 }
 
-export function validateSaveEnvelope(raw: unknown): {
-  valid: boolean;
-  state: GameState | null;
-  reason?: string;
-} {
-  if (!raw || typeof raw !== 'object') {
-    return { valid: false, state: null, reason: 'Invalid save structure' };
-  }
-  const env = raw as Partial<SaveEnvelope>;
-  if (!env.payload || typeof env.checksum !== 'string') {
-    return { valid: false, state: null, reason: 'Missing save payload or checksum' };
-  }
-
-  const p = env.payload;
-  if (
-    !Number.isFinite(p.coins) ||
-    p.coins < 0 ||
-    p.coins > MAX_SAFE_COIN_VALUE ||
-    !Number.isFinite(p.lifetimeCoins) ||
-    p.lifetimeCoins < 0
-  ) {
-    return { valid: false, state: null, reason: 'Balance out of safe bounds' };
-  }
-
-  const expected = computeSaveChecksum(p);
-  if (expected !== env.checksum) {
-    return { valid: false, state: null, reason: 'Save checksum mismatch' };
-  }
-
-  // Merge missing keys safely for forward compatibility
+function mergeAndNormalizeState(p: GameState): GameState {
+  // Merge missing keys safely for forward compatibility across app updates
   const fresh = createInitialState(p.lastSavedAt || Date.now());
-  const merged: GameState = {
+  return {
     ...fresh,
     ...p,
     floors: { ...fresh.floors, ...p.floors },
@@ -281,7 +253,115 @@ export function validateSaveEnvelope(raw: unknown): {
         })
       : [],
   };
-  return { valid: true, state: merged };
+}
+
+export function validateSaveEnvelope(raw: unknown): {
+  valid: boolean;
+  state: GameState | null;
+  reason?: string;
+} {
+  if (!raw || typeof raw !== 'object') {
+    return { valid: false, state: null, reason: 'Invalid save structure' };
+  }
+  const env = raw as Partial<SaveEnvelope>;
+  if (!env.payload || typeof env.checksum !== 'string') {
+    return { valid: false, state: null, reason: 'Missing save payload or checksum' };
+  }
+
+  const p = env.payload;
+  if (
+    !Number.isFinite(p.coins) ||
+    p.coins < 0 ||
+    p.coins > MAX_SAFE_COIN_VALUE ||
+    !Number.isFinite(p.lifetimeCoins) ||
+    p.lifetimeCoins < 0
+  ) {
+    return { valid: false, state: null, reason: 'Balance out of safe bounds' };
+  }
+
+  const expected = computeSaveChecksum(p);
+  if (expected !== env.checksum) {
+    return { valid: false, state: null, reason: 'Save checksum mismatch' };
+  }
+
+  return { valid: true, state: mergeAndNormalizeState(p) };
+}
+
+/**
+ * Safely recovers a Firestore cloud save even if an app update changed the
+ * save schema or checksum formula, preventing accidental data loss.
+ */
+export function recoverCloudState(
+  rawState: unknown,
+  checksum?: string
+): { state: GameState; migrated: boolean } | null {
+  if (!rawState || typeof rawState !== 'object') return null;
+  const p = rawState as GameState;
+  if (
+    !Number.isFinite(p.coins) ||
+    p.coins < 0 ||
+    p.coins > MAX_SAFE_COIN_VALUE ||
+    !Number.isFinite(p.lifetimeCoins) ||
+    p.lifetimeCoins < 0 ||
+    p.lifetimeCoins > MAX_SAFE_COIN_VALUE
+  ) {
+    return null;
+  }
+  const normalized = mergeAndNormalizeState(p);
+  const checksumOk = Boolean(checksum && computeSaveChecksum(p) === checksum);
+  return { state: normalized, migrated: !checksumOk };
+}
+
+/**
+ * Computes a deterministic progress tuple so cloud sync never overwrites a
+ * veteran save with a blank/starter install after an APK update or reinstall.
+ */
+export function computeProgressScore(state: GameState): number {
+  const floorsUnlocked = Object.values(state.floors || {}).filter((f) => f?.unlocked).length;
+  const researchCount = Array.isArray(state.completedResearch) ? state.completedResearch.length : 0;
+  const prestige = Math.max(0, state.stats?.totalPrestigeCount || 0);
+  const upgrades = Math.max(0, state.stats?.totalUpgradesBought || 0);
+  const taps = Math.max(0, state.stats?.totalTaps || 0);
+  const timePlayed = Math.max(0, state.stats?.totalTimePlayedSec || 0);
+  return (
+    prestige * 1_000_000_000 +
+    Math.max(0, state.lifetimeSatEarned || 0) * 10_000_000 +
+    Math.max(0, state.questIndex - 1) * 5_000_000 +
+    Math.max(0, floorsUnlocked - 1) * 1_000_000 +
+    researchCount * 500_000 +
+    Math.max(0, state.empireTokens || 0) * 200_000 +
+    Math.log10(Math.max(10, state.lifetimeCoins || 10)) * 50_000 +
+    upgrades * 1_000 +
+    Math.min(50_000, taps * 10) +
+    Math.min(50_000, timePlayed)
+  );
+}
+
+export function shouldPreferCloudSave(local: GameState, cloud: GameState): boolean {
+  const cloudKeyAhead =
+    cloud.stats.totalPrestigeCount > local.stats.totalPrestigeCount ||
+    cloud.lifetimeSatEarned > local.lifetimeSatEarned ||
+    cloud.satPoints > local.satPoints ||
+    cloud.questIndex > local.questIndex ||
+    cloud.lifetimeCoins > local.lifetimeCoins ||
+    cloud.empireTokens > local.empireTokens ||
+    cloud.completedResearch.length > local.completedResearch.length;
+  const localKeyAhead =
+    local.stats.totalPrestigeCount > cloud.stats.totalPrestigeCount ||
+    local.lifetimeSatEarned > cloud.lifetimeSatEarned ||
+    local.satPoints > cloud.satPoints ||
+    local.questIndex > cloud.questIndex ||
+    local.lifetimeCoins > cloud.lifetimeCoins ||
+    local.empireTokens > cloud.empireTokens ||
+    local.completedResearch.length > cloud.completedResearch.length;
+
+  if (cloudKeyAhead && !localKeyAhead) return true;
+  if (localKeyAhead && !cloudKeyAhead) return false;
+
+  const cloudScore = computeProgressScore(cloud);
+  const localScore = computeProgressScore(local);
+  if (cloudScore !== localScore) return cloudScore > localScore;
+  return (cloud.lastSavedAt || 0) > (local.lastSavedAt || 0);
 }
 
 export function getResearchBonusSum(state: GameState, bonusType: ResearchDef['bonusType']): number {

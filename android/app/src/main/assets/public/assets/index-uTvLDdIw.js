@@ -18411,6 +18411,33 @@ async function signInWithCredential(auth, credential) {
 * limitations under the License.
 */
 /**
+* Changes the type of persistence on the {@link Auth} instance for the currently saved
+* `Auth` session and applies this type of persistence for future sign-in requests, including
+* sign-in with redirect requests.
+*
+* @remarks
+* This makes it easy for a user signing in to specify whether their session should be
+* remembered or not. It also makes it easier to never persist the `Auth` state for applications
+* that are shared by other users or have sensitive data.
+*
+* This method does not work in a Node.js environment or with {@link Auth} instances created with a
+* {@link @firebase/app#FirebaseServerApp}.
+*
+* @example
+* ```javascript
+* setPersistence(auth, browserSessionPersistence);
+* ```
+*
+* @param auth - The {@link Auth} instance.
+* @param persistence - The {@link Persistence} to use.
+* @returns A `Promise` that resolves once the persistence change has completed
+*
+* @public
+*/
+function setPersistence(auth, persistence) {
+	return getModularInstance(auth).setPersistence(persistence);
+}
+/**
 * Adds an observer for changes to the signed-in user's ID token.
 *
 * @remarks
@@ -50535,6 +50562,7 @@ var firebase_applet_config_default = {
 var app = initializeApp(firebase_applet_config_default);
 var db = getFirestore(app, firebase_applet_config_default.firestoreDatabaseId);
 var auth = getAuth(app);
+setPersistence(auth, indexedDBLocalPersistence).catch(() => setPersistence(auth, browserLocalPersistence).catch(() => {}));
 var googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 var OperationType = {
@@ -51945,6 +51973,74 @@ function wrapSaveEnvelope(state, nowMs = Date.now()) {
 		savedAt: nowMs
 	};
 }
+function mergeAndNormalizeState(p) {
+	const fresh = createInitialState(p.lastSavedAt || Date.now());
+	return {
+		...fresh,
+		...p,
+		floors: {
+			...fresh.floors,
+			...p.floors
+		},
+		cryptoBalances: {
+			...fresh.cryptoBalances,
+			...p.cryptoBalances
+		},
+		market: {
+			...fresh.market,
+			...p.market,
+			rates: {
+				...fresh.market.rates,
+				...p.market?.rates || {}
+			},
+			previousRates: {
+				...fresh.market.previousRates,
+				...p.market?.previousRates || {}
+			}
+		},
+		prestigeLevels: {
+			...fresh.prestigeLevels,
+			...p.prestigeLevels
+		},
+		boosts: {
+			...fresh.boosts,
+			...p.boosts
+		},
+		admob: {
+			...fresh.admob,
+			...p.admob
+		},
+		settings: {
+			...fresh.settings,
+			...p.settings,
+			language: p.settings?.language || "auto"
+		},
+		stats: {
+			...fresh.stats,
+			...p.stats
+		},
+		satPoints: Number.isFinite(p.satPoints) && p.satPoints >= 0 ? Math.min(1e9, p.satPoints) : 0,
+		lifetimeSatEarned: Number.isFinite(p.lifetimeSatEarned) && p.lifetimeSatEarned >= 0 ? p.lifetimeSatEarned : 0,
+		questIndex: Number.isFinite(p.questIndex) && p.questIndex >= 1 ? Math.floor(p.questIndex) : 1,
+		questBaseCoins: Number.isFinite(p.questBaseCoins) ? Math.max(0, Math.min(p.questBaseCoins, p.lifetimeCoins)) : p.lifetimeCoins,
+		questBaseTaps: Number.isFinite(p.questBaseTaps) ? Math.max(0, Math.min(p.questBaseTaps, p.stats?.totalTaps || 0)) : p.stats?.totalTaps || 0,
+		questBaseUpgrades: Number.isFinite(p.questBaseUpgrades) ? Math.max(0, Math.min(p.questBaseUpgrades, p.stats?.totalUpgradesBought || 0)) : p.stats?.totalUpgradesBought || 0,
+		questBaseAds: Number.isFinite(p.questBaseAds) ? Math.max(0, Math.min(p.questBaseAds, p.admob?.rewardedAdsWatched || 0)) : p.admob?.rewardedAdsWatched || 0,
+		questBaseResearch: Number.isFinite(p.questBaseResearch) ? Math.max(0, Math.min(p.questBaseResearch, getResearchProgressCount(p))) : getResearchProgressCount(p),
+		questBaseExchanges: Number.isFinite(p.questBaseExchanges) ? Math.max(0, Math.min(p.questBaseExchanges, p.stats?.totalCryptoExchanged || 0)) : p.stats?.totalCryptoExchanged || 0,
+		questBaseWorkers: Number.isFinite(p.questBaseWorkers) ? Math.max(0, Math.min(p.questBaseWorkers, getWorkerActionCount(p))) : getWorkerActionCount(p),
+		withdrawHistory: Array.isArray(p.withdrawHistory) ? p.withdrawHistory.slice(0, 20).map((w) => {
+			const rawMethod = String(w.method || "PayPal").replace(" (Sim)", "");
+			const method = rawMethod === "SEPA EUR" || rawMethod === "Bitcoin" ? rawMethod : "PayPal";
+			const status = w.status === "paid" || w.status === "rejected" ? w.status : "pending_review";
+			return {
+				...w,
+				method,
+				status
+			};
+		}) : []
+	};
+}
 function validateSaveEnvelope(raw) {
 	if (!raw || typeof raw !== "object") return {
 		valid: false,
@@ -51968,75 +52064,46 @@ function validateSaveEnvelope(raw) {
 		state: null,
 		reason: "Save checksum mismatch"
 	};
-	const fresh = createInitialState(p.lastSavedAt || Date.now());
 	return {
 		valid: true,
-		state: {
-			...fresh,
-			...p,
-			floors: {
-				...fresh.floors,
-				...p.floors
-			},
-			cryptoBalances: {
-				...fresh.cryptoBalances,
-				...p.cryptoBalances
-			},
-			market: {
-				...fresh.market,
-				...p.market,
-				rates: {
-					...fresh.market.rates,
-					...p.market?.rates || {}
-				},
-				previousRates: {
-					...fresh.market.previousRates,
-					...p.market?.previousRates || {}
-				}
-			},
-			prestigeLevels: {
-				...fresh.prestigeLevels,
-				...p.prestigeLevels
-			},
-			boosts: {
-				...fresh.boosts,
-				...p.boosts
-			},
-			admob: {
-				...fresh.admob,
-				...p.admob
-			},
-			settings: {
-				...fresh.settings,
-				...p.settings,
-				language: p.settings?.language || "auto"
-			},
-			stats: {
-				...fresh.stats,
-				...p.stats
-			},
-			satPoints: Number.isFinite(p.satPoints) && p.satPoints >= 0 ? Math.min(1e9, p.satPoints) : 0,
-			lifetimeSatEarned: Number.isFinite(p.lifetimeSatEarned) && p.lifetimeSatEarned >= 0 ? p.lifetimeSatEarned : 0,
-			questIndex: Number.isFinite(p.questIndex) && p.questIndex >= 1 ? Math.floor(p.questIndex) : 1,
-			questBaseCoins: Number.isFinite(p.questBaseCoins) ? Math.max(0, Math.min(p.questBaseCoins, p.lifetimeCoins)) : p.lifetimeCoins,
-			questBaseTaps: Number.isFinite(p.questBaseTaps) ? Math.max(0, Math.min(p.questBaseTaps, p.stats?.totalTaps || 0)) : p.stats?.totalTaps || 0,
-			questBaseUpgrades: Number.isFinite(p.questBaseUpgrades) ? Math.max(0, Math.min(p.questBaseUpgrades, p.stats?.totalUpgradesBought || 0)) : p.stats?.totalUpgradesBought || 0,
-			questBaseAds: Number.isFinite(p.questBaseAds) ? Math.max(0, Math.min(p.questBaseAds, p.admob?.rewardedAdsWatched || 0)) : p.admob?.rewardedAdsWatched || 0,
-			questBaseResearch: Number.isFinite(p.questBaseResearch) ? Math.max(0, Math.min(p.questBaseResearch, getResearchProgressCount(p))) : getResearchProgressCount(p),
-			questBaseExchanges: Number.isFinite(p.questBaseExchanges) ? Math.max(0, Math.min(p.questBaseExchanges, p.stats?.totalCryptoExchanged || 0)) : p.stats?.totalCryptoExchanged || 0,
-			questBaseWorkers: Number.isFinite(p.questBaseWorkers) ? Math.max(0, Math.min(p.questBaseWorkers, getWorkerActionCount(p))) : getWorkerActionCount(p),
-			withdrawHistory: Array.isArray(p.withdrawHistory) ? p.withdrawHistory.slice(0, 20).map((w) => {
-				const rawMethod = String(w.method || "PayPal").replace(" (Sim)", "");
-				const method = rawMethod === "SEPA EUR" || rawMethod === "Bitcoin" ? rawMethod : "PayPal";
-				const status = w.status === "paid" || w.status === "rejected" ? w.status : "pending_review";
-				return {
-					...w,
-					method,
-					status
-				};
-			}) : []
-		}
+		state: mergeAndNormalizeState(p)
 	};
+}
+/**
+* Safely recovers a Firestore cloud save even if an app update changed the
+* save schema or checksum formula, preventing accidental data loss.
+*/
+function recoverCloudState(rawState, checksum) {
+	if (!rawState || typeof rawState !== "object") return null;
+	const p = rawState;
+	if (!Number.isFinite(p.coins) || p.coins < 0 || p.coins > 1e30 || !Number.isFinite(p.lifetimeCoins) || p.lifetimeCoins < 0 || p.lifetimeCoins > 1e30) return null;
+	return {
+		state: mergeAndNormalizeState(p),
+		migrated: !Boolean(checksum && computeSaveChecksum(p) === checksum)
+	};
+}
+/**
+* Computes a deterministic progress tuple so cloud sync never overwrites a
+* veteran save with a blank/starter install after an APK update or reinstall.
+*/
+function computeProgressScore(state) {
+	const floorsUnlocked = Object.values(state.floors || {}).filter((f) => f?.unlocked).length;
+	const researchCount = Array.isArray(state.completedResearch) ? state.completedResearch.length : 0;
+	const prestige = Math.max(0, state.stats?.totalPrestigeCount || 0);
+	const upgrades = Math.max(0, state.stats?.totalUpgradesBought || 0);
+	const taps = Math.max(0, state.stats?.totalTaps || 0);
+	const timePlayed = Math.max(0, state.stats?.totalTimePlayedSec || 0);
+	return prestige * 1e9 + Math.max(0, state.lifetimeSatEarned || 0) * 1e7 + Math.max(0, state.questIndex - 1) * 5e6 + Math.max(0, floorsUnlocked - 1) * 1e6 + researchCount * 5e5 + Math.max(0, state.empireTokens || 0) * 2e5 + Math.log10(Math.max(10, state.lifetimeCoins || 10)) * 5e4 + upgrades * 1e3 + Math.min(5e4, taps * 10) + Math.min(5e4, timePlayed);
+}
+function shouldPreferCloudSave(local, cloud) {
+	const cloudKeyAhead = cloud.stats.totalPrestigeCount > local.stats.totalPrestigeCount || cloud.lifetimeSatEarned > local.lifetimeSatEarned || cloud.satPoints > local.satPoints || cloud.questIndex > local.questIndex || cloud.lifetimeCoins > local.lifetimeCoins || cloud.empireTokens > local.empireTokens || cloud.completedResearch.length > local.completedResearch.length;
+	const localKeyAhead = local.stats.totalPrestigeCount > cloud.stats.totalPrestigeCount || local.lifetimeSatEarned > cloud.lifetimeSatEarned || local.satPoints > cloud.satPoints || local.questIndex > cloud.questIndex || local.lifetimeCoins > cloud.lifetimeCoins || local.empireTokens > cloud.empireTokens || local.completedResearch.length > cloud.completedResearch.length;
+	if (cloudKeyAhead && !localKeyAhead) return true;
+	if (localKeyAhead && !cloudKeyAhead) return false;
+	const cloudScore = computeProgressScore(cloud);
+	const localScore = computeProgressScore(local);
+	if (cloudScore !== localScore) return cloudScore > localScore;
+	return (cloud.lastSavedAt || 0) > (local.lastSavedAt || 0);
 }
 function getResearchBonusSum(state, bonusType) {
 	let sum = 0;
@@ -53122,31 +53189,35 @@ async function ensureUserProfile(user, preferredName) {
 		handleFirestoreError(error, OperationType.WRITE, userPath);
 	}
 }
-async function loadCloudSave(uid) {
-	const savePath = `users/${uid}/saves/main`;
+async function loadCloudSlot(uid, saveId) {
+	const savePath = `users/${uid}/saves/${saveId}`;
 	try {
-		const snap = await getDoc(Ye(db, "users", uid, "saves", "main"));
+		const snap = await getDoc(Ye(db, "users", uid, "saves", saveId));
 		if (!snap.exists()) return null;
 		const data = snap.data();
-		const stateData = data.stateData;
-		if (!stateData) return null;
-		const validated = validateSaveEnvelope({
-			payload: stateData,
-			checksum: String(data.checksum || ""),
-			savedAt: typeof stateData.lastSavedAt === "number" ? stateData.lastSavedAt : Date.now()
-		});
-		if (validated.valid && validated.state) return validated.state;
-		return null;
+		const recovered = recoverCloudState(data.stateData, String(data.checksum || ""));
+		return recovered ? recovered.state : null;
 	} catch (error) {
 		handleFirestoreError(error, OperationType.GET, savePath);
+	}
+}
+async function loadCloudSave(uid) {
+	const mainState = await loadCloudSlot(uid, "main");
+	if (mainState) return mainState;
+	try {
+		return await loadCloudSlot(uid, "backup");
+	} catch {
+		return null;
 	}
 }
 function stripUndefined(obj) {
 	return JSON.parse(JSON.stringify(obj));
 }
-async function saveToCloud(uid, state) {
-	const savePath = `users/${uid}/saves/main`;
-	const ref = Ye(db, "users", uid, "saves", "main");
+async function saveToCloud(uid, state, options) {
+	const saveId = options?.saveId || "main";
+	const allowOverwriteLower = Boolean(options?.allowOverwriteLower);
+	const savePath = `users/${uid}/saves/${saveId}`;
+	const ref = Ye(db, "users", uid, "saves", saveId);
 	const checksum = computeSaveChecksum(state);
 	const floorsUnlocked = Math.min(20, Math.max(1, getUnlockedFloorCount(state)));
 	const cleanState = stripUndefined({
@@ -53157,8 +53228,35 @@ async function saveToCloud(uid, state) {
 		satPoints: Math.min(1e9, Math.max(0, state.satPoints))
 	});
 	try {
-		if (!(await getDoc(ref)).exists()) await setDoc(ref, {
-			ownerId: uid,
+		const snap = await getDoc(ref);
+		if (!snap.exists()) {
+			await setDoc(ref, {
+				ownerId: uid,
+				version: Math.min(100, Math.max(1, Math.floor(state.version || 1))),
+				checksum: checksum.slice(0, 64),
+				coins: cleanState.coins,
+				lifetimeCoins: cleanState.lifetimeCoins,
+				gems: cleanState.gems,
+				satPoints: cleanState.satPoints,
+				level: Math.min(1e4, Math.max(1, Math.floor(state.level || 1))),
+				floorsUnlocked,
+				stateData: cleanState,
+				createdAt: serverTimestamp(),
+				updatedAt: serverTimestamp()
+			});
+			return { saved: true };
+		}
+		if (saveId === "main" && !allowOverwriteLower) {
+			const existingData = snap.data();
+			const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ""));
+			if (recovered) {
+				if (computeProgressScore(recovered.state) > computeProgressScore(cleanState) + 1e3) return {
+					saved: false,
+					reason: "cloud_newer"
+				};
+			}
+		}
+		await updateDoc(ref, {
 			version: Math.min(100, Math.max(1, Math.floor(state.version || 1))),
 			checksum: checksum.slice(0, 64),
 			coins: cleanState.coins,
@@ -53168,24 +53266,18 @@ async function saveToCloud(uid, state) {
 			level: Math.min(1e4, Math.max(1, Math.floor(state.level || 1))),
 			floorsUnlocked,
 			stateData: cleanState,
-			createdAt: serverTimestamp(),
 			updatedAt: serverTimestamp()
 		});
-		else await updateDoc(ref, {
-			version: Math.min(100, Math.max(1, Math.floor(state.version || 1))),
-			checksum: checksum.slice(0, 64),
-			coins: cleanState.coins,
-			lifetimeCoins: cleanState.lifetimeCoins,
-			gems: cleanState.gems,
-			satPoints: cleanState.satPoints,
-			level: Math.min(1e4, Math.max(1, Math.floor(state.level || 1))),
-			floorsUnlocked,
-			stateData: cleanState,
-			updatedAt: serverTimestamp()
-		});
+		return { saved: true };
 	} catch (error) {
 		handleFirestoreError(error, OperationType.WRITE, savePath);
 	}
+}
+async function backupCloudSave(uid, state) {
+	await saveToCloud(uid, state, {
+		saveId: "backup",
+		allowOverwriteLower: true
+	});
 }
 async function syncLeaderboardEntry(uid, displayName, state) {
 	const lbPath = `leaderboard/${uid}`;
@@ -53329,38 +53421,53 @@ function formatClock(msRemaining) {
 }
 // src/game/repository.ts
 var STORAGE_KEY = "crypto_empire_save_v1";
+var BACKUP_STORAGE_KEY = "crypto_empire_save_backup_v1";
 var LocalGameRepository = class {
-	load() {
+	tryReadKey(key) {
 		try {
-			const raw = window.localStorage.getItem(STORAGE_KEY);
-			if (!raw) return {
-				state: createInitialState(),
-				restoredFromSave: false,
-				tamperWarning: null
-			};
+			const raw = window.localStorage.getItem(key);
+			if (!raw) return { state: null };
 			const result = validateSaveEnvelope(JSON.parse(raw));
-			if (!result.valid || !result.state) return {
-				state: createInitialState(),
-				restoredFromSave: false,
-				tamperWarning: result.reason || "Previous save could not be verified. Starting fresh."
-			};
+			if (result.valid && result.state) return { state: result.state };
 			return {
-				state: result.state,
-				restoredFromSave: true,
-				tamperWarning: null
+				state: null,
+				reason: result.reason
 			};
 		} catch {
 			return {
-				state: createInitialState(),
-				restoredFromSave: false,
-				tamperWarning: null
+				state: null,
+				reason: "Corrupted save data"
 			};
 		}
+	}
+	load() {
+		const primary = this.tryReadKey(STORAGE_KEY);
+		if (primary.state) return {
+			state: primary.state,
+			restoredFromSave: true,
+			tamperWarning: null
+		};
+		const backup = this.tryReadKey(BACKUP_STORAGE_KEY);
+		if (backup.state) {
+			this.save(backup.state, backup.state.lastSavedAt || Date.now());
+			return {
+				state: backup.state,
+				restoredFromSave: true,
+				tamperWarning: "Primary save recovered from backup."
+			};
+		}
+		return {
+			state: createInitialState(),
+			restoredFromSave: false,
+			tamperWarning: primary.reason || null
+		};
 	}
 	save(state, nowMs = Date.now()) {
 		try {
 			const envelope = wrapSaveEnvelope(state, nowMs);
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+			const serialized = JSON.stringify(envelope);
+			window.localStorage.setItem(STORAGE_KEY, serialized);
+			if (state.lifetimeCoins > 10 || state.stats.totalTaps > 0 || state.lifetimeSatEarned > 0) window.localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
 			return true;
 		} catch {
 			return false;
@@ -53369,6 +53476,7 @@ var LocalGameRepository = class {
 	reset() {
 		try {
 			window.localStorage.removeItem(STORAGE_KEY);
+			window.localStorage.removeItem(BACKUP_STORAGE_KEY);
 		} catch {}
 		const fresh = createInitialState();
 		this.save(fresh);
@@ -53376,6 +53484,25 @@ var LocalGameRepository = class {
 	}
 	exportJson(state) {
 		return JSON.stringify(wrapSaveEnvelope(state), null, 2);
+	}
+	importJson(rawJson) {
+		try {
+			const result = validateSaveEnvelope(JSON.parse(rawJson));
+			if (!result.valid || !result.state) return {
+				ok: false,
+				error: result.reason || "Invalid backup file"
+			};
+			this.save(result.state, Date.now());
+			return {
+				ok: true,
+				state: result.state
+			};
+		} catch {
+			return {
+				ok: false,
+				error: "Could not read JSON backup file"
+			};
+		}
 	}
 };
 var LocalVirtualRewardRepository = class {
@@ -54266,6 +54393,26 @@ var Tv = createLucideIcon("tv", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Upload = createLucideIcon("upload", [
+	["path", {
+		d: "M12 3v12",
+		key: "1x0j5s"
+	}],
+	["path", {
+		d: "m17 8-5-5-5 5",
+		key: "7q97r8"
+	}],
+	["path", {
+		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+		key: "ih7n3h"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var User = createLucideIcon("user", [["path", {
 	d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
 	key: "975kel"
@@ -54439,8 +54586,12 @@ var TRANSLATIONS = {
 		sign_in_google: "SIGN IN WITH GOOGLE",
 		sign_out: "Sign Out",
 		check_updates: "CHECK FOR UPDATES",
+		check_updates_checking: "CHECKING...",
+		update_install_now: "DOWNLOAD & UPDATE",
 		replay_tutorial: "REPLAY TUTORIAL",
 		export_save: "Export Save",
+		import_save: "Import Save",
+		save_protected_hint: "Cloud + local backup saved automatically before every update.",
 		reset_save: "Reset Save",
 		confirm_wipe: "Confirm Wipe",
 		cashout_title: "EUR / Crypto Withdrawal Portal",
@@ -54512,8 +54663,12 @@ var TRANSLATIONS = {
 		sign_in_google: "SE CONNECTER AVEC GOOGLE",
 		sign_out: "Déconnexion",
 		check_updates: "VÉRIFIER LES MISES À JOUR",
+		check_updates_checking: "VÉRIFICATION...",
+		update_install_now: "TÉLÉCHARGER & METTRE À JOUR",
 		replay_tutorial: "REVOIR LE TUTORIEL",
 		export_save: "Exporter",
+		import_save: "Importer",
+		save_protected_hint: "Sauvegarde Cloud + locale protégée automatiquement avant chaque mise à jour.",
 		reset_save: "Réinitialiser",
 		confirm_wipe: "Confirmer",
 		cashout_title: "Portail de Retrait EUR / Crypto",
@@ -54585,8 +54740,12 @@ var TRANSLATIONS = {
 		sign_in_google: "ENTRAR CON GOOGLE",
 		sign_out: "Salir",
 		check_updates: "BUSCAR ACTUALIZACIONES",
+		check_updates_checking: "COMPROBANDO...",
+		update_install_now: "DESCARGAR Y ACTUALIZAR",
 		replay_tutorial: "VER TUTORIAL",
 		export_save: "Exportar",
+		import_save: "Importar",
+		save_protected_hint: "Copia Cloud y local guardada automáticamente antes de actualizar.",
 		reset_save: "Reiniciar",
 		confirm_wipe: "Confirmar",
 		cashout_title: "Portal de Retiro EUR / Cripto",
@@ -54658,8 +54817,12 @@ var TRANSLATIONS = {
 		sign_in_google: "MIT GOOGLE ANMELDEN",
 		sign_out: "Abmelden",
 		check_updates: "UPDATES PRÜFEN",
+		check_updates_checking: "PRÜFE...",
+		update_install_now: "HERUNTERLADEN & UPDATEN",
 		replay_tutorial: "TUTORIAL WIEDERHOLEN",
 		export_save: "Exportieren",
+		import_save: "Importieren",
+		save_protected_hint: "Cloud- & Lokal-Backup wird vor jedem Update automatisch gesichert.",
 		reset_save: "Zurücksetzen",
 		confirm_wipe: "Bestätigen",
 		cashout_title: "EUR / Krypto Auszahlungsportal",
@@ -54731,8 +54894,12 @@ var TRANSLATIONS = {
 		sign_in_google: "ENTRAR COM GOOGLE",
 		sign_out: "Sair",
 		check_updates: "VERIFICAR ATUALIZAÇÕES",
+		check_updates_checking: "VERIFICANDO...",
+		update_install_now: "BAIXAR E ATUALIZAR",
 		replay_tutorial: "REPETIR TUTORIAL",
 		export_save: "Exportar",
+		import_save: "Importar",
+		save_protected_hint: "Backup Cloud e local salvo automaticamente antes de cada atualização.",
 		reset_save: "Resetar",
 		confirm_wipe: "Confirmar",
 		cashout_title: "Portal de Saque EUR / Cripto",
@@ -58066,9 +58233,10 @@ var AdMobModal = ({ mode, placement, runtimeConfig: _runtimeConfig, onComplete, 
 		})
 	});
 };
-var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings, onResetSave, onSignIn, onSignOut, onSyncNow, onExportBackup, onReplayTutorial, appVersion, onCheckUpdates }) => {
+var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings, onResetSave, onSignIn, onSignOut, onSyncNow, onExportBackup, onImportBackup, onReplayTutorial, appVersion, isNativeAndroid, updateCheckState, onCheckUpdates, onStartUpdateDownload }) => {
 	const [confirmReset, setConfirmReset] = import_react$1.useState(false);
 	const [adDiag, setAdDiag] = import_react$1.useState(() => getNativeAdDiagnostic());
+	const importInputRef = import_react$1.useRef(null);
 	const lang = state.settings.language || "auto";
 	const themeGemPrices = {
 		industrial: 0,
@@ -58220,21 +58388,57 @@ var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings,
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "pt-2 border-t border-[#3A322B] space-y-2",
+						className: "pt-2 border-t border-[#3A322B] space-y-2.5",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx(PWAInstallButton, { className: "w-full" }),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								"data-testid": "check-updates-button",
-								onClick: onCheckUpdates,
-								className: "game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-between px-3 gap-1.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "flex items-center gap-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "check_updates") })]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-[9px] opacity-85",
-									children: ["v", appVersion]
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-2.5 bg-[#181411] border border-[#3E352D] space-y-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between gap-2 text-[10px] font-pixel",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[#B8AC99]",
+											children: [
+												isNativeAndroid ? "ANDROID APK" : "WEB / PWA",
+												" · v",
+												appVersion
+											]
+										}), updateCheckState.checkedAtMs && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[#8E8172]",
+											children: new Date(updateCheckState.checkedAtMs).toLocaleTimeString([], {
+												hour: "2-digit",
+												minute: "2-digit"
+											})
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"data-testid": "check-updates-button",
+										disabled: updateCheckState.status === "checking",
+										onClick: onCheckUpdates,
+										className: "game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 disabled:opacity-70",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${updateCheckState.status === "checking" ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: updateCheckState.status === "checking" ? t(lang, "check_updates_checking") : t(lang, "check_updates") })]
+									}),
+									updateCheckState.message && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: `text-[11px] leading-snug px-2 py-1.5 rounded border ${updateCheckState.status === "update_available" ? "bg-[#122616] border-[#34D399]/60 text-[#86EFAC]" : updateCheckState.status === "up_to_date" ? "bg-[#152019] border-[#2E593D] text-[#A7F3D0]" : updateCheckState.status === "error" ? "bg-[#2B1515] border-[#DC2626]/60 text-[#FCA5A5]" : "bg-[#161E29] border-[#33465C] text-[#BAE6FD]"}`,
+										children: updateCheckState.message
+									}),
+									updateCheckState.status === "update_available" && updateCheckState.updateInfo && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onStartUpdateDownload(updateCheckState.updateInfo),
+										className: "game-btn btn-lime w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+											t(lang, "update_install_now"),
+											" (v",
+											updateCheckState.updateInfo.remoteVersion,
+											")"
+										] })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[10px] text-[#9E9283] flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3 h-3 text-[#8BF03B] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "save_protected_hint") })]
+									})
+								]
 							}),
 							adDiag && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "p-2 bg-[#181411] border border-[#3E352D] space-y-1.5 text-[10px] font-mono-num text-[#BAE6FD] break-words",
@@ -58255,13 +58459,37 @@ var SettingsModal = ({ state, userEmail, cloudStatus, onClose, onUpdateSettings,
 								className: "game-btn btn-gold w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleQuestionMark, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "replay_tutorial") })]
 							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								ref: importInputRef,
+								type: "file",
+								accept: "application/json,.json",
+								className: "hidden",
+								onChange: (e) => {
+									const file = e.target.files?.[0];
+									e.target.value = "";
+									if (!file) return;
+									const reader = new FileReader();
+									reader.onload = () => {
+										if (typeof reader.result === "string") onImportBackup(reader.result);
+									};
+									reader.readAsText(file);
+								}
+							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: onExportBackup,
-									className: "game-btn px-3 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "export_save") })]
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: onExportBackup,
+										className: "game-btn px-2.5 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "export_save") })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => importInputRef.current?.click(),
+										className: "game-btn px-2.5 h-8 rounded bg-[#222B35] hover:bg-[#2D3947] border border-[#3E4F61] text-xs font-semibold text-[#BAE6FD] flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "import_save") })]
+									})]
 								}), !confirmReset ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
 									onClick: () => setConfirmReset(true),
@@ -58650,7 +58878,7 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 		})
 	});
 };
-var UpdateAvailableModal = ({ info, onDownload, onClose }) => {
+var UpdateAvailableModal = ({ info, isBackingUp = false, onDownload, onClose }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4",
 		role: "dialog",
@@ -58665,7 +58893,7 @@ var UpdateAvailableModal = ({ info, onDownload, onClose }) => {
 						className: "flex items-center gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-4 h-4 text-[#8BF03B]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							className: "font-display text-sm text-[#FFE29A]",
-							children: "UPDATE READY"
+							children: "MISE À JOUR PRÊTE"
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -58678,30 +58906,40 @@ var UpdateAvailableModal = ({ info, onDownload, onClose }) => {
 				/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 					className: "text-xs font-pixel text-[#FFF9E6] leading-relaxed",
 					children: [
-						"A newer Crypto Empire version is available (v",
+						"Une nouvelle version de Crypto Empire (v",
 						info.remoteVersion,
-						"). Your saved empire and SAT balance stay safe when you update."
+						") est disponible. Ta partie et tes SAT sont sauvegardés avant le téléchargement."
 					]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-3 py-2 bg-[#1A130C] border border-[#8A6424] flex items-center justify-between text-[10px] font-pixel text-[#FFE29A]",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Installed: v", info.currentVersion] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Installée : v", info.currentVersion] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 						className: "text-[#8BF03B]",
-						children: ["New: v", info.remoteVersion]
+						children: ["Nouvelle : v", info.remoteVersion]
 					})]
+				}),
+				info.notes && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "px-2.5 py-1.5 bg-[#181411] border border-[#3E352D] text-[10px] text-[#E5DAC8] leading-snug",
+					children: info.notes
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-2.5 py-1.5 bg-[#112416] border border-[#34D399]/50 text-[10px] text-[#86EFAC] flex items-center gap-1.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Sauvegarde locale + Firebase Cloud sécurisée avant installation." })]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2 pt-1",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
+						disabled: isBackingUp,
 						onClick: onClose,
 						className: "game-btn btn-cream flex-1 h-9 text-[10px] font-pixel font-bold",
-						children: "LATER"
+						children: "PLUS TARD"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
+						disabled: isBackingUp,
 						onClick: onDownload,
-						className: "game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "UPDATE NOW" })]
+						className: "game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1 disabled:opacity-75",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isBackingUp ? "SAUVEGARDE..." : "METTRE À JOUR" })]
 					})]
 				})
 			]
@@ -60558,7 +60796,7 @@ function checkForApkUpdate() {
 					currentVersion,
 					remoteVersion: currentVersion,
 					apkUrl: "",
-					error: "Timeout checking updates"
+					error: "Timeout (7s) — vérifie ta connexion Internet."
 				});
 			}
 		}, 7e3);
@@ -60566,7 +60804,7 @@ function checkForApkUpdate() {
 			window.clearTimeout(timer);
 			resolve(info);
 		};
-		if (!win.__onNativeUpdateResult) win.__onNativeUpdateResult = (id, hasUpdate, versionName, apkUrl, error) => {
+		if (!win.__onNativeUpdateResult) win.__onNativeUpdateResult = (id, hasUpdate, versionName, apkUrl, error, notes) => {
 			const cb = win.__nativeUpdateCallbacks?.[id];
 			if (cb && win.__nativeUpdateCallbacks) {
 				delete win.__nativeUpdateCallbacks[id];
@@ -60575,6 +60813,7 @@ function checkForApkUpdate() {
 					currentVersion: getInstalledAppVersion(),
 					remoteVersion: versionName || currentVersion,
 					apkUrl: apkUrl || "",
+					notes: notes || void 0,
 					error: error || void 0
 				});
 			}
@@ -60589,15 +60828,43 @@ function launchApkUpdateDownload(apkUrl) {
 	return true;
 }
 async function triggerWebPwaUpdateCheck() {
-	if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return "unsupported";
-	const reg = await navigator.serviceWorker.getRegistration();
-	if (!reg) return "unsupported";
-	await reg.update();
-	if (reg.waiting || reg.installing) return "updated";
-	return "up_to_date";
+	if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return { status: "unsupported" };
+	try {
+		const reg = await navigator.serviceWorker.getRegistration();
+		if (!reg) return { status: "unsupported" };
+		await reg.update();
+		if (reg.waiting) {
+			reg.waiting.postMessage({ type: "SKIP_WAITING" });
+			return { status: "updated" };
+		}
+		if (reg.installing) {
+			await new Promise((resolve) => {
+				const sw = reg.installing;
+				const timeout = window.setTimeout(resolve, 4e3);
+				sw.addEventListener("statechange", () => {
+					if (sw.state === "installed" || sw.state === "activated" || sw.state === "redundant") {
+						window.clearTimeout(timeout);
+						resolve();
+					}
+				});
+			});
+			const refreshed = await navigator.serviceWorker.getRegistration();
+			if (refreshed?.waiting) {
+				refreshed.waiting.postMessage({ type: "SKIP_WAITING" });
+				return { status: "updated" };
+			}
+			return { status: "updated" };
+		}
+		return { status: "up_to_date" };
+	} catch (err) {
+		return {
+			status: "error",
+			detail: err instanceof Error ? err.message : "Network error"
+		};
+	}
 }
 // src/App.tsx
-var DEFAULT_ANDROID_AUTH_WEB_ORIGIN = "https://ais-pre-iqik22gpitrerwidms5ym2-198496768198.europe-west2.run.app";
+var DEFAULT_ANDROID_AUTH_WEB_ORIGIN = "https://crypto-empire-1.ai.studio".replace(/\/+$/, "");
 function getAndroidAuthUrl() {
 	if (typeof window !== "undefined") try {
 		const parsed = new URL(window.location.href);
@@ -60606,27 +60873,36 @@ function getAndroidAuthUrl() {
 	} catch {}
 	return `${DEFAULT_ANDROID_AUTH_WEB_ORIGIN}/?android_auth=1`;
 }
-function buildNativeAuthDeepLink(res) {
+function buildNativeAuthDeepLinks(res) {
 	const cred = GoogleAuthProvider.credentialFromResult(res);
 	const idToken = cred?.idToken || "";
 	const accessToken = cred?.accessToken || "";
 	if (!idToken && !accessToken) return null;
-	return `com.cryptoempire.tycoon://auth?id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
+	const query = `id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
+	return {
+		schemeLink: `com.cryptoempire.tycoon://auth?${query}`,
+		intentLink: `intent://auth?${query}#Intent;scheme=com.cryptoempire.tycoon;package=com.cryptoempire.tycoon;end`
+	};
+}
+function getAuthErrorCode(err) {
+	if (typeof err === "object" && err !== null && "code" in err) return String(err.code || "");
+	return "";
 }
 var AndroidOAuthHandoff = () => {
 	const [status, setStatus] = import_react$1.useState("idle");
 	const [errorMsg, setErrorMsg] = import_react$1.useState(null);
-	const [deepLink, setDeepLink] = import_react$1.useState(null);
+	const [deepLinks, setDeepLinks] = import_react$1.useState(null);
 	const finishWithResult = import_react$1.useCallback((res) => {
-		const link = buildNativeAuthDeepLink(res);
-		if (!link) {
+		const links = buildNativeAuthDeepLinks(res);
+		if (!links) {
 			setStatus("error");
-			setErrorMsg("Google did not return a sign-in token. Please try signing in again.");
+			setErrorMsg("Google n’a renvoyé aucun jeton de connexion. Réessaie.");
 			return;
 		}
-		setDeepLink(link);
+		setDeepLinks(links);
 		setStatus("done");
-		window.location.href = link;
+		const isAndroidUa = /android/i.test(navigator.userAgent || "");
+		window.location.href = isAndroidUa ? links.intentLink : links.schemeLink;
 	}, []);
 	import_react$1.useEffect(() => {
 		let active = true;
@@ -60634,8 +60910,9 @@ var AndroidOAuthHandoff = () => {
 			if (active && res) finishWithResult(res);
 		}).catch((err) => {
 			if (!active) return;
+			const code = getAuthErrorCode(err);
 			setStatus("error");
-			setErrorMsg(err instanceof Error ? err.message : "Redirect sign-in failed");
+			setErrorMsg(code ? `Erreur Firebase (${code}) : ${err instanceof Error ? err.message : "Échec de connexion"}` : err instanceof Error ? err.message : "Redirect sign-in failed");
 		});
 		return () => {
 			active = false;
@@ -60648,13 +60925,18 @@ var AndroidOAuthHandoff = () => {
 			const res = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
 			finishWithResult(res);
 		} catch (err) {
-			const code = typeof err === "object" && err !== null && "code" in err ? String(err.code || "") : "";
-			if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+			const code = getAuthErrorCode(err);
+			if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported") try {
 				await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+				return;
+			} catch (redirectErr) {
+				const rCode = getAuthErrorCode(redirectErr);
+				setStatus("error");
+				setErrorMsg(rCode ? `Erreur redirection (${rCode})` : redirectErr instanceof Error ? redirectErr.message : "Redirect failed");
 				return;
 			}
 			setStatus("error");
-			setErrorMsg(err instanceof Error ? err.message : "Google sign-in failed");
+			setErrorMsg(code ? `Erreur Firebase (${code}) : ${err instanceof Error ? err.message : "Connexion annulée"}` : err instanceof Error ? err.message : "Google sign-in failed");
 		}
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -60664,31 +60946,39 @@ var AndroidOAuthHandoff = () => {
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 					className: "text-lg font-bold text-white",
-					children: "Crypto Empire — Google Sign-In"
+					children: "Crypto Empire — Google Cloud"
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-xs text-slate-300 leading-relaxed",
-					children: "Sign in with Google here to securely send your verified session back to the Crypto Empire Android app."
+					children: "Connecte-toi avec Google pour synchroniser ta sauvegarde Firebase Cloud sur ton téléphone Android."
 				}),
-				deepLink ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				deepLinks ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "space-y-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "text-xs text-emerald-400 font-medium",
-						children: "Google Sign-In verified! Returning to Crypto Empire..."
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("a", {
-						href: deepLink,
-						className: "block w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold",
-						children: "Open Crypto Empire App"
-					})]
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-emerald-400 font-medium",
+							children: "Connexion vérifiée ! Retour vers Crypto Empire..."
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("a", {
+							href: deepLinks.intentLink,
+							className: "block w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold",
+							children: "Ouvrir l’application Crypto Empire"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("a", {
+							href: deepLinks.schemeLink,
+							className: "block w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium",
+							children: "Lien de secours (si le bouton ne s’ouvre pas)"
+						})
+					]
 				}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					disabled: status === "working",
 					onClick: () => void startGoogle(),
 					className: "w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold",
-					children: status === "working" ? "Connecting to Google..." : "Continue with Google"
+					children: status === "working" ? "Connexion à Google..." : "Continuer avec Google"
 				}),
 				errorMsg && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "text-xs text-rose-400 bg-rose-950/50 border border-rose-900 rounded p-2",
+					className: "text-xs text-rose-400 bg-rose-950/50 border border-rose-900 rounded p-2 break-words",
 					children: errorMsg
 				})
 			]
@@ -60730,6 +61020,13 @@ function App() {
 	});
 	const [tutorialStep, setTutorialStep] = import_react$1.useState(0);
 	const [apkUpdate, setApkUpdate] = import_react$1.useState(null);
+	const [isBackingUpForUpdate, setIsBackingUpForUpdate] = import_react$1.useState(false);
+	const [updateCheckState, setUpdateCheckState] = import_react$1.useState({
+		status: "idle",
+		checkedAtMs: null,
+		message: null,
+		updateInfo: null
+	});
 	const [user, setUser] = import_react$1.useState(null);
 	const [cloudStatus, setCloudStatus] = import_react$1.useState("CONNECTING...");
 	const [cloudWithdrawals, setCloudWithdrawals] = import_react$1.useState([]);
@@ -60812,11 +61109,12 @@ function App() {
 				await ensureUserProfile(u, stateRef.current.playerName);
 				const cloudState = await loadCloudSave(u.uid);
 				const local = stateRef.current;
-				const cloudIsAhead = Boolean(cloudState && (cloudState.lifetimeCoins > local.lifetimeCoins || cloudState.questIndex > local.questIndex || cloudState.satPoints > local.satPoints || cloudState.lifetimeSatEarned > local.lifetimeSatEarned));
+				const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
 				const activeState = cloudIsAhead && cloudState ? cloudState : local;
 				if (cloudIsAhead && cloudState) {
 					setState(cloudState);
 					gameRepository.save(cloudState, Date.now());
+					showToast("Sauvegarde Firebase restaurée !");
 				} else await saveToCloud(u.uid, local);
 				await syncLeaderboardEntry(u.uid, u.displayName || local.playerName, activeState);
 				try {
@@ -60841,17 +61139,29 @@ function App() {
 			if (res) showToast("Signed in — Firebase cloud save active");
 		}).catch(() => {});
 		window.__onNativeGoogleAuth = async (idToken, accessToken) => {
-			if (!idToken && !accessToken) return;
+			if (!idToken && !accessToken) return false;
+			setCloudStatus("VERIFYING GOOGLE...");
 			try {
 				await signInWithCredential(auth, GoogleAuthProvider.credential(idToken || null, accessToken || null));
 				showToast("Signed in with Google — Firebase cloud save active");
-			} catch {
-				showToast("Could not verify Google token — please try signing in again");
+				return true;
+			} catch (err) {
+				const code = getAuthErrorCode(err);
+				setCloudStatus(code ? `AUTH: ${code.replace("auth/", "")}` : "AUTH ERROR");
+				showToast(code ? `Google Auth error (${code}) — retry sign-in` : "Could not verify Google token — please try signing in again");
+				return false;
 			}
+		};
+		window.__onNativeGoogleAuthError = (code, message) => {
+			if (code === 12501) setCloudStatus("SIGN IN REQUIRED");
+			else if (code === 10) setCloudStatus("SHA-1 REQUIRED");
+			else setCloudStatus(`AUTH ERROR ${code}`);
+			showToast(message || `Google Sign-In error (${code})`);
 		};
 		window.AndroidNativeAuth?.consumePendingToken?.();
 		return () => {
 			delete window.__onNativeGoogleAuth;
+			delete window.__onNativeGoogleAuthError;
 		};
 	}, [isAndroidAuthMode, showToast]);
 	const cloudSyncTimerRef = import_react$1.useRef(null);
@@ -60860,7 +61170,18 @@ function App() {
 		if (!u || !u.emailVerified) return;
 		setCloudStatus("SYNCING...");
 		try {
-			await saveToCloud(u.uid, stateRef.current);
+			const saveRes = await saveToCloud(u.uid, stateRef.current);
+			if (!saveRes.saved && saveRes.reason === "cloud_newer") {
+				const cloudState = await loadCloudSave(u.uid);
+				if (cloudState) {
+					stateRef.current = cloudState;
+					setState(cloudState);
+					gameRepository.save(cloudState, Date.now());
+					setCloudStatus("FIREBASE SYNCED");
+					if (showMsg) showToast("Sauvegarde Cloud plus récente restaurée automatiquement");
+					return;
+				}
+			}
 			await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
 			lastCloudSyncRef.current = Date.now();
 			setCloudStatus("FIREBASE SYNCED");
@@ -60885,29 +61206,42 @@ function App() {
 		};
 	}, []);
 	const handleSignIn = import_react$1.useCallback(async () => {
-		if (window.AndroidNativeAuth?.isAvailable?.()) {
-			window.AndroidNativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
+		const nativeAuth = window.AndroidNativeAuth;
+		if (nativeAuth?.isNativeGoogleSignInAvailable?.() && nativeAuth.startNativeGoogleSignIn) {
+			setCloudStatus("GOOGLE LOGIN...");
+			nativeAuth.startNativeGoogleSignIn();
+			return;
+		}
+		if (nativeAuth?.isAvailable?.()) {
+			nativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
 			showToast("Complete Google Sign-In in your browser...");
 			return;
 		}
 		try {
 			await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
-			showToast("Signed in — cloud save active");
+			showToast("Signed in — Firebase cloud save active");
 		} catch (err) {
-			const code = typeof err === "object" && err !== null && "code" in err ? String(err.code || "") : "";
-			if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") try {
+			const code = getAuthErrorCode(err);
+			if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment" || code === "auth/web-storage-unsupported") try {
 				await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
 				return;
-			} catch {
-				showToast("Google Sign-In redirect failed");
+			} catch (redirectErr) {
+				const rCode = getAuthErrorCode(redirectErr);
+				showToast(rCode ? `Redirect failed (${rCode})` : "Google Sign-In redirect failed");
 				return;
 			}
-			if (code === "auth/unauthorized-domain") showToast("Domain not authorized in Firebase Auth settings");
-			else showToast("Sign-in cancelled or blocked");
+			if (code === "auth/unauthorized-domain") {
+				setCloudStatus("DOMAIN BLOCKED");
+				showToast("Domain not authorized in Firebase Auth settings");
+			} else {
+				setCloudStatus(code ? `AUTH: ${code.replace("auth/", "")}` : "SIGN IN REQUIRED");
+				showToast(code ? `Sign-in failed (${code})` : "Sign-in cancelled or blocked");
+			}
 		}
 	}, [showToast]);
 	const handleSignOut = import_react$1.useCallback(async () => {
 		try {
+			window.AndroidNativeAuth?.signOutNative?.();
 			await signOut(auth);
 			showToast("Signed out — local save kept");
 		} catch {
@@ -60995,21 +61329,95 @@ function App() {
 		setShowTutorial(true);
 		soundEngine.playClick();
 	}, []);
+	const handleStartUpdateDownload = import_react$1.useCallback(async (info) => {
+		setIsBackingUpForUpdate(true);
+		const now = Date.now();
+		gameRepository.save(stateRef.current, now);
+		const u = userRef.current;
+		if (u?.emailVerified) try {
+			await saveToCloud(u.uid, stateRef.current);
+			await backupCloudSave(u.uid, stateRef.current);
+			lastCloudSyncRef.current = now;
+			setCloudStatus("FIREBASE SYNCED");
+			showToast("Sauvegarde Cloud + locale sécurisée ! Lancement de la mise à jour...");
+		} catch {
+			showToast("Sauvegarde locale sécurisée. Lancement de la mise à jour...");
+		}
+		else showToast("Sauvegarde locale sécurisée. Lancement de la mise à jour...");
+		launchApkUpdateDownload(info.apkUrl);
+		setIsBackingUpForUpdate(false);
+		setApkUpdate(null);
+	}, [showToast]);
 	const handleCheckUpdates = import_react$1.useCallback(async () => {
+		const currentVersion = getInstalledAppVersion();
+		setUpdateCheckState({
+			status: "checking",
+			checkedAtMs: Date.now(),
+			message: isNativeAndroidUpdaterAvailable() ? "Interrogation de GitHub Releases..." : "Vérification du cache Web / PWA...",
+			updateInfo: null
+		});
 		if (isNativeAndroidUpdaterAvailable()) {
-			showToast("Checking GitHub Releases...");
 			const info = await checkForApkUpdate();
+			const checkedAtMs = Date.now();
 			if (info.hasUpdate) {
-				setShowSettings(false);
-				setApkUpdate(info);
-			} else if (info.error) showToast("Could not check updates right now");
-			else showToast(`Up to date (v${info.currentVersion})`);
+				setUpdateCheckState({
+					status: "update_available",
+					checkedAtMs,
+					message: `Nouvelle version v${info.remoteVersion} disponible (installée : v${info.currentVersion}).${info.notes ? ` — ${info.notes}` : ""}`,
+					updateInfo: info
+				});
+				showToast(`Mise à jour v${info.remoteVersion} prête !`);
+			} else if (info.error) {
+				setUpdateCheckState({
+					status: "error",
+					checkedAtMs,
+					message: `Vérification impossible : ${info.error}`,
+					updateInfo: null
+				});
+				showToast("Impossible de vérifier les mises à jour");
+			} else {
+				setUpdateCheckState({
+					status: "up_to_date",
+					checkedAtMs,
+					message: `Tout est à jour (v${info.currentVersion}).`,
+					updateInfo: null
+				});
+				showToast(`Déjà à jour (v${info.currentVersion})`);
+			}
 			return;
 		}
-		if (await triggerWebPwaUpdateCheck() === "updated") {
-			showToast("New version downloaded — reloading...");
+		const res = await triggerWebPwaUpdateCheck();
+		const checkedAtMs = Date.now();
+		if (res.status === "updated") {
+			setUpdateCheckState({
+				status: "up_to_date",
+				checkedAtMs,
+				message: "Nouvelle version téléchargée — rechargement imminent...",
+				updateInfo: null
+			});
+			showToast("Nouvelle version chargée — rechargement...");
 			window.setTimeout(() => window.location.reload(), 900);
-		} else showToast(`Latest web version active (v${getInstalledAppVersion()})`);
+		} else if (res.status === "error") setUpdateCheckState({
+			status: "error",
+			checkedAtMs,
+			message: `Erreur vérification Web : ${res.detail || "réseau indisponible"}.`,
+			updateInfo: null
+		});
+		else if (res.status === "unsupported") setUpdateCheckState({
+			status: "web_auto",
+			checkedAtMs,
+			message: `Version Web v${currentVersion} active — mise à jour automatique au rechargement de la page.`,
+			updateInfo: null
+		});
+		else {
+			setUpdateCheckState({
+				status: "up_to_date",
+				checkedAtMs,
+				message: `Dernière version Web active (v${currentVersion}).`,
+				updateInfo: null
+			});
+			showToast(`Version Web à jour (v${currentVersion})`);
+		}
 	}, [showToast]);
 	const handleStartGame = import_react$1.useCallback(() => {
 		document.body.dataset.state = "playing";
@@ -61282,11 +61690,21 @@ function App() {
 		setState(fresh);
 		setShowSettings(false);
 		setActiveTab("mine");
-		if (userRef.current?.emailVerified) {
-			pushCloudSync(false);
-			showToast("Local & Firebase cloud save reset");
-		} else showToast("Game save reset");
-	}, [pushCloudSync, showToast]);
+		const u = userRef.current;
+		if (u?.emailVerified) (async () => {
+			try {
+				await saveToCloud(u.uid, fresh, { allowOverwriteLower: true });
+				await syncLeaderboardEntry(u.uid, u.displayName || fresh.playerName, fresh);
+				lastCloudSyncRef.current = Date.now();
+				setCloudStatus("FIREBASE SYNCED");
+				showToast("Local & Firebase cloud save reset");
+			} catch (err) {
+				setCloudStatus(classifyFirestoreError(err));
+				showToast("Local reset done — cloud reset failed");
+			}
+		})();
+		else showToast("Game save reset");
+	}, [showToast]);
 	const handleExportBackup = import_react$1.useCallback(() => {
 		const json = gameRepository.exportJson(stateRef.current);
 		const blob = new Blob([json], { type: "application/json" });
@@ -61300,6 +61718,17 @@ function App() {
 		URL.revokeObjectURL(url);
 		showToast("Backup file downloaded");
 	}, [showToast]);
+	const handleImportBackup = import_react$1.useCallback((rawJson) => {
+		const res = gameRepository.importJson(rawJson);
+		if (!res.ok || !res.state) {
+			showToast(res.error || "Fichier de sauvegarde invalide");
+			return;
+		}
+		stateRef.current = res.state;
+		setState(res.state);
+		showToast("Sauvegarde restaurée avec succès !");
+		scheduleCloudSync(400);
+	}, [scheduleCloudSync, showToast]);
 	const handleClaimQuest = import_react$1.useCallback((doubled) => {
 		if (doubled) {
 			setPendingAd({
@@ -61439,7 +61868,7 @@ function App() {
 					toast && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						role: "status",
 						"aria-live": "polite",
-						className: "pointer-events-none fixed bottom-[68px] sm:bottom-[76px] left-1/2 -translate-x-1/2 z-40 px-3.5 py-2 max-w-[calc(100%-1.5rem)] bg-[#26201A] border-2 border-[#F5A623] text-[10px] sm:text-xs font-pixel font-bold text-[#FFE29A] shadow-lg text-center",
+						className: "pointer-events-none fixed bottom-[68px] sm:bottom-[76px] left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 max-w-[calc(100%-1.5rem)] bg-[#26201A] border-2 border-[#F5A623] text-[10px] sm:text-xs font-pixel font-bold text-[#FFE29A] shadow-lg text-center",
 						children: toast
 					})
 				]
@@ -61494,16 +61923,18 @@ function App() {
 				onSignOut: () => void handleSignOut(),
 				onSyncNow: () => void pushCloudSync(true),
 				onExportBackup: handleExportBackup,
+				onImportBackup: handleImportBackup,
 				onReplayTutorial: handleReplayTutorial,
 				appVersion: getInstalledAppVersion(),
-				onCheckUpdates: () => void handleCheckUpdates()
+				isNativeAndroid: isNativeAndroidUpdaterAvailable(),
+				updateCheckState,
+				onCheckUpdates: () => void handleCheckUpdates(),
+				onStartUpdateDownload: (info) => void handleStartUpdateDownload(info)
 			}),
 			apkUpdate && /* @__PURE__ */ import_jsx_runtime.jsx(UpdateAvailableModal, {
 				info: apkUpdate,
-				onDownload: () => {
-					launchApkUpdateDownload(apkUpdate.apkUrl);
-					setApkUpdate(null);
-				},
+				isBackingUp: isBackingUpForUpdate,
+				onDownload: () => void handleStartUpdateDownload(apkUpdate),
 				onClose: () => setApkUpdate(null)
 			}),
 			showStats && /* @__PURE__ */ import_jsx_runtime.jsx(StatsModal, {

@@ -15,6 +15,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Tv,
+  Upload,
   Wallet,
   X,
 } from 'lucide-react';
@@ -31,7 +32,7 @@ import { FLOORS } from '../game/data';
 import { formatDuration, formatNumber, formatRate } from '../game/format';
 import { LANGUAGE_LABELS, type SupportedLanguage, t } from '../game/i18n';
 import type { GameState, OfflineEarningsReport, RuntimeConfig } from '../game/types';
-import type { ApkUpdateInfo } from '../game/updater';
+import type { ApkUpdateInfo, UpdateCheckState } from '../game/updater';
 import { CoinIcon } from './CryptoIcons';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -262,9 +263,13 @@ export const SettingsModal: React.FC<{
   onSignOut: () => void;
   onSyncNow: () => void;
   onExportBackup: () => void;
+  onImportBackup: (rawJson: string) => void;
   onReplayTutorial: () => void;
   appVersion: string;
+  isNativeAndroid: boolean;
+  updateCheckState: UpdateCheckState;
   onCheckUpdates: () => void;
+  onStartUpdateDownload: (info: ApkUpdateInfo) => void;
 }> = ({
   state,
   userEmail,
@@ -276,12 +281,17 @@ export const SettingsModal: React.FC<{
   onSignOut,
   onSyncNow,
   onExportBackup,
+  onImportBackup,
   onReplayTutorial,
   appVersion,
+  isNativeAndroid,
+  updateCheckState,
   onCheckUpdates,
+  onStartUpdateDownload,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [adDiag, setAdDiag] = useState<string | null>(() => getNativeAdDiagnostic());
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const lang = state.settings.language || 'auto';
   const themeGemPrices: Record<'industrial' | 'obsidian' | 'brass', number> = {
     industrial: 0,
@@ -442,21 +452,77 @@ export const SettingsModal: React.FC<{
             )}
           </div>
 
-          <div className="pt-2 border-t border-[#3A322B] space-y-2">
+          <div className="pt-2 border-t border-[#3A322B] space-y-2.5">
             <PWAInstallButton className="w-full" />
 
-            <button
-              type="button"
-              data-testid="check-updates-button"
-              onClick={onCheckUpdates}
-              className="game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-between px-3 gap-1.5"
-            >
-              <span className="flex items-center gap-1.5">
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>{t(lang, 'check_updates')}</span>
-              </span>
-              <span className="text-[9px] opacity-85">v{appVersion}</span>
-            </button>
+            <div className="p-2.5 bg-[#181411] border border-[#3E352D] space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-pixel">
+                <span className="text-[#B8AC99]">
+                  {isNativeAndroid ? 'ANDROID APK' : 'WEB / PWA'} · v{appVersion}
+                </span>
+                {updateCheckState.checkedAtMs && (
+                  <span className="text-[#8E8172]">
+                    {new Date(updateCheckState.checkedAtMs).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                data-testid="check-updates-button"
+                disabled={updateCheckState.status === 'checking'}
+                onClick={onCheckUpdates}
+                className="game-btn btn-sky w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 disabled:opacity-70"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    updateCheckState.status === 'checking' ? 'animate-spin' : ''
+                  }`}
+                />
+                <span>
+                  {updateCheckState.status === 'checking'
+                    ? t(lang, 'check_updates_checking')
+                    : t(lang, 'check_updates')}
+                </span>
+              </button>
+
+              {updateCheckState.message && (
+                <div
+                  className={`text-[11px] leading-snug px-2 py-1.5 rounded border ${
+                    updateCheckState.status === 'update_available'
+                      ? 'bg-[#122616] border-[#34D399]/60 text-[#86EFAC]'
+                      : updateCheckState.status === 'up_to_date'
+                      ? 'bg-[#152019] border-[#2E593D] text-[#A7F3D0]'
+                      : updateCheckState.status === 'error'
+                      ? 'bg-[#2B1515] border-[#DC2626]/60 text-[#FCA5A5]'
+                      : 'bg-[#161E29] border-[#33465C] text-[#BAE6FD]'
+                  }`}
+                >
+                  {updateCheckState.message}
+                </div>
+              )}
+
+              {updateCheckState.status === 'update_available' && updateCheckState.updateInfo && (
+                <button
+                  type="button"
+                  onClick={() => onStartUpdateDownload(updateCheckState.updateInfo!)}
+                  className="game-btn btn-lime w-full h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>
+                    {t(lang, 'update_install_now')} (v{updateCheckState.updateInfo.remoteVersion})
+                  </span>
+                </button>
+              )}
+
+              <div className="text-[10px] text-[#9E9283] flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-[#8BF03B] shrink-0" />
+                <span>{t(lang, 'save_protected_hint')}</span>
+              </div>
+            </div>
 
             {adDiag && (
               <div className="p-2 bg-[#181411] border border-[#3E352D] space-y-1.5 text-[10px] font-mono-num text-[#BAE6FD] break-words">
@@ -484,15 +550,44 @@ export const SettingsModal: React.FC<{
               <span>{t(lang, 'replay_tutorial')}</span>
             </button>
 
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={onExportBackup}
-                className="game-btn px-3 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>{t(lang, 'export_save')}</span>
-              </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === 'string') {
+                    onImportBackup(reader.result);
+                  }
+                };
+                reader.readAsText(file);
+              }}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={onExportBackup}
+                  className="game-btn px-2.5 h-8 rounded bg-[#2D2620] hover:bg-[#3A312A] border border-[#4A4035] text-xs font-semibold text-[#FFE29A] flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{t(lang, 'export_save')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="game-btn px-2.5 h-8 rounded bg-[#222B35] hover:bg-[#2D3947] border border-[#3E4F61] text-xs font-semibold text-[#BAE6FD] flex items-center gap-1"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{t(lang, 'import_save')}</span>
+                </button>
+              </div>
 
               {!confirmReset ? (
                 <button
@@ -961,9 +1056,10 @@ export const CashOutModal: React.FC<{
 /* ---------------- APK UPDATE MODAL ---------------- */
 export const UpdateAvailableModal: React.FC<{
   info: ApkUpdateInfo;
+  isBackingUp?: boolean;
   onDownload: () => void;
   onClose: () => void;
-}> = ({ info, onDownload, onClose }) => {
+}> = ({ info, isBackingUp = false, onDownload, onClose }) => {
   return (
     <div
       className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
@@ -975,7 +1071,7 @@ export const UpdateAvailableModal: React.FC<{
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <RefreshCw className="w-4 h-4 text-[#8BF03B]" />
-            <h2 className="font-display text-sm text-[#FFE29A]">UPDATE READY</h2>
+            <h2 className="font-display text-sm text-[#FFE29A]">MISE À JOUR PRÊTE</h2>
           </div>
           <button
             type="button"
@@ -988,29 +1084,42 @@ export const UpdateAvailableModal: React.FC<{
         </div>
 
         <p className="text-xs font-pixel text-[#FFF9E6] leading-relaxed">
-          A newer Crypto Empire version is available (v{info.remoteVersion}). Your saved empire and SAT balance stay safe when you update.
+          Une nouvelle version de Crypto Empire (v{info.remoteVersion}) est disponible. Ta partie et tes SAT sont sauvegardés avant le téléchargement.
         </p>
 
         <div className="px-3 py-2 bg-[#1A130C] border border-[#8A6424] flex items-center justify-between text-[10px] font-pixel text-[#FFE29A]">
-          <span>Installed: v{info.currentVersion}</span>
-          <span className="text-[#8BF03B]">New: v{info.remoteVersion}</span>
+          <span>Installée : v{info.currentVersion}</span>
+          <span className="text-[#8BF03B]">Nouvelle : v{info.remoteVersion}</span>
+        </div>
+
+        {info.notes && (
+          <div className="px-2.5 py-1.5 bg-[#181411] border border-[#3E352D] text-[10px] text-[#E5DAC8] leading-snug">
+            {info.notes}
+          </div>
+        )}
+
+        <div className="px-2.5 py-1.5 bg-[#112416] border border-[#34D399]/50 text-[10px] text-[#86EFAC] flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>Sauvegarde locale + Firebase Cloud sécurisée avant installation.</span>
         </div>
 
         <div className="flex items-center gap-2 pt-1">
           <button
             type="button"
+            disabled={isBackingUp}
             onClick={onClose}
             className="game-btn btn-cream flex-1 h-9 text-[10px] font-pixel font-bold"
           >
-            LATER
+            PLUS TARD
           </button>
           <button
             type="button"
+            disabled={isBackingUp}
             onClick={onDownload}
-            className="game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1"
+            className="game-btn btn-lime flex-1 h-9 text-[10px] font-pixel font-bold flex items-center justify-center gap-1 disabled:opacity-75"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>UPDATE NOW</span>
+            <span>{isBackingUp ? 'SAUVEGARDE...' : 'METTRE À JOUR'}</span>
           </button>
         </div>
       </div>

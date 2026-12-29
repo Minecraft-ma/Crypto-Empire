@@ -20,6 +20,7 @@ import {
 } from './game/admob';
 import { soundEngine } from './game/audio';
 import {
+  backupCloudSave,
   classifyFirestoreError,
   createCloudWithdrawalRequest,
   ensureUserProfile,
@@ -54,6 +55,7 @@ import {
   promoteWorker,
   recruitWorker,
   requestSatWithdrawal,
+  shouldPreferCloudSave,
   startResearch,
   unlockFloor,
   upgradeFloor,
@@ -88,6 +90,7 @@ import {
   launchApkUpdateDownload,
   triggerWebPwaUpdateCheck,
   type ApkUpdateInfo,
+  type UpdateCheckState,
 } from './game/updater';
 
 interface PendingAd {
@@ -100,15 +103,21 @@ declare global {
   interface Window {
     AndroidNativeAuth?: {
       isAvailable?: () => boolean;
+      isNativeGoogleSignInAvailable?: () => boolean;
+      startNativeGoogleSignIn?: () => void;
+      signOutNative?: () => void;
       openBrowserSignIn?: (authUrl: string) => void;
       consumePendingToken?: () => void;
     };
-    __onNativeGoogleAuth?: (idToken: string, accessToken: string) => void;
+    __onNativeGoogleAuth?: (idToken: string, accessToken: string) => Promise<boolean> | void;
+    __onNativeGoogleAuthError?: (code: number, message: string) => void;
   }
 }
 
-const DEFAULT_ANDROID_AUTH_WEB_ORIGIN =
-  'https://ais-pre-iqik22gpitrerwidms5ym2-198496768198.europe-west2.run.app';
+const DEFAULT_ANDROID_AUTH_WEB_ORIGIN = (
+  (import.meta.env.VITE_ANDROID_AUTH_URL as string | undefined)?.trim() ||
+  'https://crypto-empire-1.ai.studio'
+).replace(/\/+$/, '');
 
 function getAndroidAuthUrl(): string {
   if (typeof window !== 'undefined') {
@@ -131,29 +140,41 @@ function getAndroidAuthUrl(): string {
   return `${DEFAULT_ANDROID_AUTH_WEB_ORIGIN}/?android_auth=1`;
 }
 
-function buildNativeAuthDeepLink(res: UserCredential): string | null {
+function buildNativeAuthDeepLinks(res: UserCredential): { schemeLink: string; intentLink: string } | null {
   const cred = GoogleAuthProvider.credentialFromResult(res);
   const idToken = cred?.idToken || '';
   const accessToken = cred?.accessToken || '';
   if (!idToken && !accessToken) return null;
-  return `com.cryptoempire.tycoon://auth?id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
+  const query = `id_token=${encodeURIComponent(idToken)}&access_token=${encodeURIComponent(accessToken)}`;
+  return {
+    schemeLink: `com.cryptoempire.tycoon://auth?${query}`,
+    intentLink: `intent://auth?${query}#Intent;scheme=com.cryptoempire.tycoon;package=com.cryptoempire.tycoon;end`,
+  };
+}
+
+function getAuthErrorCode(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    return String((err as { code?: unknown }).code || '');
+  }
+  return '';
 }
 
 const AndroidOAuthHandoff: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [deepLink, setDeepLink] = useState<string | null>(null);
+  const [deepLinks, setDeepLinks] = useState<{ schemeLink: string; intentLink: string } | null>(null);
 
   const finishWithResult = useCallback((res: UserCredential) => {
-    const link = buildNativeAuthDeepLink(res);
-    if (!link) {
+    const links = buildNativeAuthDeepLinks(res);
+    if (!links) {
       setStatus('error');
-      setErrorMsg('Google did not return a sign-in token. Please try signing in again.');
+      setErrorMsg('Google n’a renvoyé aucun jeton de connexion. Réessaie.');
       return;
     }
-    setDeepLink(link);
+    setDeepLinks(links);
     setStatus('done');
-    window.location.href = link;
+    const isAndroidUa = /android/i.test(navigator.userAgent || '');
+    window.location.href = isAndroidUa ? links.intentLink : links.schemeLink;
   }, []);
 
   useEffect(() => {
@@ -166,8 +187,15 @@ const AndroidOAuthHandoff: React.FC = () => {
       })
       .catch((err: unknown) => {
         if (!active) return;
+        const code = getAuthErrorCode(err);
         setStatus('error');
-        setErrorMsg(err instanceof Error ? err.message : 'Redirect sign-in failed');
+        setErrorMsg(
+          code
+            ? `Erreur Firebase (${code}) : ${err instanceof Error ? err.message : 'Échec de connexion'}`
+            : err instanceof Error
+            ? err.message
+            : 'Redirect sign-in failed'
+        );
       });
     return () => {
       active = false;
@@ -181,37 +209,63 @@ const AndroidOAuthHandoff: React.FC = () => {
       const res = await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
       finishWithResult(res);
     } catch (err: unknown) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-        await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
-        return;
+      const code = getAuthErrorCode(err);
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/web-storage-unsupported'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
+          return;
+        } catch (redirectErr: unknown) {
+          const rCode = getAuthErrorCode(redirectErr);
+          setStatus('error');
+          setErrorMsg(
+            rCode
+              ? `Erreur redirection (${rCode})`
+              : redirectErr instanceof Error
+              ? redirectErr.message
+              : 'Redirect failed'
+          );
+          return;
+        }
       }
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : 'Google sign-in failed');
+      setErrorMsg(
+        code
+          ? `Erreur Firebase (${code}) : ${err instanceof Error ? err.message : 'Connexion annulée'}`
+          : err instanceof Error
+          ? err.message
+          : 'Google sign-in failed'
+      );
     }
   };
 
   return (
     <div className="w-full h-full bg-[#0B1220] text-[#F1F5F9] flex items-center justify-center p-5 font-sans">
       <div className="w-full max-w-sm rounded-xl bg-[#0F172A] border border-[#1E293B] p-6 space-y-4 shadow-2xl text-center">
-        <h1 className="text-lg font-bold text-white">Crypto Empire — Google Sign-In</h1>
+        <h1 className="text-lg font-bold text-white">Crypto Empire — Google Cloud</h1>
         <p className="text-xs text-slate-300 leading-relaxed">
-          Sign in with Google here to securely send your verified session back to the Crypto Empire Android app.
+          Connecte-toi avec Google pour synchroniser ta sauvegarde Firebase Cloud sur ton téléphone Android.
         </p>
 
-        {deepLink ? (
+        {deepLinks ? (
           <div className="space-y-3">
             <div className="text-xs text-emerald-400 font-medium">
-              Google Sign-In verified! Returning to Crypto Empire...
+              Connexion vérifiée ! Retour vers Crypto Empire...
             </div>
             <a
-              href={deepLink}
+              href={deepLinks.intentLink}
               className="block w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold"
             >
-              Open Crypto Empire App
+              Ouvrir l’application Crypto Empire
+            </a>
+            <a
+              href={deepLinks.schemeLink}
+              className="block w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium"
+            >
+              Lien de secours (si le bouton ne s’ouvre pas)
             </a>
           </div>
         ) : (
@@ -221,12 +275,12 @@ const AndroidOAuthHandoff: React.FC = () => {
             onClick={() => void startGoogle()}
             className="w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
           >
-            {status === 'working' ? 'Connecting to Google...' : 'Continue with Google'}
+            {status === 'working' ? 'Connexion à Google...' : 'Continuer avec Google'}
           </button>
         )}
 
         {errorMsg && (
-          <div className="text-xs text-rose-400 bg-rose-950/50 border border-rose-900 rounded p-2">
+          <div className="text-xs text-rose-400 bg-rose-950/50 border border-rose-900 rounded p-2 break-words">
             {errorMsg}
           </div>
         )}
@@ -273,6 +327,13 @@ export default function App() {
   });
   const [tutorialStep, setTutorialStep] = useState(0);
   const [apkUpdate, setApkUpdate] = useState<ApkUpdateInfo | null>(null);
+  const [isBackingUpForUpdate, setIsBackingUpForUpdate] = useState(false);
+  const [updateCheckState, setUpdateCheckState] = useState<UpdateCheckState>({
+    status: 'idle',
+    checkedAtMs: null,
+    message: null,
+    updateInfo: null,
+  });
   const [user, setUser] = useState<User | null>(null);
   const [cloudStatus, setCloudStatus] = useState<string>('CONNECTING...');
   const [cloudWithdrawals, setCloudWithdrawals] = useState<CloudWithdrawalDoc[]>([]);
@@ -394,17 +455,12 @@ export default function App() {
         await ensureUserProfile(u, stateRef.current.playerName);
         const cloudState = await loadCloudSave(u.uid);
         const local = stateRef.current;
-        const cloudIsAhead = Boolean(
-          cloudState &&
-            (cloudState.lifetimeCoins > local.lifetimeCoins ||
-              cloudState.questIndex > local.questIndex ||
-              cloudState.satPoints > local.satPoints ||
-              cloudState.lifetimeSatEarned > local.lifetimeSatEarned)
-        );
+        const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
         const activeState = cloudIsAhead && cloudState ? cloudState : local;
         if (cloudIsAhead && cloudState) {
           setState(cloudState);
           gameRepository.save(cloudState, Date.now());
+          showToast('Sauvegarde Firebase restaurée !');
         } else {
           await saveToCloud(u.uid, local);
         }
@@ -444,19 +500,40 @@ export default function App() {
       });
 
     window.__onNativeGoogleAuth = async (idToken: string, accessToken: string) => {
-      if (!idToken && !accessToken) return;
+      if (!idToken && !accessToken) return false;
+      setCloudStatus('VERIFYING GOOGLE...');
       try {
         const cred = GoogleAuthProvider.credential(idToken || null, accessToken || null);
         await signInWithCredential(auth, cred);
         showToast('Signed in with Google — Firebase cloud save active');
-      } catch {
-        showToast('Could not verify Google token — please try signing in again');
+        return true;
+      } catch (err: unknown) {
+        const code = getAuthErrorCode(err);
+        setCloudStatus(code ? `AUTH: ${code.replace('auth/', '')}` : 'AUTH ERROR');
+        showToast(
+          code
+            ? `Google Auth error (${code}) — retry sign-in`
+            : 'Could not verify Google token — please try signing in again'
+        );
+        return false;
       }
+    };
+
+    window.__onNativeGoogleAuthError = (code: number, message: string) => {
+      if (code === 12501) {
+        setCloudStatus('SIGN IN REQUIRED');
+      } else if (code === 10) {
+        setCloudStatus('SHA-1 REQUIRED');
+      } else {
+        setCloudStatus(`AUTH ERROR ${code}`);
+      }
+      showToast(message || `Google Sign-In error (${code})`);
     };
 
     window.AndroidNativeAuth?.consumePendingToken?.();
     return () => {
       delete window.__onNativeGoogleAuth;
+      delete window.__onNativeGoogleAuthError;
     };
   }, [isAndroidAuthMode, showToast]);
 
@@ -466,7 +543,18 @@ export default function App() {
     if (!u || !u.emailVerified) return;
     setCloudStatus('SYNCING...');
     try {
-      await saveToCloud(u.uid, stateRef.current);
+      const saveRes = await saveToCloud(u.uid, stateRef.current);
+      if (!saveRes.saved && saveRes.reason === 'cloud_newer') {
+        const cloudState = await loadCloudSave(u.uid);
+        if (cloudState) {
+          stateRef.current = cloudState;
+          setState(cloudState);
+          gameRepository.save(cloudState, Date.now());
+          setCloudStatus('FIREBASE SYNCED');
+          if (showMsg) showToast('Sauvegarde Cloud plus récente restaurée automatiquement');
+          return;
+        }
+      }
       await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
       lastCloudSyncRef.current = Date.now();
       setCloudStatus('FIREBASE SYNCED');
@@ -497,38 +585,49 @@ export default function App() {
   }, []);
 
   const handleSignIn = useCallback(async () => {
-    if (window.AndroidNativeAuth?.isAvailable?.()) {
-      window.AndroidNativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
+    const nativeAuth = window.AndroidNativeAuth;
+    if (nativeAuth?.isNativeGoogleSignInAvailable?.() && nativeAuth.startNativeGoogleSignIn) {
+      setCloudStatus('GOOGLE LOGIN...');
+      nativeAuth.startNativeGoogleSignIn();
+      return;
+    }
+    if (nativeAuth?.isAvailable?.()) {
+      nativeAuth.openBrowserSignIn?.(getAndroidAuthUrl());
       showToast('Complete Google Sign-In in your browser...');
       return;
     }
     try {
       await signInWithPopup(auth, googleProvider, browserPopupRedirectResolver);
-      showToast('Signed in — cloud save active');
+      showToast('Signed in — Firebase cloud save active');
     } catch (err: unknown) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      const code = getAuthErrorCode(err);
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/web-storage-unsupported'
+      ) {
         try {
           await signInWithRedirect(auth, googleProvider, browserPopupRedirectResolver);
           return;
-        } catch {
-          showToast('Google Sign-In redirect failed');
+        } catch (redirectErr: unknown) {
+          const rCode = getAuthErrorCode(redirectErr);
+          showToast(rCode ? `Redirect failed (${rCode})` : 'Google Sign-In redirect failed');
           return;
         }
       }
       if (code === 'auth/unauthorized-domain') {
+        setCloudStatus('DOMAIN BLOCKED');
         showToast('Domain not authorized in Firebase Auth settings');
       } else {
-        showToast('Sign-in cancelled or blocked');
+        setCloudStatus(code ? `AUTH: ${code.replace('auth/', '')}` : 'SIGN IN REQUIRED');
+        showToast(code ? `Sign-in failed (${code})` : 'Sign-in cancelled or blocked');
       }
     }
   }, [showToast]);
 
   const handleSignOut = useCallback(async () => {
     try {
+      window.AndroidNativeAuth?.signOutNative?.();
       await signOut(auth);
       showToast('Signed out — local save kept');
     } catch {
@@ -639,26 +738,107 @@ export default function App() {
     soundEngine.playClick();
   }, []);
 
-  const handleCheckUpdates = useCallback(async () => {
-    if (isNativeAndroidUpdaterAvailable()) {
-      showToast('Checking GitHub Releases...');
-      const info = await checkForApkUpdate();
-      if (info.hasUpdate) {
-        setShowSettings(false);
-        setApkUpdate(info);
-      } else if (info.error) {
-        showToast('Could not check updates right now');
+  const handleStartUpdateDownload = useCallback(
+    async (info: ApkUpdateInfo) => {
+      setIsBackingUpForUpdate(true);
+      const now = Date.now();
+      gameRepository.save(stateRef.current, now);
+      const u = userRef.current;
+      if (u?.emailVerified) {
+        try {
+          await saveToCloud(u.uid, stateRef.current);
+          await backupCloudSave(u.uid, stateRef.current);
+          lastCloudSyncRef.current = now;
+          setCloudStatus('FIREBASE SYNCED');
+          showToast('Sauvegarde Cloud + locale sécurisée ! Lancement de la mise à jour...');
+        } catch {
+          showToast('Sauvegarde locale sécurisée. Lancement de la mise à jour...');
+        }
       } else {
-        showToast(`Up to date (v${info.currentVersion})`);
+        showToast('Sauvegarde locale sécurisée. Lancement de la mise à jour...');
+      }
+      launchApkUpdateDownload(info.apkUrl);
+      setIsBackingUpForUpdate(false);
+      setApkUpdate(null);
+    },
+    [showToast]
+  );
+
+  const handleCheckUpdates = useCallback(async () => {
+    const currentVersion = getInstalledAppVersion();
+    setUpdateCheckState({
+      status: 'checking',
+      checkedAtMs: Date.now(),
+      message: isNativeAndroidUpdaterAvailable()
+        ? 'Interrogation de GitHub Releases...'
+        : 'Vérification du cache Web / PWA...',
+      updateInfo: null,
+    });
+
+    if (isNativeAndroidUpdaterAvailable()) {
+      const info = await checkForApkUpdate();
+      const checkedAtMs = Date.now();
+      if (info.hasUpdate) {
+        setUpdateCheckState({
+          status: 'update_available',
+          checkedAtMs,
+          message: `Nouvelle version v${info.remoteVersion} disponible (installée : v${info.currentVersion}).${info.notes ? ` — ${info.notes}` : ''}`,
+          updateInfo: info,
+        });
+        showToast(`Mise à jour v${info.remoteVersion} prête !`);
+      } else if (info.error) {
+        setUpdateCheckState({
+          status: 'error',
+          checkedAtMs,
+          message: `Vérification impossible : ${info.error}`,
+          updateInfo: null,
+        });
+        showToast('Impossible de vérifier les mises à jour');
+      } else {
+        setUpdateCheckState({
+          status: 'up_to_date',
+          checkedAtMs,
+          message: `Tout est à jour (v${info.currentVersion}).`,
+          updateInfo: null,
+        });
+        showToast(`Déjà à jour (v${info.currentVersion})`);
       }
       return;
     }
-    const status = await triggerWebPwaUpdateCheck();
-    if (status === 'updated') {
-      showToast('New version downloaded — reloading...');
+
+    const res = await triggerWebPwaUpdateCheck();
+    const checkedAtMs = Date.now();
+    if (res.status === 'updated') {
+      setUpdateCheckState({
+        status: 'up_to_date',
+        checkedAtMs,
+        message: 'Nouvelle version téléchargée — rechargement imminent...',
+        updateInfo: null,
+      });
+      showToast('Nouvelle version chargée — rechargement...');
       window.setTimeout(() => window.location.reload(), 900);
+    } else if (res.status === 'error') {
+      setUpdateCheckState({
+        status: 'error',
+        checkedAtMs,
+        message: `Erreur vérification Web : ${res.detail || 'réseau indisponible'}.`,
+        updateInfo: null,
+      });
+    } else if (res.status === 'unsupported') {
+      setUpdateCheckState({
+        status: 'web_auto',
+        checkedAtMs,
+        message: `Version Web v${currentVersion} active — mise à jour automatique au rechargement de la page.`,
+        updateInfo: null,
+      });
     } else {
-      showToast(`Latest web version active (v${getInstalledAppVersion()})`);
+      setUpdateCheckState({
+        status: 'up_to_date',
+        checkedAtMs,
+        message: `Dernière version Web active (v${currentVersion}).`,
+        updateInfo: null,
+      });
+      showToast(`Version Web à jour (v${currentVersion})`);
     }
   }, [showToast]);
 
@@ -975,13 +1155,24 @@ export default function App() {
     setState(fresh);
     setShowSettings(false);
     setActiveTab('mine');
-    if (userRef.current?.emailVerified) {
-      void pushCloudSync(false);
-      showToast('Local & Firebase cloud save reset');
+    const u = userRef.current;
+    if (u?.emailVerified) {
+      void (async () => {
+        try {
+          await saveToCloud(u.uid, fresh, { allowOverwriteLower: true });
+          await syncLeaderboardEntry(u.uid, u.displayName || fresh.playerName, fresh);
+          lastCloudSyncRef.current = Date.now();
+          setCloudStatus('FIREBASE SYNCED');
+          showToast('Local & Firebase cloud save reset');
+        } catch (err) {
+          setCloudStatus(classifyFirestoreError(err));
+          showToast('Local reset done — cloud reset failed');
+        }
+      })();
     } else {
       showToast('Game save reset');
     }
-  }, [pushCloudSync, showToast]);
+  }, [showToast]);
 
   const handleExportBackup = useCallback(() => {
     const json = gameRepository.exportJson(stateRef.current);
@@ -996,6 +1187,21 @@ export default function App() {
     URL.revokeObjectURL(url);
     showToast('Backup file downloaded');
   }, [showToast]);
+
+  const handleImportBackup = useCallback(
+    (rawJson: string) => {
+      const res = gameRepository.importJson(rawJson);
+      if (!res.ok || !res.state) {
+        showToast(res.error || 'Fichier de sauvegarde invalide');
+        return;
+      }
+      stateRef.current = res.state;
+      setState(res.state);
+      showToast('Sauvegarde restaurée avec succès !');
+      scheduleCloudSync(400);
+    },
+    [scheduleCloudSync, showToast]
+  );
 
   const handleClaimQuest = useCallback(
     (doubled: boolean) => {
@@ -1193,7 +1399,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none fixed bottom-[68px] sm:bottom-[76px] left-1/2 -translate-x-1/2 z-40 px-3.5 py-2 max-w-[calc(100%-1.5rem)] bg-[#26201A] border-2 border-[#F5A623] text-[10px] sm:text-xs font-pixel font-bold text-[#FFE29A] shadow-lg text-center"
+            className="pointer-events-none fixed bottom-[68px] sm:bottom-[76px] left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 max-w-[calc(100%-1.5rem)] bg-[#26201A] border-2 border-[#F5A623] text-[10px] sm:text-xs font-pixel font-bold text-[#FFE29A] shadow-lg text-center"
           >
             {toast}
           </div>
@@ -1254,19 +1460,21 @@ export default function App() {
           onSignOut={() => void handleSignOut()}
           onSyncNow={() => void pushCloudSync(true)}
           onExportBackup={handleExportBackup}
+          onImportBackup={handleImportBackup}
           onReplayTutorial={handleReplayTutorial}
           appVersion={getInstalledAppVersion()}
+          isNativeAndroid={isNativeAndroidUpdaterAvailable()}
+          updateCheckState={updateCheckState}
           onCheckUpdates={() => void handleCheckUpdates()}
+          onStartUpdateDownload={(info) => void handleStartUpdateDownload(info)}
         />
       )}
 
       {apkUpdate && (
         <UpdateAvailableModal
           info={apkUpdate}
-          onDownload={() => {
-            launchApkUpdateDownload(apkUpdate.apkUrl);
-            setApkUpdate(null);
-          }}
+          isBackingUp={isBackingUpForUpdate}
+          onDownload={() => void handleStartUpdateDownload(apkUpdate)}
           onClose={() => setApkUpdate(null)}
         />
       )}

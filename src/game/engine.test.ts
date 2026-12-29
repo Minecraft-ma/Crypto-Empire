@@ -19,8 +19,10 @@ import {
   getUpgradeCostForLevels,
   grantAdMobReward,
   performPrestigeReset,
+  recoverCloudState,
   recruitWorker,
   requestSatWithdrawal,
+  shouldPreferCloudSave,
   startResearch,
   finishResearchInstantly,
   tickCryptoMarket,
@@ -453,4 +455,38 @@ test('SAT quests scale harder across cycles, unlocked floors, and prestige count
   // Verify Lab research quest never soft-locks when only 1 node remains
   const nearMaxLab = { ...midGame, questIndex: 5 + laterIdxOffset, questBaseResearch: 15 };
   assert.ok(getActiveQuest(nearMaxLab).target >= 1);
+});
+
+test('recoverCloudState migrates cloud saves safely even when checksum drifts after an update', () => {
+  const s = createInitialState(1000);
+  s.coins = 12_500;
+  s.lifetimeCoins = 42_000;
+  s.satPoints = 35;
+  s.lifetimeSatEarned = 35;
+  s.floors[2] = { ...s.floors[2], unlocked: true, level: 4 };
+
+  const recovered = recoverCloudState(s, 'old-checksum-from-previous-version');
+  assert.ok(recovered !== null);
+  assert.equal(recovered.migrated, true);
+  assert.equal(recovered.state.coins, 12_500);
+  assert.equal(recovered.state.lifetimeCoins, 42_000);
+  assert.equal(recovered.state.satPoints, 35);
+  assert.equal(recovered.state.floors[2].unlocked, true);
+
+  // Reject invalid/negative balances
+  assert.equal(recoverCloudState({ ...s, coins: -50 }, 'bad'), null);
+});
+
+test('shouldPreferCloudSave protects veteran cloud saves from being wiped by fresh installs', () => {
+  const fresh = createInitialState(2000);
+  const veteran = createInitialState(1000);
+  veteran.lifetimeCoins = 500_000;
+  veteran.satPoints = 120;
+  veteran.lifetimeSatEarned = 120;
+  veteran.questIndex = 12;
+  veteran.stats.totalPrestigeCount = 1;
+  veteran.empireTokens = 5;
+
+  assert.equal(shouldPreferCloudSave(fresh, veteran), true);
+  assert.equal(shouldPreferCloudSave(veteran, fresh), false);
 });

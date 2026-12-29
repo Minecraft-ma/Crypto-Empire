@@ -53,17 +53,49 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Configure persistent Android signing keystore (if secret set)
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/release.keystore
+            echo "has_keystore=true" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=/tmp/release.keystore" >> "$GITHUB_ENV"
+            echo "Using persistent signing keystore (updates keep local data & SHA-1 stays fixed)."
+          else
+            echo "has_keystore=false" >> "$GITHUB_OUTPUT"
+            echo "WARNING: ANDROID_KEYSTORE_BASE64 secret not set — using ephemeral debug keystore."
+          fi
+
+      - name: Build Android APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleDebug --no-daemon -PversionCodeOverride=${{ steps.ver.outputs.code }} -PversionNameOverride=${{ steps.ver.outputs.name }}
+
+      - name: Read APK signing SHA-1 fingerprint
+        id: sha1
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          SHA1=$(keytool -printcert -jarfile "$APK_PATH" 2>/dev/null | grep -m1 'SHA1:' | awk '{print $2}' || echo "UNKNOWN")
+          echo "sha1=${SHA1}" >> "$GITHUB_OUTPUT"
+          echo "APK SHA-1: ${SHA1}"
 
       - name: Package CryptoEmpire.apk and version.json
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk CryptoEmpire.apk
+          NOTES=$(git log -1 --pretty=%s | tr '"' "'" | head -c 160)
           cat <<EOF > version.json
           {
             "versionCode": ${{ steps.ver.outputs.code }},
             "versionName": "${{ steps.ver.outputs.name }}",
+            "notes": "${NOTES}",
             "apkUrl": "https://github.com/${{ github.repository }}/releases/download/apk-latest/CryptoEmpire.apk"
           }
           EOF
@@ -80,11 +112,18 @@ jobs:
               --notes "Latest Android APK (v${{ steps.ver.outputs.name }}) with auto-update metadata."
           fi
 
-      - name: Show direct APK download link in workflow summary
+      - name: Show direct APK download link & Firebase SHA-1 in summary
         run: |
           {
             echo "## Crypto Empire APK Ready (v${{ steps.ver.outputs.name }})"
             echo ""
             echo "Direct APK download (no ZIP):"
             echo "- https://github.com/${{ github.repository }}/releases/download/apk-latest/CryptoEmpire.apk"
+            echo ""
+            echo "### Firebase Native Google Sign-In SHA-1"
+            echo "\`${{ steps.sha1.outputs.sha1 }}\`"
+            echo ""
+            if [ "${{ steps.keystore.outputs.has_keystore }}" != "true" ]; then
+              echo "> **Important**: Add \`ANDROID_KEYSTORE_BASE64\`, \`ANDROID_KEYSTORE_PASSWORD\`, \`ANDROID_KEY_ALIAS\`, and \`ANDROID_KEY_PASSWORD\` in GitHub Repository Secrets so every APK update keeps the exact same signature and SHA-1."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

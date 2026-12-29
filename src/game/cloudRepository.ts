@@ -13,10 +13,11 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
+  computeProgressScore,
   computeSaveChecksum,
   getUnlockedFloorCount,
   MAX_SAFE_COIN_VALUE,
-  validateSaveEnvelope,
+  recoverCloudState,
 } from './engine';
 import type { GameState, WithdrawRequest } from './types';
 
@@ -79,25 +80,27 @@ export async function ensureUserProfile(user: User, preferredName?: string): Pro
   }
 }
 
-export async function loadCloudSave(uid: string): Promise<GameState | null> {
-  const savePath = `users/${uid}/saves/main`;
+async function loadCloudSlot(uid: string, saveId: 'main' | 'backup'): Promise<GameState | null> {
+  const savePath = `users/${uid}/saves/${saveId}`;
   try {
-    const snap = await getDoc(doc(db, 'users', uid, 'saves', 'main'));
+    const snap = await getDoc(doc(db, 'users', uid, 'saves', saveId));
     if (!snap.exists()) return null;
     const data = snap.data();
-    const stateData = data.stateData as GameState | undefined;
-    if (!stateData) return null;
-    const validated = validateSaveEnvelope({
-      payload: stateData,
-      checksum: String(data.checksum || ''),
-      savedAt: typeof stateData.lastSavedAt === 'number' ? stateData.lastSavedAt : Date.now(),
-    });
-    if (validated.valid && validated.state) {
-      return validated.state;
-    }
-    return null;
+    const recovered = recoverCloudState(data.stateData, String(data.checksum || ''));
+    return recovered ? recovered.state : null;
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, savePath);
+  }
+}
+
+export async function loadCloudSave(uid: string): Promise<GameState | null> {
+  const mainState = await loadCloudSlot(uid, 'main');
+  if (mainState) return mainState;
+  // Automatic fallback to backup slot if main save was ever missing/corrupted
+  try {
+    return await loadCloudSlot(uid, 'backup');
+  } catch {
+    return null;
   }
 }
 
@@ -105,9 +108,20 @@ function stripUndefined<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj)) as T;
 }
 
-export async function saveToCloud(uid: string, state: GameState): Promise<void> {
-  const savePath = `users/${uid}/saves/main`;
-  const ref = doc(db, 'users', uid, 'saves', 'main');
+export interface SaveToCloudResult {
+  saved: boolean;
+  reason?: 'cloud_newer';
+}
+
+export async function saveToCloud(
+  uid: string,
+  state: GameState,
+  options?: { allowOverwriteLower?: boolean; saveId?: 'main' | 'backup' }
+): Promise<SaveToCloudResult> {
+  const saveId = options?.saveId || 'main';
+  const allowOverwriteLower = Boolean(options?.allowOverwriteLower);
+  const savePath = `users/${uid}/saves/${saveId}`;
+  const ref = doc(db, 'users', uid, 'saves', saveId);
   const checksum = computeSaveChecksum(state);
   const floorsUnlocked = Math.min(20, Math.max(1, getUnlockedFloorCount(state)));
   const cleanState = stripUndefined({
@@ -135,23 +149,42 @@ export async function saveToCloud(uid: string, state: GameState): Promise<void> 
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-    } else {
-      await updateDoc(ref, {
-        version: Math.min(100, Math.max(1, Math.floor(state.version || 1))),
-        checksum: checksum.slice(0, 64),
-        coins: cleanState.coins,
-        lifetimeCoins: cleanState.lifetimeCoins,
-        gems: cleanState.gems,
-        satPoints: cleanState.satPoints,
-        level: Math.min(10_000, Math.max(1, Math.floor(state.level || 1))),
-        floorsUnlocked,
-        stateData: cleanState,
-        updatedAt: serverTimestamp(),
-      });
+      return { saved: true };
     }
+
+    // Anti-wipe guard: never silently overwrite a richer cloud save with a blank/starter save
+    if (saveId === 'main' && !allowOverwriteLower) {
+      const existingData = snap.data();
+      const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ''));
+      if (recovered) {
+        const existingScore = computeProgressScore(recovered.state);
+        const incomingScore = computeProgressScore(cleanState);
+        if (existingScore > incomingScore + 1000) {
+          return { saved: false, reason: 'cloud_newer' };
+        }
+      }
+    }
+
+    await updateDoc(ref, {
+      version: Math.min(100, Math.max(1, Math.floor(state.version || 1))),
+      checksum: checksum.slice(0, 64),
+      coins: cleanState.coins,
+      lifetimeCoins: cleanState.lifetimeCoins,
+      gems: cleanState.gems,
+      satPoints: cleanState.satPoints,
+      level: Math.min(10_000, Math.max(1, Math.floor(state.level || 1))),
+      floorsUnlocked,
+      stateData: cleanState,
+      updatedAt: serverTimestamp(),
+    });
+    return { saved: true };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, savePath);
   }
+}
+
+export async function backupCloudSave(uid: string, state: GameState): Promise<void> {
+  await saveToCloud(uid, state, { saveId: 'backup', allowOverwriteLower: true });
 }
 
 export async function syncLeaderboardEntry(
