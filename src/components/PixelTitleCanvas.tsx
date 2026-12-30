@@ -160,28 +160,64 @@ export const PixelTitleCanvas: React.FC = () => {
           ctx.fillRect(l.x - 2, l.y + 2, 4, 3);
         }
 
-        // Stacked pixel GPU / ASIC racks in each bay
+        // Upgraded Data Center / GPU rack cabinets in each bay
         for (let bi = 0; bi < bays.length; bi++) {
           const bay = bays[bi];
-          const rigXs = [bay.x + 18, bay.x + 68, bay.x + 124];
+          const rigXs = [bay.x + 16, bay.x + 68, bay.x + 124];
+          const colors = ['#F7C348', '#34D399', '#38BDF8'];
+          const accent = colors[bi];
+
+          // Overhead cable tray conduit running across the bay ceiling
+          ctx.fillStyle = '#141A21';
+          ctx.fillRect(bay.x + 6, bay.y + 4, bay.w - 14, 3);
+          ctx.fillStyle = bi === 0 ? '#92400E' : accent;
+          ctx.fillRect(bay.x + 8, bay.y + 5, bay.w - 18, 1);
+
           for (let ri = 0; ri < rigXs.length; ri++) {
             const rx = rigXs[ri];
-            const ry = bay.y + 13;
-            ctx.fillStyle = '#1D2024';
-            ctx.fillRect(rx, ry, 24, 21);
-            ctx.fillStyle = '#4B5563';
-            ctx.fillRect(rx, ry, 24, 2);
-            ctx.fillStyle = '#111317';
-            ctx.fillRect(rx + 2, ry + 4, 20, 15);
-            // Blinking pixel LEDs
-            const colors = ['#F7C348', '#34D399', '#38BDF8'];
-            for (let row = 0; row < 3; row++) {
-              for (let col = 0; col < 4; col++) {
-                const on = Math.sin(t * 7 + bi * 2 + ri + row * 1.4 + col * 1.9) > -0.15;
-                ctx.fillStyle = on ? colors[bi] : '#2A2F36';
-                ctx.fillRect(rx + 4 + col * 4, ry + 6 + row * 4, 2, 2);
+            const ry = bay.y + 9;
+            // Fiber conduit drop from ceiling tray
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(rx + 6, bay.y + 6, 2, 4);
+            ctx.fillStyle = accent;
+            ctx.fillRect(rx + 18, bay.y + 6, 1, 4);
+
+            // Cabinet shadow + outer steel silhouette
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.fillRect(rx + 2, ry + 2, 26, 24);
+            ctx.fillStyle = '#0B1016';
+            ctx.fillRect(rx - 1, ry - 1, 28, 26);
+            ctx.fillStyle = '#25313D';
+            ctx.fillRect(rx, ry, 26, 24);
+            // Crown highlight
+            ctx.fillStyle = '#64748B';
+            ctx.fillRect(rx, ry, 26, 2);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.fillRect(rx + 2, ry, 10, 1);
+            // Vertical LED edge bars
+            ctx.fillStyle = accent;
+            ctx.fillRect(rx + 1, ry + 3, 1, 19);
+            ctx.fillRect(rx + 24, ry + 3, 1, 19);
+            // Recessed bay
+            ctx.fillStyle = '#090E14';
+            ctx.fillRect(rx + 3, ry + 3, 20, 19);
+
+            // 4 stacked 1U/2U blades with rippling activity LEDs
+            for (let row = 0; row < 4; row++) {
+              const sy = ry + 4 + row * 4;
+              ctx.fillStyle = '#1E293B';
+              ctx.fillRect(rx + 4, sy, 18, 3);
+              ctx.fillStyle = '#0B1218';
+              ctx.fillRect(rx + 5, sy + 1, 7, 1);
+              for (let col = 0; col < 3; col++) {
+                const wave = Math.sin(t * 7 + bi * 2 + ri + row * 1.4 + col * 1.3);
+                ctx.fillStyle = wave > 0.6 ? '#FFFFFF' : wave > -0.15 ? accent : '#131D26';
+                ctx.fillRect(rx + 14 + col * 3, sy + 1, 2, 1);
               }
             }
+            // Glass door diagonal specular sheen
+            ctx.fillStyle = 'rgba(224,242,254,0.12)';
+            ctx.fillRect(rx + 5, ry + 4, 2, 16);
           }
 
           // Conveyor pixel coins moving across floor
@@ -195,45 +231,77 @@ export const PixelTitleCanvas: React.FC = () => {
             const cy = bay.y + bay.h - 11;
             ctx.fillStyle = '#241504';
             ctx.fillRect(cx - 1, cy - 1, 5, 5);
-            ctx.fillStyle = bi === 2 ? '#38BDF8' : bi === 1 ? '#34D399' : '#F7C348';
+            ctx.fillStyle = accent;
             ctx.fillRect(cx, cy, 3, 3);
             ctx.fillStyle = '#FFF8D6';
             ctx.fillRect(cx, cy, 1, 1);
           }
 
-          // Pixel miner sprite patrolling bay
+          // Upgraded articulated NPC engineer/miner patrolling bay
           const walkSpan = 96;
-          const phase = t * (0.65 + bi * 0.12) + bi * 1.7;
-          const mx = bay.x + 36 + Math.floor(((Math.sin(phase) + 1) * 0.5) * walkSpan);
-          const my = bay.y + bay.h - 10;
+          const phase = t * (0.62 + bi * 0.12) + bi * 1.7;
+          const rawSpeed = Math.abs(Math.cos(phase));
+          const mx = bay.x + 34 + Math.floor(((Math.sin(phase) + 1) * 0.5) * walkSpan);
+          const my = bay.y + bay.h - 9;
           const dir = Math.cos(phase) >= 0 ? 1 : -1;
-          const step = Math.floor(t * 8) % 2;
+          const stride = Math.floor(t * 8 + bi) % 4;
+          const legSwing = stride === 1 ? 2 : stride === 3 ? -2 : 0;
+          const bob = rawSpeed > 0.2 && (stride === 1 || stride === 3) ? -1 : 0;
+          const isTech = bi >= 1;
 
-          // Headlamp beam
-          ctx.fillStyle = 'rgba(255, 228, 132, 0.22)';
+          // Contact shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillRect(mx - 1, my - 1, 9, 2);
+
+          // Headlamp cone or tablet glow
+          ctx.fillStyle = isTech ? 'rgba(52, 211, 153, 0.20)' : 'rgba(255, 228, 132, 0.24)';
           if (dir > 0) {
-            ctx.fillRect(mx + 5, my - 11, 14, 3);
-            ctx.fillRect(mx + 9, my - 13, 12, 7);
+            ctx.fillRect(mx + 6, my - 12 + bob, 14, 4);
+            ctx.fillRect(mx + 10, my - 14 + bob, 12, 8);
           } else {
-            ctx.fillRect(mx - 15, my - 11, 14, 3);
-            ctx.fillRect(mx - 17, my - 13, 12, 7);
+            ctx.fillRect(mx - 14, my - 12 + bob, 14, 4);
+            ctx.fillRect(mx - 16, my - 14 + bob, 12, 8);
           }
 
-          // Boots
-          ctx.fillStyle = '#1D1815';
-          ctx.fillRect(mx + (step ? 0 : 1), my - 3, 2, 3);
-          ctx.fillRect(mx + (step ? 3 : 2), my - 3, 2, 3);
-          // Torso
-          ctx.fillStyle = bi === 1 ? '#38BDF8' : '#E07A2F';
-          ctx.fillRect(mx, my - 8, 5, 5);
-          // Head
-          ctx.fillStyle = '#E2A679';
-          ctx.fillRect(mx + 1, my - 11, 4, 3);
-          // Hard hat
-          ctx.fillStyle = '#F7C348';
-          ctx.fillRect(mx, my - 13, 6, 2);
-          ctx.fillStyle = '#FFF4C2';
-          ctx.fillRect(dir > 0 ? mx + 4 : mx + 1, my - 12, 1, 1);
+          // Backpack
+          ctx.fillStyle = isTech ? '#334155' : '#78350F';
+          ctx.fillRect(dir > 0 ? mx - 2 : mx + 6, my - 10 + bob, 2, 5);
+
+          // Articulated legs + boots
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(mx + 1 - legSwing, my - 4 + bob, 2, 4);
+          ctx.fillRect(mx + 4 + legSwing, my - 4 + bob, 2, 4);
+          ctx.fillStyle = '#64748B';
+          ctx.fillRect(mx + 4 + legSwing, my - 1 + bob, 2, 1);
+
+          // Torso with crisp dark outline + reflective safety stripe
+          ctx.fillStyle = '#0B0F14';
+          ctx.fillRect(mx - 1, my - 11 + bob, 9, 7);
+          ctx.fillStyle = isTech ? (bi === 2 ? '#0E7490' : '#1E3A5F') : '#EA580C';
+          ctx.fillRect(mx, my - 10 + bob, 7, 5);
+          ctx.fillStyle = isTech ? accent : '#FEF08A';
+          ctx.fillRect(mx, my - 7 + bob, 7, 1);
+
+          // Held tool (diagnostic tablet or tiny pickaxe)
+          if (isTech) {
+            ctx.fillStyle = accent;
+            ctx.fillRect(dir > 0 ? mx + 7 : mx - 2, my - 9 + bob, 2, 3);
+          } else {
+            ctx.fillStyle = '#92400E';
+            ctx.fillRect(dir > 0 ? mx + 7 : mx - 2, my - 11 + bob, 1, 5);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.fillRect(dir > 0 ? mx + 6 : mx - 3, my - 12 + bob, 3, 2);
+          }
+
+          // Head & helmet/visor
+          ctx.fillStyle = '#F2C19B';
+          ctx.fillRect(mx + 1, my - 14 + bob, 5, 3);
+          ctx.fillStyle = '#18100A';
+          ctx.fillRect(dir > 0 ? mx + 4 : mx + 2, my - 13 + bob, 1, 1);
+          ctx.fillStyle = isTech ? '#E2E8F0' : '#FACC15';
+          ctx.fillRect(mx, my - 16 + bob, 7, 2);
+          ctx.fillStyle = isTech ? '#38BDF8' : '#FFFBEB';
+          ctx.fillRect(dir > 0 ? mx + 4 : mx + 1, my - 15 + bob, 2, 1);
         }
 
         // Elevator car bobbing inside far-right shaft

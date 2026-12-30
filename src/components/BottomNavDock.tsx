@@ -78,20 +78,24 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             aria-current={active ? 'page' : undefined}
             className={`game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${
               active
-                ? 'btn-gold h-[48px] sm:h-12'
-                : 'btn-cream h-[46px] sm:h-10'
+                ? 'btn-nav-active -mt-2 h-[54px] sm:h-[52px] z-10'
+                : 'btn-cream h-[46px] sm:h-11'
             }`}
           >
-            <Icon className="w-[18px] h-[18px] sm:w-4 sm:h-4 shrink-0" />
-            <span className="text-[8px] leading-none sm:hidden">{label}</span>
-            <span className="hidden sm:inline text-[11px] truncate">{label}</span>
+            <Icon className={`shrink-0 ${active ? 'w-[22px] h-[22px] sm:w-5 sm:h-5' : 'w-[18px] h-[18px] sm:w-4 sm:h-4'}`} />
+            <span className={`leading-none sm:hidden ${active ? 'text-[8px] text-[#FFF9E6] gui-text-outline' : 'text-[8px]'}`}>
+              {label}
+            </span>
+            <span className={`hidden sm:inline text-[11px] truncate ${active ? 'text-[#FFF9E6] gui-text-outline' : ''}`}>
+              {label}
+            </span>
             {alertCount > 0 && (
-              <span className="absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 bg-[#E53935] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none">
+              <span className="absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[17px] h-[17px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md">
                 {alertCount}
               </span>
             )}
             {alertCount === 0 && readyDot && (
-              <span className="absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B] animate-pulse" />
+              <span className="absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B]" />
             )}
             {showProgressText && (
               <span className="absolute top-0.5 right-1 sm:static text-[9px] sm:text-[10px] text-[#0284C7] leading-none">

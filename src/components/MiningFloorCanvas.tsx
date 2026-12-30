@@ -1,6 +1,22 @@
 import React, { useEffect, useRef } from 'react';
 import { PIXEL_ART_ASSETS } from '../game/data';
+import {
+  createNpcAgent,
+  stepNpcAgent,
+  triggerNpcCheer,
+  type NpcAgent,
+} from '../game/npcBehavior';
 import type { FloorDefinition } from '../game/types';
+import {
+  drawAsicUnit,
+  drawCeilingLedStrip,
+  drawDataCenterBackdropExtras,
+  drawDataCenterProps,
+  drawServerRack,
+  drawUpgradedNpc,
+  getNpcArchetypeForFloor,
+  getServerVisualVariant,
+} from './canvas/dataCenterSprites';
 
 interface Particle {
   active: boolean;
@@ -32,7 +48,7 @@ const VH = 132;
 const SHAFT_W = 28;
 const CEIL_H = 10;
 const DECK_Y = 104;
-const POOL_SIZE = 28;
+const POOL_SIZE = 44;
 const ACTIVE_FRAME_MS = 1000 / 24;
 
 // Shared image cache so all floors reuse the 6 biome textures instantly
@@ -438,10 +454,20 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
         drawTimberBracket(b, px, bc, bayH);
       }
 
-      // 4. Hanging brass mining lanterns casting warm pixel light pools
-      drawHangingLantern(b, 114, CEIL_H + 5, bc.lanternGlow, unlocked);
-      drawHangingLantern(b, 314, CEIL_H + 5, bc.lanternGlow, unlocked);
-      drawHangingLantern(b, 536, CEIL_H + 5, bc.lanternGlow, unlocked);
+      // 3b. Dedicated Data Center architectural infrastructure (cable tray ladder, cold-aisle glass, wall monitor, floor vents)
+      if (f.machineCategory === 'server') {
+        const dcVariant = getServerVisualVariant(f.id);
+        drawDataCenterBackdropExtras(b, SHAFT_W, VW, CEIL_H, DECK_Y, dcVariant, unlocked);
+        // Sleek flush ceiling LED light bars mounted directly under the cable tray
+        drawCeilingLedStrip(b, 124, CEIL_H + 19, dcVariant, unlocked);
+        drawCeilingLedStrip(b, 314, CEIL_H + 19, dcVariant, unlocked);
+        drawCeilingLedStrip(b, 496, CEIL_H + 19, dcVariant, unlocked);
+      } else {
+        // 4. Hanging brass mining lanterns casting warm pixel light pools
+        drawHangingLantern(b, 114, CEIL_H + 5, bc.lanternGlow, unlocked);
+        drawHangingLantern(b, 314, CEIL_H + 5, bc.lanternGlow, unlocked);
+        drawHangingLantern(b, 536, CEIL_H + 5, bc.lanternGlow, unlocked);
+      }
 
       // 5. Biome-matched ceiling beam with wood grain / rivets
       b.fillStyle = bc.beamMain;
@@ -537,11 +563,15 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
         b.fillRect(drumX + 2, beltY + 1, 4, 4);
       }
 
-      // 9. Right-side supply barrels / drums
-      const isMetal = biome.kind === 'tech' || biome.kind === 'gilded';
-      drawPixelBarrel(b, 594, DECK_Y - 24, isMetal);
-      if (unlocked) {
-        drawPixelBarrel(b, 570, DECK_Y - 22, isMetal);
+      // 9. Right-side supply props (UPS battery & coolant tank on Data Center floors, barrels elsewhere)
+      if (f.machineCategory === 'server') {
+        drawDataCenterProps(b, 594, DECK_Y, getServerVisualVariant(f.id), unlocked);
+      } else {
+        const isMetal = biome.kind === 'tech' || biome.kind === 'gilded';
+        drawPixelBarrel(b, 594, DECK_Y - 24, isMetal);
+        if (unlocked) {
+          drawPixelBarrel(b, 570, DECK_Y - 22, isMetal);
+        }
       }
 
       // 10. Detailed Brass-Rimmed Coin Collector Hopper Chute
@@ -608,10 +638,45 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
       }
     };
 
+    const spawnSoftPuff = (px: number, py: number, color: string, vy = -18) => {
+      const p = particles[cursor % POOL_SIZE];
+      cursor++;
+      p.active = true;
+      p.x = px + (Math.random() - 0.5) * 6;
+      p.y = py;
+      p.vx = (Math.random() - 0.5) * 18;
+      p.vy = vy - Math.random() * 14;
+      p.life = 0;
+      p.maxLife = 0.34 + Math.random() * 0.2;
+      p.color = color;
+      p.size = 2;
+    };
+
     let t = floor.id * 1.7;
     let lastFlashSeen = 0;
+    let ventTimer = 0;
+
+    // Persistent articulated NPC crew patrolling rack stations
+    const initialRigCount = unlocked ? Math.min(4, 1 + Math.floor((level - 1) / 4)) : 2;
+    const initialStations = Array.from({ length: initialRigCount }, (_, r) => 62 + r * 124 + 22);
+    const npcAgents: NpcAgent[] = [
+      createNpcAgent(0, initialStations, 38, 52, 558),
+      createNpcAgent(1, initialStations, 46, 52, 558),
+    ];
 
     const drawRig = (rx: number, ry: number, r: number, active: boolean, boosted: boolean) => {
+      // Upgraded full-height Data Center server cabinet (Floor 6, 7, 12, 13)
+      if (f.machineCategory === 'server') {
+        drawServerRack(ctx, rx - 4, ry, r, t, f, active, boosted, CEIL_H, DECK_Y);
+        return;
+      }
+
+      // Upgraded distinct heavy-duty industrial ASIC hash tower (Floor 5, 8, 11)
+      if (f.machineCategory === 'asic') {
+        drawAsicUnit(ctx, rx, ry, r, t, f, active, boosted, CEIL_H, DECK_Y);
+        return;
+      }
+
       // Grounded contact shadow on wall & deck
       ctx.fillStyle = 'rgba(0,0,0,0.36)';
       ctx.fillRect(rx + 4, ry + 4, 58, 46);
@@ -676,20 +741,6 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
           ctx.fillStyle = active ? (boosted ? '#FB923C' : '#8BF03B') : '#64748B';
           ctx.fillRect(rx + 46, sy + 3, 3, 5);
         }
-      } else if (f.machineCategory === 'asic' || f.machineCategory === 'server') {
-        // Vertical hash blades with slotted heatsink grilles & cycling status LEDs
-        for (let col = 0; col < 5; col++) {
-          const bx = rx + 9 + col * 8;
-          ctx.fillStyle = '#263342';
-          ctx.fillRect(bx, ry + 11, 6, 26);
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(bx, ry + 11, 1, 26);
-          for (let row = 0; row < 4; row++) {
-            const lit = active && Math.sin(t * (boosted ? 12 : 7) + col * 1.9 + row + r) > -0.1;
-            ctx.fillStyle = lit ? (boosted ? '#FDE047' : pal.accent) : '#17202A';
-            ctx.fillRect(bx + 2, ry + 13 + row * 6, 3, 3);
-          }
-        }
       } else {
         // Quantum cryo-chamber / experimental fusion core with glowing rings
         const pulse = active ? Math.sin(t * (boosted ? 10 : 5) + r) * 0.5 + 0.5 : 0;
@@ -738,80 +789,7 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
       ctx.fillRect(cx + 4, cy + 3, 2, 4);
     };
 
-    const drawMiner = (mx: number, my: number, dir: number, step: number, alt: boolean) => {
-      const hatColor = alt ? '#FFFFFF' : bc.minerHat;
-      const vestColor = alt ? '#38BDF8' : bc.minerVest;
-
-      // Ground contact shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.38)';
-      ctx.fillRect(mx - 2, my - 2, 18, 4);
-
-      // Headlamp soft pixel cone!
-      const beamGrad = ctx.createLinearGradient(
-        dir > 0 ? mx + 12 : mx + 2,
-        my - 28,
-        dir > 0 ? mx + 64 : mx - 50,
-        my - 18
-      );
-      beamGrad.addColorStop(0, 'rgba(255, 248, 190, 0.34)');
-      beamGrad.addColorStop(1, 'rgba(255, 248, 190, 0)');
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(dir > 0 ? mx + 12 : mx + 2, my - 30);
-      ctx.lineTo(dir > 0 ? mx + 64 : mx - 50, my - 40);
-      ctx.lineTo(dir > 0 ? mx + 64 : mx - 50, my - 8);
-      ctx.lineTo(dir > 0 ? mx + 12 : mx + 2, my - 26);
-      ctx.closePath();
-      ctx.fill();
-
-      // Animated boots & denim legs
-      ctx.fillStyle = '#1A130D';
-      ctx.fillRect(mx + (step ? 1 : 3), my - 9, 4, 9);
-      ctx.fillRect(mx + (step ? 9 : 7), my - 9, 4, 9);
-      ctx.fillStyle = '#2563EB';
-      ctx.fillRect(mx + (step ? 2 : 4), my - 8, 2, 5);
-      ctx.fillRect(mx + (step ? 10 : 8), my - 8, 2, 5);
-
-      // Torso with vest & reflective stripe
-      ctx.fillStyle = '#1A130D';
-      ctx.fillRect(mx, my - 21, 14, 13);
-      ctx.fillStyle = vestColor;
-      ctx.fillRect(mx + 1, my - 20, 12, 11);
-      ctx.fillStyle = '#FEF08A';
-      ctx.fillRect(mx + 1, my - 13, 12, 2);
-      ctx.fillStyle = '#1E293B';
-      ctx.fillRect(mx + 6, my - 19, 2, 9);
-
-      // Swinging tiny pixel pickaxe
-      const px = dir > 0 ? mx + 13 : mx - 6;
-      const py = my - 19 + (step ? 2 : -1);
-      ctx.fillStyle = '#7C4A22';
-      ctx.fillRect(px, py, 3, 9);
-      ctx.fillStyle = '#CBD5E1';
-      ctx.fillRect(px - 3, py - 2, 9, 3);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(px - 2, py - 2, 4, 1);
-
-      // Head & face
-      ctx.fillStyle = '#1A130D';
-      ctx.fillRect(mx + 1, my - 30, 12, 10);
-      ctx.fillStyle = '#F2C19B';
-      ctx.fillRect(mx + 2, my - 29, 10, 8);
-      // Eyes
-      ctx.fillStyle = '#1B110A';
-      ctx.fillRect(dir > 0 ? mx + 8 : mx + 4, my - 26, 2, 2);
-
-      // Hardhat + glowing headlamp
-      ctx.fillStyle = '#1A130D';
-      ctx.fillRect(mx - 1, my - 34, 16, 6);
-      ctx.fillStyle = hatColor;
-      ctx.fillRect(mx, my - 33, 14, 4);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(mx + 2, my - 33, 6, 2);
-      // Headlamp bezel
-      ctx.fillStyle = '#FEF9C3';
-      ctx.fillRect(dir > 0 ? mx + 12 : mx, my - 32, 3, 3);
-    };
+    // Legacy drawMiner replaced by modular articulated drawUpgradedNpc in ./canvas/dataCenterSprites.ts
 
     const drawFrame = (dt: number) => {
       const s = stateRef.current;
@@ -822,6 +800,10 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
 
       if (s.flash > lastFlashSeen && s.unlocked) {
         spawnBurst(VW * 0.5, 68, '#FFE066');
+        const activeCrew = s.hasWorker ? 2 : 1;
+        for (let w = 0; w < activeCrew; w++) {
+          triggerNpcCheer(npcAgents[w], 0.45);
+        }
       }
       if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 3.5);
       lastFlashSeen = s.flash;
@@ -855,12 +837,26 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
         ctx.fillRect(bx, DECK_Y - 7, 6, 4);
       }
 
-      // Crisp 2x-detailed mining rigs
+      // Crisp 2x-detailed mining rigs / upgraded Data Center server cabinets
       const rigCount = s.unlocked ? Math.min(4, 1 + Math.floor((s.level - 1) / 4)) : 2;
+      const stations: number[] = [];
       for (let r = 0; r < rigCount; r++) {
         const rx = 62 + r * 124;
         const ry = 48;
         drawRig(rx, ry, r, s.unlocked, s.boostMultiplier > 1);
+        stations.push(rx + 22);
+      }
+
+      // Subtle rising cool exhaust wisps on active Data Center floors
+      if (s.unlocked && f.machineCategory === 'server' && dt > 0) {
+        ventTimer += dt * (s.boostMultiplier > 1 ? 1.8 : 1);
+        if (ventTimer >= 0.42) {
+          ventTimer = 0;
+          const pick = Math.floor(Math.random() * rigCount);
+          const rx = 62 + pick * 124;
+          const wispColor = f.id === 12 ? '#E0F2FE' : f.id === 7 ? '#93C5FD' : '#A7F3D0';
+          spawnSoftPuff(rx + 28, 36, wispColor, -22);
+        }
       }
 
       // Detailed octagonal pixel coins riding the belt into the collector chute
@@ -871,14 +867,29 @@ export const MiningFloorCanvas: React.FC<MiningFloorCanvasProps> = ({
           drawPixelCoin(cx, DECK_Y - 22);
         }
 
-        // Cheerful animated pixel miners with pickaxes & headlamp beams
+        // Articulated 16-bit NPCs patrolling between racks, pausing to inspect/scan & hopping on tap!
         const crewCount = s.hasWorker ? 2 : 1;
+        const npcSpeedMult = s.boostMultiplier > 1 ? 1.32 : 1;
         for (let w = 0; w < crewCount; w++) {
-          const phase = t * (0.55 + w * 0.14) + w * 2.1;
-          const mx = 74 + Math.floor(((Math.sin(phase) + 1) * 0.5) * 470);
-          const dir = Math.cos(phase) >= 0 ? 1 : -1;
-          const step = Math.floor(t * 7 + w) % 2;
-          drawMiner(mx, DECK_Y - 4, dir, step, w === 1);
+          const agent = npcAgents[w];
+          if (dt > 0) {
+            const ev = stepNpcAgent(agent, dt, {
+              minX: 52,
+              maxX: 558,
+              stations,
+              speedMultiplier: npcSpeedMult,
+            });
+            if (ev.footstep) {
+              spawnSoftPuff(
+                agent.x + 8,
+                DECK_Y - 5,
+                f.machineCategory === 'server' ? 'rgba(186,230,253,0.75)' : 'rgba(226,204,168,0.68)',
+                -10
+              );
+            }
+          }
+          const archetype = getNpcArchetypeForFloor(f, w === 1);
+          drawUpgradedNpc(ctx, agent, DECK_Y - 4, archetype, pal.accent, t);
         }
       } else {
         // Warm un-excavated timber hazard stripes (never pitch-black!)

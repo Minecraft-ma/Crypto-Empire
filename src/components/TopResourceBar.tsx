@@ -74,26 +74,31 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
           </div>
         </div>
 
-        {/* SAT Reward Currency (Clickable Cash Out Wallet!) */}
-        <button
-          type="button"
-          data-testid="hud-sat-button"
-          data-tutorial="cash-out"
-          onClick={onOpenCashOut}
-          className="pixel-plaque px-1.5 sm:px-2.5 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 ring-1 ring-[#A3FF52]/70 hover:brightness-110 transition-all text-left"
-          title="SAT Reward Balance (€0.0001 each · Cash Out at €5.00)"
-        >
-          <SatCoinIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-          <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider">
-              <span className="sm:hidden">{t(lang, 'cash')}</span>
-              <span className="hidden sm:inline">{t(lang, 'sat_cash')}</span>
+        {/* SAT Reward Currency (Clickable Cash Out Wallet — lime glow highlight matching reference!) */}
+        <div className="relative flex flex-col items-center shrink-0">
+          <button
+            type="button"
+            data-testid="hud-sat-button"
+            data-tutorial="cash-out"
+            onClick={onOpenCashOut}
+            className="pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 hover:brightness-110 transition-all text-left"
+            title="SAT Reward Balance (€0.0001 each · Cash Out at €5.00)"
+          >
+            <SatCoinIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <div className="leading-none">
+              <div className="text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider">
+                <span className="sm:hidden">{t(lang, 'cash')}</span>
+                <span className="hidden sm:inline">{t(lang, 'sat_cash')}</span>
+              </div>
+              <div data-testid="hud-sat" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]">
+                {formatNumber(state.satPoints)}
+              </div>
             </div>
-            <div data-testid="hud-sat" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFE899]">
-              {formatNumber(state.satPoints)}
-            </div>
-          </div>
-        </button>
+          </button>
+          <span className="pointer-events-none hidden sm:block text-[7px] font-pixel font-bold text-[#A3FF52] leading-none mt-0.5 tracking-wide drop-shadow-[1px_1px_0_#0A1404]">
+            CASH OUT!
+          </span>
+        </div>
 
         {/* Production Rate */}
         <div
@@ -182,7 +187,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
             onOpenStats();
           }}
           aria-label="Statistics"
-          className="game-btn btn-cream hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center shrink-0"
+          className="game-btn btn-cream flex w-8 h-8 sm:w-10 sm:h-10 items-center justify-center shrink-0"
         >
           <BarChart3 className="w-4 h-4" />
         </button>

@@ -28,8 +28,10 @@ import {
   loadCloudSave,
   saveToCloud,
   syncLeaderboardEntry,
+  updateUserProfileDisplayName,
   type CloudWithdrawalDoc,
 } from './game/cloudRepository';
+import { resolveLeaderboardName, validateUsername } from './game/username';
 import { CRYPTO_CURRENCIES, MISSIONS, RESEARCH_NODES, WORKERS } from './game/data';
 import {
   advanceSimulation,
@@ -455,7 +457,10 @@ export default function App() {
       }
       setCloudStatus('SYNCING...');
       try {
-        await ensureUserProfile(u, stateRef.current.playerName);
+        await ensureUserProfile(
+          u,
+          resolveLeaderboardName(stateRef.current.playerName, u.displayName)
+        );
         const cloudState = await loadCloudSave(u.uid);
         const local = stateRef.current;
         const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
@@ -469,7 +474,7 @@ export default function App() {
         }
         await syncLeaderboardEntry(
           u.uid,
-          u.displayName || local.playerName,
+          resolveLeaderboardName(activeState.playerName, u.displayName),
           activeState
         );
         try {
@@ -558,7 +563,11 @@ export default function App() {
           return;
         }
       }
-      await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
+      await syncLeaderboardEntry(
+        u.uid,
+        resolveLeaderboardName(stateRef.current.playerName, u.displayName),
+        stateRef.current
+      );
       lastCloudSyncRef.current = Date.now();
       setCloudStatus('FIREBASE SYNCED');
       if (showMsg) showToast('Firebase cloud save & leaderboard updated');
@@ -1164,7 +1173,11 @@ export default function App() {
       void (async () => {
         try {
           await saveToCloud(u.uid, fresh, { allowOverwriteLower: true });
-          await syncLeaderboardEntry(u.uid, u.displayName || fresh.playerName, fresh);
+          await syncLeaderboardEntry(
+            u.uid,
+            resolveLeaderboardName(fresh.playerName, u.displayName),
+            fresh
+          );
           lastCloudSyncRef.current = Date.now();
           setCloudStatus('FIREBASE SYNCED');
           showToast('Local & Firebase cloud save reset');
@@ -1494,6 +1507,24 @@ export default function App() {
         <LeaderboardModal
           isSignedIn={Boolean(user)}
           currentUid={user?.uid || null}
+          playerName={state.playerName}
+          googleDisplayName={user?.displayName}
+          onSaveUsername={async (rawName: string) => {
+            const check = validateUsername(rawName);
+            if (!check.ok) throw new Error('Invalid username');
+            const updated = { ...stateRef.current, playerName: check.value };
+            stateRef.current = updated;
+            setState(updated);
+            gameRepository.save(updated, Date.now());
+            const u = userRef.current;
+            if (u?.emailVerified) {
+              await ensureUserProfile(u, check.value);
+              await updateUserProfileDisplayName(u.uid, check.value);
+              await syncLeaderboardEntry(u.uid, check.value, updated);
+              scheduleCloudSync(800);
+            }
+            showToast(`Pseudo : ${check.value}`);
+          }}
           onSignIn={() => void handleSignIn()}
           onClose={() => setShowLeaderboard(false)}
         />

@@ -21805,230 +21805,486 @@ function triggerNativeAndroidAd(mode, onResult) {
 	}
 	return false;
 }
+// src/game/musicScore.ts
+var N$1 = {
+	D2: 73.42,
+	E2: 82.41,
+	F2: 87.31,
+	G2: 98,
+	A2: 110,
+	Bb2: 116.54,
+	C3: 130.81,
+	Cs3: 138.59,
+	D3: 146.83,
+	E3: 164.81,
+	F3: 174.61,
+	G3: 196,
+	A3: 220,
+	Bb3: 233.08,
+	C4: 261.63,
+	Cs4: 277.18,
+	D4: 293.66,
+	Eb4: 311.13,
+	E4: 329.63,
+	F4: 349.23,
+	G4: 392,
+	A4: 440,
+	Bb4: 466.16,
+	C5: 523.25,
+	Cs5: 554.37,
+	D5: 587.33,
+	E5: 659.25,
+	F5: 698.46,
+	G5: 783.99,
+	A5: 880
+};
+var EIGHTH_SEC = 60 / 118 / 2;
+/** Gentle retro shuffle swing applied to odd eighth-note offbeats (fraction of an eighth note) */
+var SWING_RATIO = .085;
+var n = (freq, dur, vel, slideTo) => ({
+	freq,
+	dur,
+	vel,
+	...slideTo !== void 0 ? { slideTo } : {}
+});
+var c = (notes, dur, vel) => ({
+	notes,
+	dur,
+	vel
+});
+/**
+* 16-bar warm 16-bit SNES/GBA tycoon soundtrack in F Major / D Minor:
+* - Section A (bars 0..7): "Gold Vein Groove" (Bbmaj7 - C7 - Am7 - Dm7 - Gm7 - C9 - Fmaj7 - F7)
+* - Section B (bars 8..15): "Crystal Shaft" (Dm9 - Gm7 - C7 - Fmaj7 - Bbmaj7 - A7 - Dm7/Gm7 - C7)
+*/
+function buildSongSchedule() {
+	const lead = new Array(128).fill(null);
+	const counter = new Array(128).fill(null);
+	const bass = new Array(128).fill(null);
+	const chords = new Array(128).fill(null);
+	const drums = Array.from({ length: 128 }, () => []);
+	const putLead = (bar, step, ev) => {
+		lead[bar * 8 + step] = ev;
+	};
+	const putCounter = (bar, step, ev) => {
+		counter[bar * 8 + step] = ev;
+	};
+	const putBass = (bar, step, ev) => {
+		bass[bar * 8 + step] = ev;
+	};
+	const putChord = (bar, step, ev) => {
+		chords[bar * 8 + step] = ev;
+	};
+	const hit = (bar, step, kind, vel, sub = 0) => {
+		drums[bar * 8 + step].push({
+			kind,
+			vel,
+			...sub ? { sub } : {}
+		});
+	};
+	putLead(0, 0, n(N$1.A4, 2, .85));
+	putLead(0, 3, n(N$1.G4, 1, .68));
+	putLead(0, 4, n(N$1.F4, 1, .74));
+	putLead(0, 5, n(N$1.D4, 2, .8));
+	putLead(0, 7, n(N$1.F4, 1, .65));
+	putLead(1, 0, n(N$1.G4, 3, .86));
+	putLead(1, 4, n(N$1.A4, 1, .72));
+	putLead(1, 5, n(N$1.G4, 1.8, .78));
+	putLead(1, 7, n(N$1.E4, 1, .66));
+	putLead(2, 0, n(N$1.C5, 2.2, .9));
+	putLead(2, 3, n(N$1.A4, 1, .72));
+	putLead(2, 4, n(N$1.G4, 1, .75));
+	putLead(2, 5, n(N$1.E4, 2, .78));
+	putLead(2, 7, n(N$1.G4, 1, .68));
+	putLead(3, 0, n(N$1.F4, 2.8, .84));
+	putLead(3, 3, n(N$1.E4, 1, .68));
+	putLead(3, 4, n(N$1.D4, 3, .82));
+	putLead(4, 0, n(N$1.Bb4, 2, .86));
+	putLead(4, 2, n(N$1.A4, 1, .72));
+	putLead(4, 3, n(N$1.G4, 1, .74));
+	putLead(4, 4, n(N$1.D4, 2, .78));
+	putLead(4, 6, n(N$1.G4, 1, .74));
+	putLead(4, 7, n(N$1.A4, 1, .78));
+	putLead(5, 0, n(N$1.D5, 2.8, .92));
+	putLead(5, 3, n(N$1.C5, 1, .78));
+	putLead(5, 4, n(N$1.Bb4, 1, .76));
+	putLead(5, 5, n(N$1.A4, 1, .72));
+	putLead(5, 6, n(N$1.G4, 2, .8));
+	putLead(6, 0, n(N$1.A4, 3.6, .88));
+	putLead(6, 4, n(N$1.G4, 1, .72));
+	putLead(6, 5, n(N$1.F4, 1, .75));
+	putLead(6, 6, n(N$1.E4, 1, .7));
+	putLead(6, 7, n(N$1.G4, 1, .74));
+	putLead(7, 0, n(N$1.F4, 2.8, .84));
+	putLead(7, 4, n(N$1.C4, 1, .65));
+	putLead(7, 5, n(N$1.D4, 1, .7));
+	putLead(7, 6, n(N$1.E4, 1, .76));
+	putLead(7, 7, n(N$1.F4, 1, .82, N$1.G4));
+	putLead(8, 0, n(N$1.E5, 2, .92));
+	putLead(8, 2, n(N$1.D5, 1, .76));
+	putLead(8, 3, n(N$1.C5, 1, .74));
+	putLead(8, 4, n(N$1.A4, 2.4, .84));
+	putLead(8, 7, n(N$1.D5, 1, .75));
+	putLead(9, 0, n(N$1.F5, 2, .94));
+	putLead(9, 2, n(N$1.D5, 1, .76));
+	putLead(9, 3, n(N$1.Bb4, 1, .72));
+	putLead(9, 4, n(N$1.D5, 2, .84));
+	putLead(9, 6, n(N$1.C5, 1, .76));
+	putLead(9, 7, n(N$1.Bb4, 1, .72));
+	putLead(10, 0, n(N$1.E5, 2.8, .9));
+	putLead(10, 3, n(N$1.D5, 1, .76));
+	putLead(10, 4, n(N$1.C5, 2, .82));
+	putLead(10, 6, n(N$1.A4, 1, .72));
+	putLead(10, 7, n(N$1.G4, 1, .7));
+	putLead(11, 0, n(N$1.A4, 3.6, .86));
+	putLead(11, 4, n(N$1.C5, 2, .82));
+	putLead(11, 6, n(N$1.D5, 1, .84));
+	putLead(11, 7, n(N$1.E5, 1, .88));
+	putLead(12, 0, n(N$1.F5, 2.8, .96));
+	putLead(12, 3, n(N$1.E5, 1, .82));
+	putLead(12, 4, n(N$1.D5, 2, .86));
+	putLead(12, 6, n(N$1.C5, 1, .78));
+	putLead(12, 7, n(N$1.D5, 1, .8));
+	putLead(13, 0, n(N$1.Cs5, 2.8, .94));
+	putLead(13, 3, n(N$1.A4, 1, .74));
+	putLead(13, 4, n(N$1.G4, 1, .7));
+	putLead(13, 5, n(N$1.A4, 1, .76));
+	putLead(13, 6, n(N$1.Cs5, 1, .82));
+	putLead(13, 7, n(N$1.E5, 1, .88));
+	putLead(14, 0, n(N$1.D5, 2, .88));
+	putLead(14, 3, n(N$1.C5, 1, .74));
+	putLead(14, 4, n(N$1.Bb4, 1, .76));
+	putLead(14, 5, n(N$1.A4, 1.8, .78));
+	putLead(14, 7, n(N$1.G4, 1, .7));
+	putLead(15, 0, n(N$1.G4, 2, .82));
+	putLead(15, 2, n(N$1.A4, 1, .74));
+	putLead(15, 3, n(N$1.Bb4, 1, .76));
+	putLead(15, 4, n(N$1.C5, 2.6, .86));
+	putCounter(4, 0, n(N$1.D4, 2, .5));
+	putCounter(5, 0, n(N$1.E4, 2, .5));
+	putCounter(6, 0, n(N$1.C5, 3, .45));
+	putCounter(8, 0, n(N$1.A4, 2, .48));
+	putCounter(8, 4, n(N$1.F4, 2, .45));
+	putCounter(9, 0, n(N$1.Bb4, 2, .48));
+	putCounter(10, 0, n(N$1.G4, 2.5, .46));
+	putCounter(11, 0, n(N$1.E4, 3, .44));
+	putCounter(12, 0, n(N$1.A4, 2.5, .5));
+	putCounter(13, 0, n(N$1.G4, 2.5, .48));
+	putCounter(14, 0, n(N$1.F4, 2, .46));
+	putCounter(14, 4, n(N$1.D4, 2, .44));
+	putCounter(15, 4, n(N$1.E4, 2.5, .48));
+	[
+		[
+			[0, n(N$1.Bb2, 2.4, .9)],
+			[3, n(N$1.F3, .9, .65)],
+			[4, n(N$1.Bb2, 1.5, .82)],
+			[6, n(N$1.D3, .9, .7)],
+			[7, n(N$1.C3, .9, .68)]
+		],
+		[
+			[0, n(N$1.C3, 2.4, .9)],
+			[3, n(N$1.G3, .9, .65)],
+			[4, n(N$1.C3, 1.5, .82)],
+			[6, n(N$1.G2, .9, .74)],
+			[7, n(N$1.A2, .9, .7)]
+		],
+		[
+			[0, n(N$1.A2, 2.4, .9)],
+			[3, n(N$1.E3, .9, .65)],
+			[4, n(N$1.A2, 1.5, .82)],
+			[6, n(N$1.E3, .9, .68)],
+			[7, n(N$1.G3, .8, .62)]
+		],
+		[
+			[0, n(N$1.D3, 2.4, .9)],
+			[3, n(N$1.A2, .9, .68)],
+			[4, n(N$1.D3, 1.5, .82)],
+			[6, n(N$1.C3, .9, .72)],
+			[7, n(N$1.A2, .9, .68)]
+		],
+		[
+			[0, n(N$1.G2, 2.4, .92)],
+			[3, n(N$1.D3, .9, .66)],
+			[4, n(N$1.G2, 1.5, .84)],
+			[6, n(N$1.Bb2, .9, .74)],
+			[7, n(N$1.C3, .9, .72)]
+		],
+		[
+			[0, n(N$1.C3, 2.4, .9)],
+			[3, n(N$1.G2, .9, .68)],
+			[4, n(N$1.C3, 1.5, .82)],
+			[6, n(N$1.E3, .9, .72)],
+			[7, n(N$1.G3, .8, .66)]
+		],
+		[
+			[0, n(N$1.F2, 2.6, .94)],
+			[3, n(N$1.C3, .9, .68)],
+			[4, n(N$1.F2, 1.6, .84)],
+			[6, n(N$1.A2, .9, .72)],
+			[7, n(N$1.C3, .9, .7)]
+		],
+		[
+			[0, n(N$1.F2, 2.2, .9)],
+			[3, n(N$1.F3, .8, .62)],
+			[4, n(N$1.F2, 1.2, .82)],
+			[6, n(N$1.E2, .9, .78)],
+			[7, n(N$1.D2, .9, .78)]
+		],
+		[
+			[0, n(N$1.D3, 2.4, .92)],
+			[3, n(N$1.A3, .8, .62)],
+			[4, n(N$1.D3, 1.5, .84)],
+			[6, n(N$1.F3, .9, .68)],
+			[7, n(N$1.E3, .9, .68)]
+		],
+		[
+			[0, n(N$1.G2, 2.4, .94)],
+			[3, n(N$1.D3, .9, .66)],
+			[4, n(N$1.G2, 1.5, .84)],
+			[6, n(N$1.A2, .9, .72)],
+			[7, n(N$1.Bb2, .9, .74)]
+		],
+		[
+			[0, n(N$1.C3, 2.4, .9)],
+			[3, n(N$1.G3, .9, .64)],
+			[4, n(N$1.C3, 1.5, .82)],
+			[6, n(N$1.E3, .9, .72)],
+			[7, n(N$1.D3, .9, .7)]
+		],
+		[
+			[0, n(N$1.F2, 2.4, .94)],
+			[3, n(N$1.C3, .9, .68)],
+			[4, n(N$1.F2, 1.5, .84)],
+			[6, n(N$1.G2, .9, .72)],
+			[7, n(N$1.A2, .9, .74)]
+		],
+		[
+			[0, n(N$1.Bb2, 2.4, .92)],
+			[3, n(N$1.F3, .9, .66)],
+			[4, n(N$1.Bb2, 1.5, .84)],
+			[6, n(N$1.A2, .9, .72)],
+			[7, n(N$1.G2, .9, .74)]
+		],
+		[
+			[0, n(N$1.A2, 2.4, .92)],
+			[3, n(N$1.E3, .9, .66)],
+			[4, n(N$1.A2, 1.4, .84)],
+			[6, n(N$1.Cs3, .9, .76)],
+			[7, n(N$1.E3, .9, .76)]
+		],
+		[
+			[0, n(N$1.D3, 1.8, .9)],
+			[2, n(N$1.C3, .9, .7)],
+			[3, n(N$1.A2, .9, .68)],
+			[4, n(N$1.G2, 1.8, .9)],
+			[6, n(N$1.Bb2, .9, .74)],
+			[7, n(N$1.D3, .9, .72)]
+		],
+		[
+			[0, n(N$1.C3, 2, .9)],
+			[3, n(N$1.G2, .9, .72)],
+			[4, n(N$1.C3, 1.6, .84)],
+			[6, n(N$1.C3, .9, .78, N$1.Bb2)]
+		]
+	].forEach((entries, bar) => {
+		entries.forEach(([step, ev]) => putBass(bar, step, ev));
+	});
+	[
+		[0, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.F4,
+			N$1.A4
+		]],
+		[1, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.E4,
+			N$1.G4
+		]],
+		[2, [
+			N$1.A3,
+			N$1.C4,
+			N$1.E4,
+			N$1.G4
+		]],
+		[3, [
+			N$1.A3,
+			N$1.C4,
+			N$1.D4,
+			N$1.F4
+		]],
+		[4, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.F4,
+			N$1.G4
+		]],
+		[5, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.E4,
+			N$1.G4
+		]],
+		[6, [
+			N$1.A3,
+			N$1.C4,
+			N$1.E4,
+			N$1.F4
+		]],
+		[7, [
+			N$1.A3,
+			N$1.C4,
+			N$1.Eb4,
+			N$1.F4
+		]],
+		[8, [
+			N$1.A3,
+			N$1.C4,
+			N$1.E4,
+			N$1.F4
+		]],
+		[9, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.F4,
+			N$1.G4
+		]],
+		[10, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.E4,
+			N$1.G4
+		]],
+		[11, [
+			N$1.A3,
+			N$1.C4,
+			N$1.E4,
+			N$1.G4
+		]],
+		[12, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.F4,
+			N$1.A4
+		]],
+		[13, [
+			N$1.G3,
+			N$1.Cs4,
+			N$1.E4,
+			N$1.A4
+		]],
+		[14, [
+			N$1.A3,
+			N$1.C4,
+			N$1.D4,
+			N$1.F4
+		]],
+		[15, [
+			N$1.Bb3,
+			N$1.D4,
+			N$1.E4,
+			N$1.G4
+		]]
+	].forEach(([bar, notes]) => {
+		if (bar === 14) {
+			putChord(bar, 0, c(notes, 3.2, .44));
+			putChord(bar, 4, c([
+				N$1.Bb3,
+				N$1.D4,
+				N$1.F4,
+				N$1.G4
+			], 3.2, .44));
+		} else if (bar % 2 === 0) {
+			putChord(bar, 0, c(notes, 3.6, .42));
+			putChord(bar, 5, c(notes, 1.8, .3));
+		} else {
+			putChord(bar, 0, c(notes, 2.2, .38));
+			putChord(bar, 3, c(notes, 1.6, .3));
+			putChord(bar, 6, c(notes, 1.5, .34));
+		}
+	});
+	for (let bar = 0; bar < 16; bar++) {
+		const isFillBar = bar === 7 || bar === 15;
+		const isSectionB = bar >= 8;
+		hit(bar, 0, "kick", isSectionB ? .96 : .9);
+		if (bar % 2 === 0) {
+			hit(bar, 3, "kickSoft", .6);
+			hit(bar, 5, "kick", .8);
+		} else {
+			hit(bar, 4, "kick", .72);
+			if (!isFillBar) hit(bar, 6, "kickSoft", .64);
+		}
+		hit(bar, 2, "snare", isSectionB ? .82 : .72);
+		if (!isFillBar) {
+			hit(bar, 6, "snare", isSectionB ? .86 : .76);
+			if (bar % 2 === 0) hit(bar, 7, "snareGhost", .32, .5);
+		}
+		for (let s = 0; s < 8; s++) {
+			if (isFillBar && s >= 5) continue;
+			if (s === 4 && bar % 4 === 2) hit(bar, s, "hatOpen", isSectionB ? .48 : .38);
+			else {
+				const vel = s % 2 === 0 ? .36 : .24;
+				hit(bar, s, "hat", isSectionB ? vel + .06 : vel);
+			}
+		}
+		if (bar === 7) {
+			hit(bar, 5, "tomHi", .65);
+			hit(bar, 6, "snare", .75);
+			hit(bar, 6, "snareGhost", .5, .5);
+			hit(bar, 7, "tomLo", .8);
+			hit(bar, 7, "hatOpen", .42);
+		} else if (bar === 15) {
+			hit(bar, 4, "snare", .72);
+			hit(bar, 5, "tomHi", .76);
+			hit(bar, 5, "tomHi", .58, .5);
+			hit(bar, 6, "snare", .84);
+			hit(bar, 6, "tomLo", .74, .5);
+			hit(bar, 7, "kick", .9);
+			hit(bar, 7, "snare", .92);
+		}
+	}
+	return {
+		lead,
+		counter,
+		bass,
+		chords,
+		drums
+	};
+}
 // src/game/audio.ts
-var LEAD_NOTES = [
-	523.25,
-	0,
-	659.25,
-	0,
-	783.99,
-	659.25,
-	587.33,
-	0,
-	523.25,
-	0,
-	392,
-	0,
-	440,
-	493.88,
-	523.25,
-	0,
-	698.46,
-	0,
-	659.25,
-	0,
-	587.33,
-	0,
-	523.25,
-	0,
-	587.33,
-	659.25,
-	783.99,
-	0,
-	659.25,
-	587.33,
-	493.88,
-	0,
-	880,
-	0,
-	783.99,
-	0,
-	659.25,
-	587.33,
-	523.25,
-	0,
-	659.25,
-	0,
-	783.99,
-	880,
-	783.99,
-	0,
-	659.25,
-	0,
-	698.46,
-	783.99,
-	880,
-	0,
-	783.99,
-	659.25,
-	587.33,
-	0,
-	659.25,
-	0,
-	587.33,
-	0,
-	523.25,
-	0,
-	0,
-	0
-];
-var BASS_NOTES = [
-	130.81,
-	0,
-	196,
-	0,
-	130.81,
-	0,
-	196,
-	0,
-	130.81,
-	0,
-	196,
-	0,
-	146.83,
-	0,
-	164.81,
-	0,
-	174.61,
-	0,
-	261.63,
-	0,
-	174.61,
-	0,
-	220,
-	0,
-	196,
-	0,
-	293.66,
-	0,
-	196,
-	0,
-	246.94,
-	0,
-	110,
-	0,
-	164.81,
-	0,
-	110,
-	0,
-	164.81,
-	0,
-	164.81,
-	0,
-	246.94,
-	0,
-	164.81,
-	0,
-	196,
-	0,
-	174.61,
-	0,
-	261.63,
-	0,
-	196,
-	0,
-	293.66,
-	0,
-	130.81,
-	0,
-	196,
-	0,
-	130.81,
-	0,
-	0,
-	0
-];
-var ARP_NOTES = [
-	261.63,
-	329.63,
-	392,
-	523.25,
-	392,
-	329.63,
-	261.63,
-	329.63,
-	261.63,
-	329.63,
-	392,
-	523.25,
-	392,
-	329.63,
-	261.63,
-	329.63,
-	349.23,
-	440,
-	523.25,
-	440,
-	349.23,
-	440,
-	523.25,
-	440,
-	392,
-	493.88,
-	587.33,
-	493.88,
-	392,
-	493.88,
-	587.33,
-	493.88,
-	220,
-	261.63,
-	329.63,
-	440,
-	329.63,
-	261.63,
-	220,
-	261.63,
-	329.63,
-	392,
-	493.88,
-	392,
-	329.63,
-	392,
-	493.88,
-	392,
-	349.23,
-	440,
-	523.25,
-	440,
-	392,
-	493.88,
-	587.33,
-	493.88,
-	261.63,
-	329.63,
-	392,
-	523.25,
-	392,
-	329.63,
-	261.63,
-	0
-];
-var DRUM_PATTERN = [
-	1,
-	2,
-	0,
-	2,
-	3,
-	2,
-	1,
-	2,
-	1,
-	2,
-	0,
-	2,
-	3,
-	2,
-	2,
-	2
-];
+var SONG = buildSongSchedule();
+var MUSIC_VOLUME = .22;
+var LOOKAHEAD_SEC = .14;
+var SCHEDULER_INTERVAL_MS = 28;
+/**
+* Generates an authentic NES / GameBoy Advance band-limited pulse PeriodicWave
+* with selectable duty cycle (e.g. 0.25 = warm woody retro lead, 0.125 = crisp counter-melody).
+*/
+function createPulseWave(ctx, duty, harmonics = 14) {
+	try {
+		const real = new Float32Array(harmonics + 1);
+		const imag = new Float32Array(harmonics + 1);
+		for (let k = 1; k <= harmonics; k++) {
+			const rolloff = 1 / (1 + k * k * .032);
+			imag[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * duty) * rolloff;
+		}
+		return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+	} catch {
+		return null;
+	}
+}
 var GameAudioEngine = class {
 	constructor() {
 		this.ctx = null;
 		this.musicMasterGain = null;
-		this.musicFilter = null;
+		this.musicDryBus = null;
+		this.echoSendGain = null;
 		this.noiseBuffer = null;
-		this.sequencerId = null;
+		this.pulse25Wave = null;
+		this.pulse125Wave = null;
+		this.schedulerId = null;
+		this.nextNoteTime = 0;
 		this.stepIndex = 0;
 		this.musicStarted = false;
 		this.isAppInBackground = false;
@@ -22074,24 +22330,24 @@ var GameAudioEngine = class {
 		if (!this.musicStarted || this.settings.muted || !this.settings.musicEnabled) return;
 		const ctx = this.ensureContext();
 		if (!ctx) return;
-		if (this.musicMasterGain) this.musicMasterGain.gain.setTargetAtTime(.16, ctx.currentTime, .08);
+		if (this.musicMasterGain) this.musicMasterGain.gain.setTargetAtTime(MUSIC_VOLUME, ctx.currentTime, .08);
 		this.startSequencer();
 	}
 	stopSequencer() {
-		if (this.sequencerId !== null) {
-			window.clearInterval(this.sequencerId);
-			this.sequencerId = null;
+		if (this.schedulerId !== null) {
+			window.clearInterval(this.schedulerId);
+			this.schedulerId = null;
 		}
 	}
 	syncSettings(settings) {
 		this.settings = { ...settings };
 		if (settings.muted || !settings.musicEnabled) {
 			this.stopSequencer();
-			if (this.musicMasterGain && this.ctx) this.musicMasterGain.gain.setTargetAtTime(0, this.ctx.currentTime, .04);
+			if (this.musicMasterGain && this.ctx) this.musicMasterGain.gain.setTargetAtTime(0, this.ctx.currentTime, .05);
 			return;
 		}
-		if (this.musicMasterGain && this.ctx && !this.isAppInBackground) this.musicMasterGain.gain.setTargetAtTime(.16, this.ctx.currentTime, .08);
-		if (this.musicStarted && !this.isAppInBackground && this.sequencerId === null) this.startSequencer();
+		if (this.musicMasterGain && this.ctx && !this.isAppInBackground) this.musicMasterGain.gain.setTargetAtTime(MUSIC_VOLUME, this.ctx.currentTime, .08);
+		if (this.musicStarted && !this.isAppInBackground && this.schedulerId === null) this.startSequencer();
 	}
 	ensureContext() {
 		if (typeof window === "undefined" || this.isAppInBackground) return null;
@@ -22106,121 +22362,293 @@ var GameAudioEngine = class {
 		}
 		if (this.ctx.state === "suspended" && !this.isAppInBackground) this.ctx.resume().catch(() => void 0);
 		if (!this.musicMasterGain && this.ctx) {
-			const master = this.ctx.createGain();
-			const filter = this.ctx.createBiquadFilter();
-			filter.type = "lowpass";
-			filter.frequency.value = 2600;
-			master.gain.value = !this.settings.muted && this.settings.musicEnabled ? .16 : 0;
-			filter.connect(master);
-			master.connect(this.ctx.destination);
-			this.musicFilter = filter;
+			const ctx = this.ctx;
+			const master = ctx.createGain();
+			master.gain.value = !this.settings.muted && this.settings.musicEnabled ? MUSIC_VOLUME : 0;
+			const comp = ctx.createDynamicsCompressor();
+			comp.threshold.value = -16;
+			comp.knee.value = 18;
+			comp.ratio.value = 3;
+			comp.attack.value = .008;
+			comp.release.value = .14;
+			const dryBus = ctx.createBiquadFilter();
+			dryBus.type = "lowpass";
+			dryBus.frequency.value = 3400;
+			dryBus.Q.value = .55;
+			const echoSend = ctx.createGain();
+			echoSend.gain.value = .2;
+			const delay = ctx.createDelay(1);
+			delay.delayTime.value = EIGHTH_SEC * 1.5;
+			const echoLp = ctx.createBiquadFilter();
+			echoLp.type = "lowpass";
+			echoLp.frequency.value = 1750;
+			const feedback = ctx.createGain();
+			feedback.gain.value = .24;
+			dryBus.connect(comp);
+			echoSend.connect(delay);
+			delay.connect(echoLp);
+			echoLp.connect(feedback);
+			feedback.connect(delay);
+			echoLp.connect(comp);
+			comp.connect(master);
+			master.connect(ctx.destination);
 			this.musicMasterGain = master;
+			this.musicDryBus = dryBus;
+			this.echoSendGain = echoSend;
+			this.pulse25Wave = createPulseWave(ctx, .25, 14);
+			this.pulse125Wave = createPulseWave(ctx, .125, 16);
 		}
 		if (!this.noiseBuffer && this.ctx) {
 			const sampleRate = this.ctx.sampleRate;
-			const length = Math.floor(sampleRate * .2);
+			const length = Math.floor(sampleRate * .25);
 			const buffer = this.ctx.createBuffer(1, length, sampleRate);
 			const data = buffer.getChannelData(0);
-			for (let i = 0; i < length; i++) data[i] = i % 2 === 0 ? Math.random() * 2 - 1 : data[Math.max(0, i - 1)];
+			let last = 0;
+			for (let i = 0; i < length; i++) {
+				const w = Math.random() * 2 - 1;
+				last = last * .35 + w * .65;
+				data[i] = i % 2 === 0 ? last : data[Math.max(0, i - 1)];
+			}
 			this.noiseBuffer = buffer;
 		}
 		return this.ctx;
 	}
-	playMusicNote(freq, durationSec, volume, type, detuneCents = 0) {
-		if (!freq || this.isAppInBackground || this.settings.muted || !this.settings.musicEnabled) return;
+	/**
+	* Warm expressive singing lead voice: 25% pulse wave + subtle filter pluck +
+	* delayed vibrato on sustained notes + light SNES echo send.
+	*/
+	scheduleLead(ev, time, isCounter = false) {
 		const ctx = this.ctx;
-		const dest = this.musicFilter || this.musicMasterGain;
-		if (!ctx || !dest || ctx.state !== "running") return;
-		try {
-			const start = ctx.currentTime + .008;
+		const bus = this.musicDryBus;
+		if (!ctx || !bus || !this.echoSendGain) return;
+		const durSec = Math.max(.06, ev.dur * EIGHTH_SEC * .92);
+		const osc = ctx.createOscillator();
+		const lp = ctx.createBiquadFilter();
+		const env = ctx.createGain();
+		const wave = isCounter ? this.pulse125Wave : this.pulse25Wave;
+		if (wave) osc.setPeriodicWave(wave);
+		else osc.type = isCounter ? "triangle" : "square";
+		const microDetune = isCounter ? 4 : -2;
+		osc.detune.setValueAtTime(microDetune, time);
+		osc.frequency.setValueAtTime(ev.freq, time);
+		if (ev.slideTo) {
+			osc.frequency.setValueAtTime(ev.freq, time + durSec * .35);
+			osc.frequency.exponentialRampToValueAtTime(ev.slideTo, time + durSec);
+		}
+		let lfo = null;
+		if (!isCounter && ev.dur >= 1.9) {
+			lfo = ctx.createOscillator();
+			const lfoGain = ctx.createGain();
+			lfo.frequency.value = 5.4;
+			lfoGain.gain.setValueAtTime(1e-4, time);
+			lfoGain.gain.setValueAtTime(1e-4, time + .14);
+			lfoGain.gain.linearRampToValueAtTime(6.5, time + Math.min(durSec * .7, .34));
+			lfo.connect(lfoGain);
+			lfoGain.connect(osc.detune);
+			lfo.start(time);
+			lfo.stop(time + durSec + .05);
+		}
+		lp.type = "lowpass";
+		const peakCut = isCounter ? 1850 : 2800 + ev.vel * 1100;
+		const sustainCut = isCounter ? 1050 : 1450 + ev.vel * 450;
+		lp.frequency.setValueAtTime(peakCut, time);
+		lp.frequency.exponentialRampToValueAtTime(sustainCut, time + Math.min(durSec * .5, .18));
+		const peakGain = (isCounter ? .085 : .2) * ev.vel;
+		env.gain.setValueAtTime(1e-4, time);
+		env.gain.linearRampToValueAtTime(peakGain, time + .012);
+		env.gain.exponentialRampToValueAtTime(peakGain * .68, time + Math.min(durSec * .42, .14));
+		env.gain.setValueAtTime(peakGain * .62, Math.max(time + .02, time + durSec * .78));
+		env.gain.exponentialRampToValueAtTime(1e-4, time + durSec + .035);
+		osc.connect(lp);
+		lp.connect(env);
+		env.connect(bus);
+		env.connect(this.echoSendGain);
+		osc.start(time);
+		osc.stop(time + durSec + .06);
+	}
+	/** Warm electric-bass / SNES synth bass (deep round fundamental + gentle harmonic pluck). */
+	scheduleBass(ev, time) {
+		const ctx = this.ctx;
+		const bus = this.musicDryBus;
+		if (!ctx || !bus) return;
+		const durSec = Math.max(.08, ev.dur * EIGHTH_SEC * .9);
+		const sub = ctx.createOscillator();
+		const pluck = ctx.createOscillator();
+		const lp = ctx.createBiquadFilter();
+		const env = ctx.createGain();
+		const pluckGain = ctx.createGain();
+		sub.type = "triangle";
+		pluck.type = "sawtooth";
+		sub.frequency.setValueAtTime(ev.freq, time);
+		pluck.frequency.setValueAtTime(ev.freq * 2, time);
+		if (ev.slideTo) {
+			sub.frequency.setValueAtTime(ev.freq, time + durSec * .25);
+			sub.frequency.exponentialRampToValueAtTime(ev.slideTo, time + durSec);
+			pluck.frequency.setValueAtTime(ev.freq * 2, time + durSec * .25);
+			pluck.frequency.exponentialRampToValueAtTime(ev.slideTo * 2, time + durSec);
+		}
+		lp.type = "lowpass";
+		lp.frequency.setValueAtTime(760 + ev.vel * 280, time);
+		lp.frequency.exponentialRampToValueAtTime(240, time + Math.min(durSec, .22));
+		lp.Q.value = 1.1;
+		const peak = .34 * ev.vel;
+		pluckGain.gain.value = .14;
+		env.gain.setValueAtTime(1e-4, time);
+		env.gain.linearRampToValueAtTime(peak, time + .009);
+		env.gain.exponentialRampToValueAtTime(peak * .72, time + .08);
+		env.gain.exponentialRampToValueAtTime(1e-4, time + durSec + .025);
+		sub.connect(env);
+		pluck.connect(pluckGain);
+		pluckGain.connect(lp);
+		lp.connect(env);
+		env.connect(bus);
+		sub.start(time);
+		pluck.start(time);
+		sub.stop(time + durSec + .05);
+		pluck.stop(time + durSec + .05);
+	}
+	/** Lush soft vintage electric-piano / pad chord voicing (no robotic arpeggios!). */
+	scheduleChord(ev, time) {
+		const ctx = this.ctx;
+		const bus = this.musicDryBus;
+		if (!ctx || !bus) return;
+		const durSec = Math.max(.14, ev.dur * EIGHTH_SEC * .96);
+		const lp = ctx.createBiquadFilter();
+		const env = ctx.createGain();
+		lp.type = "lowpass";
+		lp.frequency.setValueAtTime(1450, time);
+		lp.frequency.exponentialRampToValueAtTime(720, time + durSec);
+		const perNoteGain = .14 * ev.vel / Math.max(1, Math.sqrt(ev.notes.length));
+		env.gain.setValueAtTime(1e-4, time);
+		env.gain.linearRampToValueAtTime(perNoteGain, time + .025);
+		env.gain.exponentialRampToValueAtTime(perNoteGain * .65, time + durSec * .5);
+		env.gain.exponentialRampToValueAtTime(1e-4, time + durSec + .08);
+		lp.connect(env);
+		env.connect(bus);
+		if (this.echoSendGain) env.connect(this.echoSendGain);
+		ev.notes.forEach((freq, idx) => {
+			const osc = ctx.createOscillator();
+			osc.type = idx % 2 === 0 ? "triangle" : "sine";
+			osc.frequency.setValueAtTime(freq, time);
+			osc.detune.setValueAtTime((idx - 1.5) * 3.5, time);
+			const strum = time + idx * .008;
+			osc.connect(lp);
+			osc.start(strum);
+			osc.stop(strum + durSec + .12);
+		});
+	}
+	/** Punchy layered retro drum kit (kick + click, dual-layer snare, closed/open hats, toms). */
+	scheduleDrum(hit, stepTime) {
+		const ctx = this.ctx;
+		const bus = this.musicDryBus;
+		if (!ctx || !bus) return;
+		const time = stepTime + (hit.sub ? hit.sub * EIGHTH_SEC : 0);
+		const v = hit.vel;
+		if (hit.kind === "kick" || hit.kind === "kickSoft") {
 			const osc = ctx.createOscillator();
 			const env = ctx.createGain();
-			osc.type = type;
-			osc.frequency.setValueAtTime(freq, start);
-			if (detuneCents !== 0) osc.detune.setValueAtTime(detuneCents, start);
-			env.gain.setValueAtTime(1e-4, start);
-			env.gain.linearRampToValueAtTime(volume, start + .008);
-			env.gain.setValueAtTime(volume * .72, start + durationSec * .55);
-			env.gain.exponentialRampToValueAtTime(1e-4, start + durationSec);
+			osc.type = "sine";
+			const startHz = hit.kind === "kick" ? 148 : 128;
+			osc.frequency.setValueAtTime(startHz, time);
+			osc.frequency.exponentialRampToValueAtTime(46, time + .085);
+			env.gain.setValueAtTime(.42 * v, time);
+			env.gain.exponentialRampToValueAtTime(1e-4, time + .14);
 			osc.connect(env);
-			env.connect(dest);
-			osc.start(start);
-			osc.stop(start + durationSec + .02);
-		} catch {}
-	}
-	playDrum(hit) {
-		if (this.isAppInBackground || this.settings.muted || !this.settings.musicEnabled) return;
-		const ctx = this.ctx;
-		const dest = this.musicFilter || this.musicMasterGain;
-		if (!ctx || !dest || ctx.state !== "running") return;
-		const start = ctx.currentTime + .008;
-		try {
-			if (hit === 1) {
-				const osc = ctx.createOscillator();
-				const env = ctx.createGain();
-				osc.type = "triangle";
-				osc.frequency.setValueAtTime(160, start);
-				osc.frequency.exponentialRampToValueAtTime(42, start + .09);
-				env.gain.setValueAtTime(.32, start);
-				env.gain.exponentialRampToValueAtTime(1e-4, start + .11);
-				osc.connect(env);
-				env.connect(dest);
-				osc.start(start);
-				osc.stop(start + .12);
-			} else if (hit === 2 && this.noiseBuffer) {
-				const src = ctx.createBufferSource();
-				src.buffer = this.noiseBuffer;
-				const hp = ctx.createBiquadFilter();
-				hp.type = "highpass";
-				hp.frequency.value = 5e3;
-				const env = ctx.createGain();
-				env.gain.setValueAtTime(.08, start);
-				env.gain.exponentialRampToValueAtTime(1e-4, start + .035);
-				src.connect(hp);
-				hp.connect(env);
-				env.connect(dest);
-				src.start(start);
-				src.stop(start + .045);
-			} else if (hit === 3 && this.noiseBuffer) {
+			env.connect(bus);
+			osc.start(time);
+			osc.stop(time + .15);
+		} else if (hit.kind === "snare" || hit.kind === "snareGhost") {
+			const body = ctx.createOscillator();
+			const bodyEnv = ctx.createGain();
+			body.type = "triangle";
+			body.frequency.setValueAtTime(hit.kind === "snare" ? 205 : 230, time);
+			body.frequency.exponentialRampToValueAtTime(118, time + .07);
+			bodyEnv.gain.setValueAtTime(.22 * v, time);
+			bodyEnv.gain.exponentialRampToValueAtTime(1e-4, time + .08);
+			body.connect(bodyEnv);
+			bodyEnv.connect(bus);
+			body.start(time);
+			body.stop(time + .09);
+			if (this.noiseBuffer) {
 				const src = ctx.createBufferSource();
 				src.buffer = this.noiseBuffer;
 				const bp = ctx.createBiquadFilter();
 				bp.type = "bandpass";
-				bp.frequency.value = 1800;
-				const env = ctx.createGain();
-				env.gain.setValueAtTime(.18, start);
-				env.gain.exponentialRampToValueAtTime(1e-4, start + .09);
+				bp.frequency.value = hit.kind === "snare" ? 2100 : 2500;
+				bp.Q.value = .85;
+				const nEnv = ctx.createGain();
+				const dur = hit.kind === "snare" ? .12 : .055;
+				nEnv.gain.setValueAtTime(.2 * v, time);
+				nEnv.gain.exponentialRampToValueAtTime(1e-4, time + dur);
 				src.connect(bp);
-				bp.connect(env);
-				env.connect(dest);
-				src.start(start);
-				src.stop(start + .1);
+				bp.connect(nEnv);
+				nEnv.connect(bus);
+				src.start(time);
+				src.stop(time + dur + .02);
 			}
-		} catch {}
+		} else if ((hit.kind === "hat" || hit.kind === "hatOpen") && this.noiseBuffer) {
+			const src = ctx.createBufferSource();
+			src.buffer = this.noiseBuffer;
+			const hp = ctx.createBiquadFilter();
+			hp.type = "highpass";
+			hp.frequency.value = hit.kind === "hatOpen" ? 4800 : 6200;
+			const env = ctx.createGain();
+			const dur = hit.kind === "hatOpen" ? .17 : .042;
+			env.gain.setValueAtTime(.11 * v, time);
+			env.gain.exponentialRampToValueAtTime(1e-4, time + dur);
+			src.connect(hp);
+			hp.connect(env);
+			env.connect(bus);
+			src.start(time);
+			src.stop(time + dur + .02);
+		} else if (hit.kind === "tomHi" || hit.kind === "tomLo") {
+			const osc = ctx.createOscillator();
+			const env = ctx.createGain();
+			osc.type = "triangle";
+			const f0 = hit.kind === "tomHi" ? 245 : 165;
+			osc.frequency.setValueAtTime(f0, time);
+			osc.frequency.exponentialRampToValueAtTime(f0 * .56, time + .12);
+			env.gain.setValueAtTime(.26 * v, time);
+			env.gain.exponentialRampToValueAtTime(1e-4, time + .15);
+			osc.connect(env);
+			env.connect(bus);
+			osc.start(time);
+			osc.stop(time + .16);
+		}
 	}
+	scheduleStep(idx, baseTime) {
+		const t = baseTime + (idx % 2 === 1 ? EIGHTH_SEC * SWING_RATIO : 0);
+		const lead = SONG.lead[idx];
+		if (lead) this.scheduleLead(lead, t, false);
+		const counter = SONG.counter[idx];
+		if (counter) this.scheduleLead(counter, t, true);
+		const bass = SONG.bass[idx];
+		if (bass) this.scheduleBass(bass, t);
+		const chord = SONG.chords[idx];
+		if (chord) this.scheduleChord(chord, t);
+		const hits = SONG.drums[idx];
+		for (const h of hits) this.scheduleDrum(h, t);
+	}
+	/** Precision Web Audio lookahead scheduler — zero setInterval jitter! */
 	startSequencer() {
-		if (typeof window === "undefined" || this.sequencerId !== null || this.isAppInBackground) return;
-		const stepMs = 155;
-		this.sequencerId = window.setInterval(() => {
+		if (typeof window === "undefined" || this.schedulerId !== null || this.isAppInBackground) return;
+		const ctx = this.ctx;
+		if (!ctx) return;
+		this.nextNoteTime = Math.max(ctx.currentTime + .05, this.nextNoteTime);
+		this.schedulerId = window.setInterval(() => {
 			if (this.isAppInBackground || typeof document !== "undefined" && document.hidden) {
 				this.pauseForBackground();
 				return;
 			}
-			if (this.settings.muted || !this.settings.musicEnabled) return;
-			const i = this.stepIndex % LEAD_NOTES.length;
-			this.stepIndex = (this.stepIndex + 1) % LEAD_NOTES.length;
-			const lead = LEAD_NOTES[i];
-			if (lead > 0) {
-				this.playMusicNote(lead, .18, .14, "square", -4);
-				this.playMusicNote(lead, .18, .06, "sawtooth", 6);
+			if (!this.ctx || this.settings.muted || !this.settings.musicEnabled) return;
+			if (this.ctx.state !== "running") return;
+			if (this.nextNoteTime < this.ctx.currentTime - .25) this.nextNoteTime = this.ctx.currentTime + .05;
+			while (this.nextNoteTime < this.ctx.currentTime + LOOKAHEAD_SEC) {
+				this.scheduleStep(this.stepIndex, this.nextNoteTime);
+				this.stepIndex = (this.stepIndex + 1) % 128;
+				this.nextNoteTime += EIGHTH_SEC;
 			}
-			const bass = BASS_NOTES[i];
-			if (bass > 0) this.playMusicNote(bass, .22, .28, "triangle");
-			const arp = ARP_NOTES[i];
-			if (arp > 0) this.playMusicNote(arp, .085, .055, "square");
-			const drum = DRUM_PATTERN[i % DRUM_PATTERN.length];
-			if (drum > 0) this.playDrum(drum);
-		}, stepMs);
+		}, SCHEDULER_INTERVAL_MS);
 	}
 	startAmbient() {
 		this.musicStarted = true;
@@ -22228,7 +22656,7 @@ var GameAudioEngine = class {
 		const ctx = this.ensureContext();
 		if (!ctx) return;
 		if (this.musicMasterGain) {
-			const target = !this.settings.muted && this.settings.musicEnabled ? .16 : 0;
+			const target = !this.settings.muted && this.settings.musicEnabled ? MUSIC_VOLUME : 0;
 			this.musicMasterGain.gain.setTargetAtTime(target, ctx.currentTime, .08);
 		}
 		this.startSequencer();
@@ -22237,24 +22665,28 @@ var GameAudioEngine = class {
 		if (!this.musicStarted || this.isAppInBackground) return;
 		const ctx = this.ensureContext();
 		if (ctx && ctx.state === "suspended") ctx.resume().catch(() => void 0);
-		if (!this.settings.muted && this.settings.musicEnabled && this.sequencerId === null) this.startSequencer();
+		if (!this.settings.muted && this.settings.musicEnabled && this.schedulerId === null) this.startSequencer();
 	}
-	playTone(freq, endFreq, durationSec, volume, type = "square", delaySec = 0) {
+	playTone(freq, endFreq, durationSec, volume, type = "triangle", delaySec = 0) {
 		if (this.isAppInBackground || this.settings.muted || !this.settings.sfxEnabled) return;
 		const ctx = this.ensureContext();
 		if (!ctx) return;
 		try {
 			const start = ctx.currentTime + delaySec;
 			const osc = ctx.createOscillator();
+			const lp = ctx.createBiquadFilter();
 			const gain = ctx.createGain();
 			osc.type = type;
 			osc.frequency.setValueAtTime(freq, start);
 			if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + durationSec);
+			lp.type = "lowpass";
+			lp.frequency.value = 3200;
 			gain.gain.setValueAtTime(.001, start);
 			gain.gain.linearRampToValueAtTime(volume, start + .006);
 			gain.gain.setValueAtTime(volume * .85, start + durationSec * .45);
 			gain.gain.exponentialRampToValueAtTime(1e-4, start + durationSec);
-			osc.connect(gain);
+			osc.connect(lp);
+			lp.connect(gain);
 			gain.connect(ctx.destination);
 			osc.start(start);
 			osc.stop(start + durationSec + .015);
@@ -22263,45 +22695,45 @@ var GameAudioEngine = class {
 	playTap() {
 		this.unlockFromGesture();
 		const jitter = .94 + Math.random() * .12;
-		this.playTone(620 * jitter, 1180 * jitter, .055, .035, "square");
-		this.playTone(310 * jitter, 190 * jitter, .045, .03, "triangle", .015);
+		this.playTone(580 * jitter, 1080 * jitter, .055, .04, "triangle");
+		this.playTone(290 * jitter, 180 * jitter, .045, .03, "sine", .012);
 	}
 	playUpgrade() {
 		this.unlockFromGesture();
-		this.playTone(392, 392, .055, .045, "square", 0);
-		this.playTone(523.25, 523.25, .055, .045, "square", .05);
-		this.playTone(659.25, 783.99, .11, .05, "square", .1);
+		this.playTone(349.23, 349.23, .055, .05, "triangle", 0);
+		this.playTone(440, 440, .055, .05, "triangle", .05);
+		this.playTone(523.25, 698.46, .12, .055, "triangle", .1);
 	}
 	playUnlockFloor() {
 		this.unlockFromGesture();
-		this.playTone(261.63, 261.63, .075, .05, "square", 0);
-		this.playTone(329.63, 329.63, .075, .05, "square", .07);
-		this.playTone(392, 392, .075, .05, "square", .14);
-		this.playTone(523.25, 523.25, .09, .055, "square", .21);
-		this.playTone(783.99, 1046.5, .22, .06, "triangle", .29);
+		this.playTone(293.66, 293.66, .075, .05, "triangle", 0);
+		this.playTone(349.23, 349.23, .075, .05, "triangle", .07);
+		this.playTone(440, 440, .075, .05, "triangle", .14);
+		this.playTone(523.25, 523.25, .09, .055, "triangle", .21);
+		this.playTone(698.46, 880, .24, .06, "triangle", .29);
 	}
 	playClaim() {
 		this.unlockFromGesture();
-		this.playTone(987.77, 987.77, .065, .05, "square", 0);
-		this.playTone(1318.51, 1318.51, .2, .055, "square", .06);
+		this.playTone(1046.5, 1046.5, .065, .048, "triangle", 0);
+		this.playTone(1396.91, 1396.91, .22, .055, "triangle", .06);
 	}
 	playClick() {
 		this.unlockFromGesture();
-		this.playTone(520, 380, .032, .025, "square");
+		this.playTone(500, 360, .032, .025, "triangle");
 	}
 	playPrestige() {
 		this.unlockFromGesture();
 		const fanfare = [
-			261.63,
-			329.63,
-			392,
+			349.23,
+			440,
 			523.25,
 			659.25,
-			783.99,
+			698.46,
+			880,
 			1046.5
 		];
 		fanfare.forEach((f, idx) => {
-			this.playTone(f, f * 1.01, idx === fanfare.length - 1 ? .32 : .07, .05, "square", idx * .065);
+			this.playTone(f, f * 1.01, idx === fanfare.length - 1 ? .36 : .075, .05, "triangle", idx * .065);
 		});
 	}
 };
@@ -53407,6 +53839,38 @@ function grantAdMobReward(state, rewardType, nowMs = Date.now()) {
 		summary
 	};
 }
+// src/game/username.ts
+var DEFAULT_PLAYER_NAME = "Lead Miner";
+/**
+* Strips control characters, angle brackets, and excess whitespace from a player username.
+*/
+function sanitizeUsername(raw) {
+	if (!raw) return "";
+	return raw.replace(/[<>]/g, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 24);
+}
+function validateUsername(raw) {
+	const cleaned = sanitizeUsername(raw);
+	if (cleaned.length < 2) return {
+		ok: false,
+		value: cleaned,
+		error: "too_short"
+	};
+	return {
+		ok: true,
+		value: cleaned
+	};
+}
+/**
+* Returns the custom player username when explicitly set (not the default placeholder),
+* otherwise falls back to the Google account display name and finally the default name.
+*/
+function resolveLeaderboardName(playerName, googleDisplayName) {
+	const custom = sanitizeUsername(playerName);
+	if (custom.length >= 2 && custom !== "Lead Miner") return custom;
+	const google = sanitizeUsername(googleDisplayName);
+	if (google.length >= 1) return google;
+	return DEFAULT_PLAYER_NAME;
+}
 // src/game/cloudRepository.ts
 function classifyFirestoreError(error) {
 	const lower = (error instanceof Error ? error.message : String(error || "")).toLowerCase();
@@ -53416,7 +53880,7 @@ function classifyFirestoreError(error) {
 	return "SYNC RETRY";
 }
 function sanitizeDisplayName(name, fallback = "Miner") {
-	const cleaned = (name || fallback).trim().replace(/\s+/g, " ").slice(0, 40);
+	const cleaned = sanitizeUsername(name || fallback);
 	return cleaned.length > 0 ? cleaned : fallback;
 }
 async function ensureUserProfile(user, preferredName) {
@@ -53426,10 +53890,23 @@ async function ensureUserProfile(user, preferredName) {
 	try {
 		if (!(await getDoc(ref)).exists()) await setDoc(ref, {
 			uid: user.uid,
-			displayName: sanitizeDisplayName(user.displayName || preferredName || user.email.split("@")[0]),
+			displayName: sanitizeDisplayName(preferredName || user.displayName || user.email.split("@")[0]),
 			email: user.email.slice(0, 160),
 			role: "player",
 			createdAt: serverTimestamp(),
+			updatedAt: serverTimestamp()
+		});
+	} catch (error) {
+		handleFirestoreError(error, OperationType.WRITE, userPath);
+	}
+}
+async function updateUserProfileDisplayName(uid, displayName) {
+	const userPath = `users/${uid}`;
+	const ref = Ye(db, "users", uid);
+	try {
+		if (!(await getDoc(ref)).exists()) return;
+		await updateDoc(ref, {
+			displayName: sanitizeDisplayName(displayName, "Miner"),
 			updatedAt: serverTimestamp()
 		});
 	} catch (error) {
@@ -54408,6 +54885,19 @@ var LogOut = createLucideIcon("log-out", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pickaxe = createLucideIcon("pickaxe", [
 	["path", {
 		d: "m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999",
@@ -55267,22 +55757,22 @@ var BottomNavDock = ({ activeTab, onSelectTab, claimableMissionsCount, hasActive
 				onClick: () => onSelectTab(item.id),
 				"aria-label": label,
 				"aria-current": active ? "page" : void 0,
-				className: `game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${active ? "btn-gold h-[48px] sm:h-12" : "btn-cream h-[46px] sm:h-10"}`,
+				className: `game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${active ? "btn-nav-active -mt-2 h-[54px] sm:h-[52px] z-10" : "btn-cream h-[46px] sm:h-11"}`,
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-[18px] h-[18px] sm:w-4 sm:h-4 shrink-0" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: `shrink-0 ${active ? "w-[22px] h-[22px] sm:w-5 sm:h-5" : "w-[18px] h-[18px] sm:w-4 sm:h-4"}` }),
 					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-[8px] leading-none sm:hidden",
+						className: `leading-none sm:hidden ${active ? "text-[8px] text-[#FFF9E6] gui-text-outline" : "text-[8px]"}`,
 						children: label
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "hidden sm:inline text-[11px] truncate",
+						className: `hidden sm:inline text-[11px] truncate ${active ? "text-[#FFF9E6] gui-text-outline" : ""}`,
 						children: label
 					}),
 					alertCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 bg-[#E53935] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none",
+						className: "absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[17px] h-[17px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md",
 						children: alertCount
 					}),
-					alertCount === 0 && readyDot && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B] animate-pulse" }),
+					alertCount === 0 && readyDot && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B]" }),
 					showProgressText && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "absolute top-0.5 right-1 sm:static text-[9px] sm:text-[10px] text-[#0284C7] leading-none",
 						children: "*"
@@ -56492,10 +56982,28 @@ var EmpireView = ({ state, initialSubTab = "workers", userEmail = null, cloudSta
 	});
 };
 // src/components/LeaderboardModal.tsx
-var LeaderboardModal = ({ isSignedIn, currentUid, onSignIn, onClose }) => {
+var LeaderboardModal = ({ isSignedIn, currentUid, playerName, googleDisplayName, onSaveUsername, onSignIn, onClose }) => {
 	const [rows, setRows] = import_react$1.useState([]);
 	const [loading, setLoading] = import_react$1.useState(false);
 	const [error, setError] = import_react$1.useState(null);
+	const [draftName, setDraftName] = import_react$1.useState(() => resolveLeaderboardName(playerName, googleDisplayName));
+	const [savingName, setSavingName] = import_react$1.useState(false);
+	const [nameFeedback, setNameFeedback] = import_react$1.useState(null);
+	import_react$1.useEffect(() => {
+		setDraftName(resolveLeaderboardName(playerName, googleDisplayName));
+	}, [playerName, googleDisplayName]);
+	const loadRankings = () => {
+		if (!isSignedIn) return;
+		setLoading(true);
+		setError(null);
+		fetchLeaderboard(20).then((data) => {
+			setRows(data);
+		}).catch(() => {
+			setError("Could not load rankings right now.");
+		}).finally(() => {
+			setLoading(false);
+		});
+	};
 	import_react$1.useEffect(() => {
 		if (!isSignedIn) return;
 		let active = true;
@@ -56512,98 +57020,949 @@ var LeaderboardModal = ({ isSignedIn, currentUid, onSignIn, onClose }) => {
 			active = false;
 		};
 	}, [isSignedIn]);
+	const handleSubmitName = async (e) => {
+		e.preventDefault();
+		const check = validateUsername(draftName);
+		if (!check.ok) {
+			setNameFeedback({
+				type: "err",
+				text: "Minimum 2 caractères."
+			});
+			return;
+		}
+		setSavingName(true);
+		setNameFeedback(null);
+		try {
+			await onSaveUsername(check.value);
+			setDraftName(check.value);
+			setNameFeedback({
+				type: "ok",
+				text: isSignedIn ? "Pseudo mis à jour !" : "Pseudo enregistré !"
+			});
+			if (isSignedIn) loadRankings();
+		} catch {
+			setNameFeedback({
+				type: "err",
+				text: "Impossible de sauvegarder le pseudo."
+			});
+		} finally {
+			setSavingName(false);
+		}
+	};
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Global Leaderboard",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-md max-h-[85dvh] overflow-y-auto pixel-panel-gold p-4 sm:p-5 space-y-4 shadow-2xl",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center justify-between gap-2",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-5 h-5 text-[#FFE066]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "font-display font-bold text-sm sm:text-base text-[#FFE899]",
-						children: "GLOBAL LEADERBOARD"
+			className: "w-full max-w-md max-h-[85dvh] overflow-y-auto pixel-panel-gold rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-5 h-5 text-[#FFE066]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "font-display font-bold text-sm sm:text-base text-[#FFE899] gui-text-outline",
+							children: "GLOBAL LEADERBOARD"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						"aria-label": "Close leaderboard",
+						onClick: onClose,
+						className: "game-btn btn-cream w-8 h-8 flex items-center justify-center",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
 					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					"aria-label": "Close leaderboard",
-					onClick: onClose,
-					className: "game-btn btn-cream w-8 h-8 flex items-center justify-center",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
-				})]
-			}), !isSignedIn ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "p-4 pixel-panel-dark text-center space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-xs text-[#E2D7C3] leading-relaxed",
-					children: "Sign in with Google to sync your mining empire to the cloud and compete on the live global leaderboard."
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: onSignIn,
-					className: "game-btn btn-lime w-full h-10 text-xs font-pixel font-bold",
-					children: "SIGN IN WITH GOOGLE"
-				})]
-			}) : loading ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "py-8 text-center text-xs font-pixel text-[#FFE29A]",
-				children: "LOADING RANKINGS..."
-			}) : error ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "p-3 bg-[#3B201E] border border-[#DC2626] text-xs text-[#FCA5A5]",
-				children: error
-			}) : rows.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "py-6 text-center text-xs text-[#E2D7C3]",
-				children: "No public rankings yet. Keep mining to claim #1!"
-			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "space-y-1.5",
-				children: rows.map((row, idx) => {
-					const isMe = currentUid === row.ownerId;
-					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: `flex items-center justify-between gap-2 px-3 py-2 border-2 ${isMe ? "bg-[#2C3E22] border-[#8BF03B]" : "bg-[#1F1812] border-[#523F22]"}`,
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2.5 min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: `w-6 text-center font-mono-num text-lg font-bold shrink-0 ${idx === 0 ? "text-[#FFE066]" : idx === 1 ? "text-[#D8E2EB]" : idx === 2 ? "text-[#E39A54]" : "text-[#A89D8E]"}`,
-								children: idx === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx(Crown, { className: "w-4 h-4 mx-auto" }) : `#${idx + 1}`
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0 leading-tight",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-xs font-pixel font-bold text-[#FFF9E6] truncate",
-									children: [
-										row.displayName,
-										" ",
-										isMe ? "(YOU)" : ""
-									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-[10px] text-[#B8AC99]",
-									children: [
-										"Lv.",
-										row.level,
-										" · ",
-										row.floorsUnlocked,
-										"/20 bays · ",
-										row.prestigeCount,
-										"★"
-									]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+					onSubmit: (e) => void handleSubmitName(e),
+					className: "p-3 rounded-xl bg-[#1A120A] border-2 border-[#8A6424] space-y-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							htmlFor: "leaderboard-username-input",
+							className: "flex items-center gap-1.5 text-[10px] font-pixel font-bold text-[#FFE29A]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5 text-[#FACC15]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "PSEUDO CLASSEMENT" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								id: "leaderboard-username-input",
+								"data-testid": "leaderboard-username-input",
+								type: "text",
+								maxLength: 24,
+								value: draftName,
+								onChange: (e) => {
+									setDraftName(e.target.value);
+									if (nameFeedback) setNameFeedback(null);
+								},
+								placeholder: "Ton pseudo...",
+								className: "flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[#2B2014] border-2 border-[#6B4E23] text-xs font-pixel text-[#FFF9E6] placeholder-[#9E8F78] focus:outline-none focus:border-[#FFE066]"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "submit",
+								"data-testid": "leaderboard-username-save",
+								disabled: savingName,
+								className: "game-btn btn-lime h-9 px-3 text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap shrink-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[#FFF9E6] gui-text-outline",
+									children: savingName ? "..." : "OK"
 								})]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "font-mono-num text-lg font-bold text-[#FFE899] shrink-0",
-							children: formatNumber(row.lifetimeCoins)
-						})]
-					}, row.ownerId);
+						}),
+						nameFeedback && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: `text-[10px] font-pixel ${nameFeedback.type === "ok" ? "text-[#A3FF52]" : "text-[#FCA5A5]"}`,
+							children: nameFeedback.text
+						})
+					]
+				}),
+				!isSignedIn ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "p-4 rounded-xl pixel-panel-dark text-center space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[#E2D7C3] leading-relaxed",
+						children: "Sign in with Google to sync your mining empire to the cloud and compete on the live global leaderboard."
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onSignIn,
+						className: "game-btn btn-lime w-full h-10 text-xs font-pixel font-bold",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[#FFF9E6] gui-text-outline",
+							children: "SIGN IN WITH GOOGLE"
+						})
+					})]
+				}) : loading ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "py-8 text-center text-xs font-pixel text-[#FFE29A]",
+					children: "LOADING RANKINGS..."
+				}) : error ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "p-3 rounded-xl bg-[#3B201E] border border-[#DC2626] text-xs text-[#FCA5A5]",
+					children: error
+				}) : rows.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "py-6 text-center text-xs text-[#E2D7C3]",
+					children: "No public rankings yet. Keep mining to claim #1!"
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "space-y-1.5",
+					children: rows.map((row, idx) => {
+						const isMe = currentUid === row.ownerId;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border-2 ${isMe ? "bg-[#2C3E22] border-[#8BF03B]" : "bg-[#1F1812] border-[#523F22]"}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `w-6 text-center font-mono-num text-lg font-bold shrink-0 ${idx === 0 ? "text-[#FFE066]" : idx === 1 ? "text-[#D8E2EB]" : idx === 2 ? "text-[#E39A54]" : "text-[#A89D8E]"}`,
+									children: idx === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx(Crown, { className: "w-4 h-4 mx-auto" }) : `#${idx + 1}`
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 leading-tight",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs font-pixel font-bold text-[#FFF9E6] truncate",
+										children: [
+											row.displayName,
+											" ",
+											isMe ? "(YOU)" : ""
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[10px] text-[#B8AC99]",
+										children: [
+											"Lv.",
+											row.level,
+											" · ",
+											row.floorsUnlocked,
+											"/20 bays · ",
+											row.prestigeCount,
+											"★"
+										]
+									})]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "font-mono-num text-lg font-bold text-[#FFE899] shrink-0",
+								children: formatNumber(row.lifetimeCoins)
+							})]
+						}, row.ownerId);
+					})
 				})
-			})]
+			]
 		})
 	});
 };
+// src/game/npcBehavior.ts
+var DEFAULT_MIN_X = 60;
+var DEFAULT_MAX_X = 560;
+function pickNextStation(agent, stations, fallbackMin, fallbackMax) {
+	if (stations.length === 0) {
+		const mid = (fallbackMin + fallbackMax) * .5;
+		return {
+			index: 0,
+			x: agent.x < mid ? fallbackMax - 12 : fallbackMin + 12
+		};
+	}
+	if (stations.length === 1) return {
+		index: 0,
+		x: Math.max(fallbackMin, Math.min(fallbackMax, stations[0]))
+	};
+	const seed = Math.abs(Math.sin(agent.id * 12.9898 + agent.idleTime * 7.233 + agent.stationIndex * 3.17));
+	let idx = Math.floor(seed * stations.length) % stations.length;
+	if (idx === agent.stationIndex) idx = (idx + 1 + agent.id % (stations.length - 1)) % stations.length;
+	const rawX = stations[idx];
+	return {
+		index: idx,
+		x: Math.max(fallbackMin, Math.min(fallbackMax, rawX))
+	};
+}
+function createNpcAgent(id, stations, speed, minX = DEFAULT_MIN_X, maxX = DEFAULT_MAX_X) {
+	const safeStations = stations.length > 0 ? stations : [(minX + maxX) * .5];
+	const startIdx = id % safeStations.length;
+	const startX = Math.max(minX, Math.min(maxX, safeStations[startIdx] + (id % 2 === 0 ? -18 : 18)));
+	const targetIdx = (startIdx + 1) % safeStations.length;
+	const targetX = Math.max(minX, Math.min(maxX, safeStations[targetIdx]));
+	return {
+		id,
+		x: startX,
+		targetX,
+		dir: targetX >= startX ? 1 : -1,
+		speed,
+		activity: "walk",
+		timer: 0,
+		walkDistance: id * 14,
+		hopPhase: 0,
+		stationIndex: targetIdx,
+		idleTime: id * 1.37
+	};
+}
+function triggerNpcCheer(agent, durationSec = .55) {
+	if (agent.activity !== "cheer") agent.timer = durationSec;
+	else agent.timer = Math.max(agent.timer, durationSec * .7);
+	agent.activity = "cheer";
+	agent.hopPhase = 1;
+}
+function stepNpcAgent(agent, dt, config) {
+	const safeDt = Math.max(0, Math.min(.1, dt));
+	const minX = config.minX;
+	const maxX = Math.max(minX, config.maxX);
+	const speedMult = Math.max(.5, Math.min(2.4, config.speedMultiplier ?? 1));
+	agent.idleTime += safeDt;
+	let footstep = false;
+	let startedInspect = false;
+	if (agent.hopPhase > 0) agent.hopPhase = Math.max(0, agent.hopPhase - safeDt * 2.6);
+	if (agent.activity === "cheer") {
+		agent.timer -= safeDt;
+		if (agent.timer <= 0) {
+			agent.activity = "walk";
+			agent.hopPhase = 0;
+		}
+		agent.x = Math.max(minX, Math.min(maxX, agent.x));
+		return {
+			footstep,
+			startedInspect
+		};
+	}
+	if (agent.activity === "inspect") {
+		agent.timer -= safeDt;
+		if (agent.timer <= 0) {
+			const next = pickNextStation(agent, config.stations, minX, maxX);
+			agent.stationIndex = next.index;
+			agent.targetX = next.x;
+			agent.dir = agent.targetX >= agent.x ? 1 : -1;
+			agent.activity = "walk";
+		}
+		agent.x = Math.max(minX, Math.min(maxX, agent.x));
+		return {
+			footstep,
+			startedInspect
+		};
+	}
+	const targetX = Math.max(minX, Math.min(maxX, agent.targetX));
+	const delta = targetX - agent.x;
+	const dist = Math.abs(delta);
+	const stepDist = agent.speed * speedMult * safeDt;
+	if (dist <= Math.max(2, stepDist)) {
+		agent.x = targetX;
+		agent.walkDistance += dist;
+		agent.activity = "inspect";
+		agent.timer = 1.3 + Math.abs(Math.sin(agent.idleTime * 5.13 + agent.id * 2.71)) * 1.2;
+		startedInspect = true;
+		return {
+			footstep,
+			startedInspect
+		};
+	}
+	const prevStepBucket = Math.floor(agent.walkDistance / 11);
+	agent.dir = delta >= 0 ? 1 : -1;
+	agent.x = Math.max(minX, Math.min(maxX, agent.x + agent.dir * stepDist));
+	agent.walkDistance += stepDist;
+	if (Math.floor(agent.walkDistance / 11) > prevStepBucket) footstep = true;
+	return {
+		footstep,
+		startedInspect
+	};
+}
+/** Returns 0..3 integer gait frame driven directly by distance walked. */
+function getNpcWalkFrame(agent) {
+	if (agent.activity !== "walk") return 0;
+	return Math.floor(agent.walkDistance / 6.5) % 4;
+}
+function getNpcBlinkOpen(agent) {
+	return (agent.idleTime + agent.id * 1.9) % 4.6 < 4.44;
+}
+// src/components/canvas/dataCenterSprites.ts
+function getServerVisualVariant(floorId) {
+	if (floorId === 7) return "immersion";
+	if (floorId === 12) return "cryo";
+	if (floorId === 13) return "subsea";
+	return "bunker";
+}
+function getNpcArchetypeForFloor(floor, isSupervisorSlot) {
+	if (isSupervisorSlot) return "supervisor";
+	if (floor.machineCategory === "server") return "tech";
+	if (floor.machineCategory === "quantum" || floor.machineCategory === "experimental") return "quantum";
+	return "miner";
+}
+/**
+* Draws architectural Data Center infrastructure onto the cached bay backdrop:
+* overhead steel cable tray ladder, fiber conduits, cold-aisle glass header rail,
+* and recessed raised-floor cooling vent grates.
+*/
+function drawDataCenterBackdropExtras(b, shaftW, vw, ceilH, deckY, variant, unlocked) {
+	const accent = variant === "immersion" ? "#60A5FA" : variant === "cryo" ? "#7DD3FC" : variant === "subsea" ? "#2DD4BF" : "#34D399";
+	const cableA = variant === "cryo" ? "#38BDF8" : variant === "subsea" ? "#14B8A6" : "#10B981";
+	const cableB = variant === "cryo" ? "#E0F2FE" : "#F59E0B";
+	for (let px = shaftW + 24; px < vw - 48; px += 62) {
+		b.fillStyle = "rgba(15, 28, 30, 0.34)";
+		b.fillRect(px, ceilH + 2, 2, deckY - ceilH - 2);
+		b.fillStyle = "rgba(186, 230, 253, 0.06)";
+		b.fillRect(px + 2, ceilH + 2, 1, deckY - ceilH - 2);
+	}
+	const trayY = ceilH + 11;
+	b.fillStyle = "#0B1218";
+	b.fillRect(shaftW + 6, trayY - 1, vw - shaftW - 58, 9);
+	b.fillStyle = "#2A3945";
+	b.fillRect(shaftW + 6, trayY, vw - shaftW - 58, 7);
+	b.fillStyle = "#64748B";
+	b.fillRect(shaftW + 6, trayY, vw - shaftW - 58, 2);
+	for (let rx = shaftW + 14; rx < vw - 58; rx += 16) {
+		b.fillStyle = "#151E26";
+		b.fillRect(rx, trayY + 2, 4, 4);
+	}
+	b.fillStyle = unlocked ? cableA : "#334155";
+	b.fillRect(shaftW + 8, trayY + 3, vw - shaftW - 62, 1);
+	b.fillStyle = unlocked ? cableB : "#475569";
+	b.fillRect(shaftW + 8, trayY + 5, vw - shaftW - 62, 1);
+	for (let sx = shaftW + 46; sx < vw - 64; sx += 92) {
+		b.fillStyle = "#475569";
+		b.fillRect(sx, ceilH, 2, trayY - ceilH);
+		b.fillStyle = "#CBD5E1";
+		b.fillRect(sx, ceilH + 1, 1, trayY - ceilH - 1);
+	}
+	if (unlocked) {
+		const aisleGrad = b.createLinearGradient(0, trayY + 8, 0, deckY - 10);
+		aisleGrad.addColorStop(0, variant === "cryo" ? "rgba(125,211,252,0.08)" : "rgba(52,211,153,0.07)");
+		aisleGrad.addColorStop(1, "rgba(15,23,42,0)");
+		b.fillStyle = aisleGrad;
+		b.fillRect(shaftW + 18, trayY + 8, vw - shaftW - 84, deckY - trayY - 18);
+	}
+	const mx = 532;
+	const my = ceilH + 34;
+	b.fillStyle = "#0B1218";
+	b.fillRect(531, my - 1, 24, 18);
+	b.fillStyle = "#334155";
+	b.fillRect(mx, my, 22, 16);
+	b.fillStyle = "#091117";
+	b.fillRect(534, my + 2, 18, 12);
+	if (unlocked) {
+		b.fillStyle = accent;
+		b.fillRect(536, my + 4, 8, 2);
+		b.fillStyle = "#E2E8F0";
+		b.fillRect(536, my + 8, 12, 1);
+		b.fillRect(536, my + 11, 7, 1);
+		b.fillStyle = "#FACC15";
+		b.fillRect(547, my + 4, 3, 2);
+	}
+	for (let gx = 60; gx <= 480; gx += 124) {
+		b.fillStyle = "#0D171F";
+		b.fillRect(gx - 2, deckY, 68, 5);
+		b.fillStyle = unlocked ? "#1E3A3D" : "#263038";
+		b.fillRect(gx, deckY + 1, 64, 3);
+		for (let sx = gx + 3; sx < gx + 61; sx += 5) {
+			b.fillStyle = unlocked ? accent : "#475569";
+			b.fillRect(sx, deckY + 2, 2, 1);
+		}
+	}
+	const pipeY = ceilH + 26;
+	if (variant === "immersion" || variant === "cryo") {
+		b.fillStyle = "#0B1218";
+		b.fillRect(shaftW + 12, pipeY - 1, vw - shaftW - 64, 5);
+		b.fillStyle = variant === "cryo" ? "#7DD3FC" : "#3B82F6";
+		b.fillRect(shaftW + 12, pipeY, vw - shaftW - 64, 3);
+		b.fillStyle = "#E0F2FE";
+		b.fillRect(shaftW + 12, pipeY, vw - shaftW - 64, 1);
+	}
+	for (const vx of [shaftW + 18, vw - 60]) {
+		b.fillStyle = "#1E293B";
+		b.fillRect(vx, ceilH + 10, 4, deckY - ceilH - 12);
+		b.fillStyle = unlocked ? accent : "#475569";
+		b.fillRect(vx + 1, ceilH + 18, 2, 6);
+	}
+}
+/**
+* Sleek flush-mounted Data Center cold-aisle ceiling LED fixture replacing rustic lanterns.
+*/
+function drawCeilingLedStrip(b, x, trayBottomY, variant, isLit) {
+	const glowRgb = variant === "immersion" ? "96, 165, 250" : variant === "cryo" ? "125, 211, 252" : variant === "subsea" ? "45, 212, 191" : "52, 211, 153";
+	if (isLit) {
+		const grad = b.createLinearGradient(x, trayBottomY + 2, x, trayBottomY + 62);
+		grad.addColorStop(0, `rgba(${glowRgb}, 0.24)`);
+		grad.addColorStop(.55, `rgba(${glowRgb}, 0.08)`);
+		grad.addColorStop(1, `rgba(${glowRgb}, 0)`);
+		b.fillStyle = grad;
+		b.beginPath();
+		b.moveTo(x - 22, trayBottomY + 2);
+		b.lineTo(x + 22, trayBottomY + 2);
+		b.lineTo(x + 48, trayBottomY + 62);
+		b.lineTo(x - 48, trayBottomY + 62);
+		b.closePath();
+		b.fill();
+	}
+	b.fillStyle = "#0F172A";
+	b.fillRect(x - 24, trayBottomY - 1, 48, 5);
+	b.fillStyle = "#475569";
+	b.fillRect(x - 23, trayBottomY, 46, 2);
+	b.fillStyle = isLit ? variant === "bunker" ? "#A7F3D0" : "#E0F2FE" : "#334155";
+	b.fillRect(x - 20, trayBottomY + 2, 40, 2);
+	if (isLit) {
+		b.fillStyle = "#FFFFFF";
+		b.fillRect(x - 16, trayBottomY + 2, 32, 1);
+	}
+}
+/**
+* Cohesive high-tech UPS battery backup stack & pressurized coolant cylinder for Data Center bays
+* (replaces rustic wooden/oil barrels beside the hopper chute).
+*/
+function drawDataCenterProps(b, x, deckY, variant, unlocked) {
+	const accent = variant === "immersion" ? "#60A5FA" : variant === "cryo" ? "#7DD3FC" : variant === "subsea" ? "#2DD4BF" : "#34D399";
+	if (unlocked) {
+		const cx = x - 24;
+		const cy = deckY - 30;
+		b.fillStyle = "rgba(0,0,0,0.4)";
+		b.fillRect(cx + 1, deckY - 3, 18, 4);
+		b.fillStyle = "#0B1218";
+		b.fillRect(cx, cy + 2, 16, 26);
+		b.fillRect(cx + 2, cy, 12, 3);
+		b.fillStyle = "#334155";
+		b.fillRect(cx + 1, cy + 3, 14, 24);
+		b.fillStyle = "#94A3B8";
+		b.fillRect(cx + 3, cy + 3, 3, 24);
+		b.fillStyle = variant === "cryo" ? "#38BDF8" : accent;
+		b.fillRect(cx + 1, cy + 12, 14, 3);
+		b.fillStyle = "#E2E8F0";
+		b.fillRect(cx + 5, cy + 1, 6, 3);
+		b.fillStyle = "#FACC15";
+		b.fillRect(cx + 7, cy + 2, 2, 1);
+		b.fillStyle = "#0F172A";
+		b.fillRect(cx + 2, cy + 25, 12, 3);
+	}
+	const ux = x;
+	const uy = deckY - 28;
+	b.fillStyle = "rgba(0,0,0,0.42)";
+	b.fillRect(ux + 2, deckY - 3, 24, 4);
+	b.fillStyle = "#0B1016";
+	b.fillRect(ux - 1, uy - 1, 24, 28);
+	b.fillStyle = "#1E293B";
+	b.fillRect(ux, uy, 22, 26);
+	b.fillStyle = "#64748B";
+	b.fillRect(ux, uy, 22, 2);
+	for (let i = 0; i < 3; i++) {
+		const py = uy + 4 + i * 7;
+		b.fillStyle = "#0F172A";
+		b.fillRect(ux + 2, py, 18, 5);
+		b.fillStyle = "#334155";
+		b.fillRect(ux + 3, py + 1, 10, 3);
+		b.fillStyle = unlocked ? i === 0 ? "#4ADE80" : accent : "#475569";
+		b.fillRect(ux + 15, py + 1, 3, 2);
+	}
+}
+/**
+* Renders a tall, high-craft 16-bit Data Center server cabinet (64x60 footprint)
+* with smoked-glass door sheen, overhead draped fiber bundles, live OLED waveform,
+* spinning top exhaust fans, cold-aisle floor bounce glow, and 4 floor-specific variants.
+*/
+function drawServerRack(ctx, rx, ry, r, t, floor, active, boosted, ceilH, deckY) {
+	const variant = getServerVisualVariant(floor.id);
+	const w = 64;
+	const h = 58;
+	const topY = ry - 15;
+	const trayBottom = ceilH + 18;
+	const accent = boosted && active ? "#FDE047" : variant === "immersion" ? "#60A5FA" : variant === "cryo" ? "#7DD3FC" : variant === "subsea" ? "#2DD4BF" : floor.palette.accent || "#34D399";
+	const secondaryLed = variant === "immersion" ? "#A5F3FC" : variant === "cryo" ? "#E0F2FE" : "#38BDF8";
+	const glowRgb = boosted && active ? "253, 224, 71" : variant === "immersion" ? "96, 165, 250" : variant === "cryo" ? "125, 211, 252" : variant === "subsea" ? "45, 212, 191" : "52, 211, 153";
+	if (active) {
+		const wash = ctx.createRadialGradient(rx + w * .5, topY + 30, 8, rx + w * .5, topY + 32, 54);
+		wash.addColorStop(0, `rgba(${glowRgb}, ${boosted ? .24 : .16})`);
+		wash.addColorStop(1, `rgba(${glowRgb}, 0)`);
+		ctx.fillStyle = wash;
+		ctx.fillRect(rx - 22, topY - 10, 108, 82);
+	}
+	ctx.fillStyle = "#0D141C";
+	ctx.fillRect(rx + 12, trayBottom, 6, topY - trayBottom);
+	ctx.fillStyle = "#475569";
+	ctx.fillRect(rx + 13, trayBottom, 4, topY - trayBottom);
+	ctx.fillStyle = "#94A3B8";
+	ctx.fillRect(rx + 14, trayBottom, 1, topY - trayBottom);
+	ctx.fillStyle = "#0D141C";
+	ctx.fillRect(rx + 46, trayBottom, 7, topY - trayBottom);
+	ctx.fillStyle = variant === "cryo" ? "#7DD3FC" : "#3E5A64";
+	ctx.fillRect(rx + 47, trayBottom, 5, topY - trayBottom);
+	ctx.fillStyle = "#E0F2FE";
+	ctx.fillRect(rx + 48, trayBottom, 1, topY - trayBottom);
+	ctx.fillStyle = "#0B1218";
+	ctx.fillRect(rx + 29, trayBottom, 6, topY - trayBottom);
+	ctx.fillStyle = active ? accent : "#334155";
+	ctx.fillRect(rx + 30, trayBottom, 2, topY - trayBottom);
+	ctx.fillStyle = active ? secondaryLed : "#475569";
+	ctx.fillRect(rx + 33, trayBottom, 1, topY - trayBottom);
+	if (active) {
+		const segLen = Math.max(4, topY - trayBottom);
+		const packetY = trayBottom + Math.floor(t * (boosted ? 48 : 26) + r * 9) % segLen;
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(rx + 30, packetY, 2, 3);
+	}
+	ctx.fillStyle = "rgba(0,0,0,0.42)";
+	ctx.fillRect(rx + 5, topY + 4, 65, 56);
+	ctx.fillStyle = "rgba(0,0,0,0.52)";
+	ctx.fillRect(rx - 3, deckY - 12, 70, 5);
+	if (active) {
+		ctx.fillStyle = `rgba(${glowRgb}, ${boosted ? .34 : .22})`;
+		ctx.fillRect(rx + 4, deckY - 10, 56, 3);
+	}
+	ctx.fillStyle = "#0B1016";
+	ctx.fillRect(rx - 2, topY - 2, 68, 62);
+	ctx.fillStyle = "#25313D";
+	ctx.fillRect(rx, topY, w, h);
+	ctx.fillStyle = "#64748B";
+	ctx.fillRect(rx, topY, w, 5);
+	ctx.fillStyle = "#CBD5E1";
+	ctx.fillRect(rx + 2, topY + 1, 34, 2);
+	ctx.fillStyle = "#18222C";
+	ctx.fillRect(rx + w - 4, topY + 5, 4, 53);
+	const fanSpin = active ? Math.floor(t * (boosted ? 18 : 10) + r) % 2 : 0;
+	for (const fx of [rx + 18, rx + 36]) {
+		ctx.fillStyle = "#0A0F14";
+		ctx.fillRect(fx, topY + 1, 10, 4);
+		ctx.fillStyle = active ? fanSpin ? "#94A3B8" : accent : "#334155";
+		ctx.fillRect(fx + (fanSpin ? 1 : 4), topY + 2, 4, 2);
+	}
+	ctx.fillStyle = active ? accent : "#334155";
+	ctx.fillRect(rx + 2, topY + 7, 2, 46);
+	ctx.fillRect(rx + w - 4, topY + 7, 2, 46);
+	if (active) {
+		ctx.fillStyle = "rgba(255,255,255,0.45)";
+		ctx.fillRect(rx + 2, topY + 7, 1, 8);
+	}
+	ctx.fillStyle = "#080D12";
+	ctx.fillRect(rx + 6, topY + 7, 52, 46);
+	if (variant === "immersion") {
+		const liqGrad = ctx.createLinearGradient(0, topY + 10, 0, topY + h - 8);
+		liqGrad.addColorStop(0, active ? "#0C4A6E" : "#1E293B");
+		liqGrad.addColorStop(1, active ? "#082F49" : "#0F172A");
+		ctx.fillStyle = liqGrad;
+		ctx.fillRect(rx + 8, topY + 10, 48, 40);
+		for (let bi = 0; bi < 5; bi++) {
+			const bx = rx + 11 + bi * 9;
+			ctx.fillStyle = "#334155";
+			ctx.fillRect(bx, topY + 16, 6, 30);
+			ctx.fillStyle = active ? accent : "#475569";
+			ctx.fillRect(bx + 2, topY + 20, 2, 22);
+			ctx.fillStyle = "#CBD5E1";
+			ctx.fillRect(bx, topY + 14, 6, 2);
+		}
+		if (active) for (let bu = 0; bu < 7; bu++) {
+			const bpx = rx + 10 + (bu * 13 + r * 7) % 42;
+			const bpy = topY + 46 - Math.floor(t * (14 + bu % 3 * 5) + bu * 9) % 34;
+			ctx.fillStyle = bu % 2 === 0 ? "#E0F2FE" : "#7DD3FC";
+			ctx.fillRect(bpx, bpy, 2, 2);
+		}
+		ctx.fillStyle = active ? "#BAE6FD" : "#475569";
+		ctx.fillRect(rx + 8, topY + 12, 48, 1);
+	} else {
+		ctx.fillStyle = "#031312";
+		ctx.fillRect(rx + 8, topY + 9, 28, 9);
+		ctx.fillStyle = "#1E293B";
+		ctx.fillRect(rx + 38, topY + 9, 18, 9);
+		ctx.fillStyle = "#94A3B8";
+		ctx.fillRect(rx + 40, topY + 11, 10, 2);
+		ctx.fillStyle = active ? "#4ADE80" : "#64748B";
+		ctx.fillRect(rx + 52, topY + 11, 2, 4);
+		ctx.fillStyle = active ? accent : "#475569";
+		ctx.fillRect(rx + 40, topY + 15, 7, 1);
+		if (active) for (let col = 0; col < 11; col++) {
+			const wave = Math.sin(t * (boosted ? 12 : 6) + col * .9 + r * 1.4);
+			const barH = Math.max(1, Math.min(6, Math.round((wave + 1) * 3)));
+			ctx.fillStyle = col > 7 ? "#FFFFFF" : accent;
+			ctx.fillRect(rx + 10 + col * 2, topY + 17 - barH, 1, barH);
+		}
+		for (let row = 0; row < 5; row++) {
+			const sy = topY + 20 + row * 7;
+			ctx.fillStyle = "#1F2D3A";
+			ctx.fillRect(rx + 8, sy, 48, 6);
+			ctx.fillStyle = "#3B4F63";
+			ctx.fillRect(rx + 8, sy, 48, 1);
+			ctx.fillStyle = "#CBD5E1";
+			ctx.fillRect(rx + 9, sy + 2, 1, 2);
+			ctx.fillRect(rx + w - 10, sy + 2, 1, 2);
+			if (variant === "subsea" && row === 2) {
+				ctx.fillStyle = "#0F766E";
+				ctx.fillRect(rx + 22, sy - 1, 20, 8);
+				ctx.fillStyle = "#99F6E4";
+				ctx.fillRect(rx + 24, sy + 1, 16, 4);
+				ctx.fillStyle = "#14B8A6";
+				ctx.fillRect(rx + 26, sy + 2, 12, 2);
+			} else {
+				for (let slot = 0; slot < 4; slot++) {
+					ctx.fillStyle = "#0B1218";
+					ctx.fillRect(rx + 12 + slot * 7, sy + 2, 5, 3);
+					ctx.fillStyle = "#334155";
+					ctx.fillRect(rx + 12 + slot * 7, sy + 2, 2, 1);
+				}
+				for (let led = 0; led < 4; led++) {
+					const phase = Math.sin(t * (boosted ? 14 : 7) + row * 1.15 + led * .9 + r * 1.6);
+					ctx.fillStyle = active && phase > -.25 ? phase > .65 ? "#FFFFFF" : led === 3 ? secondaryLed : accent : "#131D26";
+					ctx.fillRect(rx + 42 + led * 3, sy + 2, 2, 2);
+				}
+			}
+		}
+		if (variant === "cryo") {
+			ctx.fillStyle = "rgba(224, 242, 254, 0.36)";
+			ctx.fillRect(rx + 6, topY + 7, 10, 2);
+			ctx.fillRect(rx + w - 18, topY + 7, 12, 2);
+			ctx.fillRect(rx + 6, topY + h - 8, 52, 2);
+		}
+	}
+	ctx.fillStyle = "rgba(224, 242, 254, 0.08)";
+	ctx.beginPath();
+	ctx.moveTo(rx + 8, topY + 7);
+	ctx.lineTo(rx + 22, topY + 7);
+	ctx.lineTo(rx + 10, topY + h - 7);
+	ctx.lineTo(rx + 6, topY + h - 7);
+	ctx.closePath();
+	ctx.fill();
+	ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+	ctx.fillRect(rx + 15, topY + 7, 2, 44);
+	ctx.fillStyle = "#151E27";
+	ctx.fillRect(rx - 1, topY + h - 4, 66, 4);
+	ctx.fillStyle = "#475569";
+	ctx.fillRect(rx + 2, topY + h - 3, 60, 1);
+	ctx.fillStyle = "#E2E8F0";
+	ctx.fillRect(rx + 2, topY + 3, 2, 2);
+	ctx.fillRect(rx + w - 4, topY + 3, 2, 2);
+}
+/**
+* Distinct heavy-duty industrial ASIC hash tower so ASIC bays look clearly separate
+* from sleek Data Center server cabinets.
+*/
+function drawAsicUnit(ctx, rx, ry, r, t, floor, active, boosted, ceilH, deckY) {
+	ctx.fillStyle = "rgba(0,0,0,0.38)";
+	ctx.fillRect(rx + 4, ry + 2, 58, 48);
+	ctx.fillStyle = "rgba(0,0,0,0.48)";
+	ctx.fillRect(rx - 2, deckY - 12, 62, 5);
+	ctx.fillStyle = "#1E150C";
+	ctx.fillRect(rx + 22, ceilH, 12, ry - ceilH);
+	ctx.fillStyle = "#B45309";
+	ctx.fillRect(rx + 24, ceilH, 8, ry - ceilH);
+	ctx.fillStyle = "#FCD34D";
+	ctx.fillRect(rx + 25, ceilH, 2, ry - ceilH);
+	ctx.fillStyle = "#121820";
+	ctx.fillRect(rx - 2, ry - 2, 60, 50);
+	ctx.fillStyle = "#334155";
+	ctx.fillRect(rx, ry, 56, 46);
+	ctx.fillStyle = "#94A3B8";
+	ctx.fillRect(rx, ry, 56, 4);
+	ctx.fillStyle = "#D97706";
+	ctx.fillRect(rx + 2, ry + 5, 52, 2);
+	ctx.fillStyle = "#0F172A";
+	ctx.fillRect(rx + 5, ry + 10, 46, 30);
+	for (let col = 0; col < 4; col++) {
+		const bx = rx + 7 + col * 11;
+		ctx.fillStyle = "#273444";
+		ctx.fillRect(bx, ry + 12, 9, 26);
+		ctx.fillStyle = "#64748B";
+		ctx.fillRect(bx, ry + 12, 1, 26);
+		for (let fy = 0; fy < 4; fy++) {
+			ctx.fillStyle = active && Math.sin(t * (boosted ? 12 : 7) + col * 1.8 + fy + r) > -.15 ? boosted ? "#FDE047" : floor.palette.accent : "#17202A";
+			ctx.fillRect(bx + 2, ry + 14 + fy * 6, 5, 3);
+		}
+	}
+}
+/**
+* Draws a richly articulated 16-bit NPC sprite driven by `NpcAgent` state:
+* - 4-frame distance-synced stride with depth-shaded back leg/arm & moving boots
+* - Subtle stride bob, idle breathing, natural eye blink, and joyful tap-cheer hop
+* - 4 distinct role silhouettes: miner, tech (Data Center Engineer), quantum, supervisor
+* - Dynamic inspection prop: holographic diagnostic scan beam on server racks, pickaxe, or tablet
+*/
+function drawUpgradedNpc(ctx, agent, groundY, archetype, accentColor, t) {
+	const dir = agent.dir;
+	const frame = getNpcWalkFrame(agent);
+	const walking = agent.activity === "walk";
+	const inspecting = agent.activity === "inspect";
+	const cheering = agent.activity === "cheer";
+	const strideBob = walking ? frame === 1 || frame === 3 ? -2 : 0 : Math.round(Math.sin(agent.idleTime * 3.2) * .6);
+	const cheerHop = cheering ? -Math.round(Math.sin(agent.hopPhase * Math.PI) * 9) : 0;
+	const mx = Math.round(agent.x);
+	const my = Math.round(groundY + strideBob + cheerHop);
+	const shadowScale = cheering ? Math.max(.55, 1 - Math.sin(agent.hopPhase * Math.PI) * .35) : walking && frame % 2 === 1 ? .9 : 1;
+	const palette = archetype === "tech" ? {
+		suit: "#1E3A5F",
+		suitLight: "#2E5B88",
+		vest: "#0F172A",
+		stripe: "#34D399",
+		pants: "#1E293B",
+		boots: "#0F172A",
+		skin: "#F0C09B",
+		hat: "#E2E8F0",
+		hatHi: "#FFFFFF",
+		visor: "#38BDF8",
+		glowRgb: "52, 211, 153",
+		hair: "#3B2818",
+		pack: "#334155"
+	} : archetype === "quantum" ? {
+		suit: "#CBD5E1",
+		suitLight: "#F8FAFC",
+		vest: "#0E7490",
+		stripe: "#67E8F9",
+		pants: "#94A3B8",
+		boots: "#1E293B",
+		skin: "#EBC3A6",
+		hat: "#F1F5F9",
+		hatHi: "#FFFFFF",
+		visor: "#22D3EE",
+		glowRgb: "56, 189, 248",
+		hair: "#1E293B",
+		pack: "#0284C7"
+	} : archetype === "supervisor" ? {
+		suit: "#334155",
+		suitLight: "#475569",
+		vest: "#F59E0B",
+		stripe: "#FEF08A",
+		pants: "#1E293B",
+		boots: "#1C140D",
+		skin: "#D69E73",
+		hat: "#FFFFFF",
+		hatHi: "#FFFBEB",
+		visor: "#FBBF24",
+		glowRgb: "251, 191, 36",
+		hair: "#1C1917",
+		pack: "#475569"
+	} : {
+		suit: "#C2410C",
+		suitLight: "#F97316",
+		vest: "#EA580C",
+		stripe: "#FEF08A",
+		pants: "#1D4ED8",
+		boots: "#291D14",
+		skin: "#F2C19B",
+		hat: "#FACC15",
+		hatHi: "#FEF9C3",
+		visor: "#FEF9C3",
+		glowRgb: "255, 244, 180",
+		hair: "#4A2B16",
+		pack: "#78350F"
+	};
+	ctx.fillStyle = "rgba(0,0,0,0.42)";
+	const shW = Math.round(20 * shadowScale);
+	ctx.fillRect(mx - Math.round(shW / 2) + 8, groundY - 2, shW, 4);
+	if (archetype === "miner") {
+		const beamGrad = ctx.createLinearGradient(dir > 0 ? mx + 14 : mx + 2, my - 32, dir > 0 ? mx + 64 : mx - 48, my - 20);
+		beamGrad.addColorStop(0, "rgba(255, 248, 190, 0.30)");
+		beamGrad.addColorStop(1, "rgba(255, 248, 190, 0)");
+		ctx.fillStyle = beamGrad;
+		ctx.beginPath();
+		ctx.moveTo(dir > 0 ? mx + 14 : mx + 2, my - 34);
+		ctx.lineTo(dir > 0 ? mx + 64 : mx - 48, my - 44);
+		ctx.lineTo(dir > 0 ? mx + 64 : mx - 48, my - 10);
+		ctx.lineTo(dir > 0 ? mx + 14 : mx + 2, my - 29);
+		ctx.closePath();
+		ctx.fill();
+	} else if (inspecting) {
+		const pulse = .22 + Math.sin(t * 9 + agent.id) * .08;
+		const beamStartX = dir > 0 ? mx + 17 : mx - 1;
+		const beamEndFar = dir > 0 ? mx + 44 : mx - 28;
+		const beamEndNear = dir > 0 ? mx + 22 : mx - 6;
+		const scanGrad = ctx.createLinearGradient(beamStartX, my - 20, beamEndFar, my - 46);
+		scanGrad.addColorStop(0, `rgba(${palette.glowRgb}, ${pulse + .14})`);
+		scanGrad.addColorStop(1, `rgba(${palette.glowRgb}, 0)`);
+		ctx.fillStyle = scanGrad;
+		ctx.beginPath();
+		ctx.moveTo(beamStartX, my - 19);
+		ctx.lineTo(beamEndFar, my - 48);
+		ctx.lineTo(beamEndNear, my - 50);
+		ctx.closePath();
+		ctx.fill();
+		const floatY = my - 48 - Math.round(Math.sin(t * 6 + agent.id) * 1.5);
+		ctx.fillStyle = "#0A1219";
+		ctx.fillRect(mx + 2, floatY - 1, 12, 7);
+		ctx.fillStyle = archetype === "supervisor" ? "#FBBF24" : accentColor;
+		ctx.fillRect(mx + 3, floatY, 10, 5);
+		ctx.fillStyle = "#0B1218";
+		if (archetype === "supervisor") {
+			ctx.fillRect(mx + 5, floatY + 2, 2, 2);
+			ctx.fillRect(mx + 7, floatY + 3, 2, 1);
+			ctx.fillRect(mx + 9, floatY + 1, 2, 2);
+		} else {
+			ctx.fillRect(mx + 5, floatY + 2, 2, 1);
+			ctx.fillRect(mx + 8, floatY + 1, 3, 3);
+		}
+	}
+	const strideA = walking ? frame === 1 ? 4 : frame === 3 ? -3 : 0 : 0;
+	const strideB = walking ? frame === 1 ? -3 : frame === 3 ? 4 : 0 : 0;
+	const backLegX = mx + 5 + strideB;
+	const frontLegX = mx + 7 + strideA;
+	const packX = dir > 0 ? mx - 3 : mx + 14;
+	ctx.fillStyle = "#0F1115";
+	ctx.fillRect(packX - 1, my - 24, 6, 13);
+	ctx.fillStyle = palette.pack;
+	ctx.fillRect(packX, my - 23, 4, 11);
+	ctx.fillStyle = palette.stripe;
+	ctx.fillRect(packX + 1, my - 21, 2, 4);
+	const backArmSwing = walking ? -strideA : cheering ? -6 : 0;
+	const backArmX = (dir > 0 ? mx + 2 : mx + 11) + Math.round(backArmSwing * .5);
+	const backArmY = cheering ? my - 29 : my - 22;
+	ctx.fillStyle = "#0F1115";
+	ctx.fillRect(backArmX - 1, backArmY - 1, 5, 11);
+	ctx.fillStyle = palette.suit;
+	ctx.fillRect(backArmX, backArmY, 3, 8);
+	ctx.fillStyle = palette.skin;
+	ctx.fillRect(backArmX, backArmY + 7, 3, 2);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(backLegX - 1, my - 11, 6, 11);
+	ctx.fillStyle = "#152238";
+	ctx.fillRect(backLegX, my - 11, 4, 7);
+	ctx.fillStyle = palette.boots;
+	ctx.fillRect(backLegX, my - 4, 5, 4);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(frontLegX - 1, my - 11, 6, 11);
+	ctx.fillStyle = palette.pants;
+	ctx.fillRect(frontLegX, my - 11, 4, 7);
+	ctx.fillStyle = palette.boots;
+	ctx.fillRect(frontLegX - (dir < 0 ? 1 : 0), my - 4, 5, 4);
+	ctx.fillStyle = "#64748B";
+	ctx.fillRect(frontLegX + (dir > 0 ? 3 : 0), my - 3, 2, 1);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(mx + 1, my - 25, 14, 15);
+	ctx.fillStyle = palette.suitLight;
+	ctx.fillRect(mx + 2, my - 24, 12, 13);
+	ctx.fillStyle = palette.suit;
+	ctx.fillRect(dir > 0 ? mx + 2 : mx + 10, my - 24, 4, 13);
+	ctx.fillStyle = palette.stripe;
+	ctx.fillRect(mx + 2, my - 16, 12, 2);
+	if (archetype === "tech" || archetype === "supervisor") {
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(dir > 0 ? mx + 9 : mx + 4, my - 22, 3, 4);
+		ctx.fillStyle = archetype === "supervisor" ? "#F59E0B" : "#34D399";
+		ctx.fillRect(dir > 0 ? mx + 10 : mx + 4, my - 21, 2, 1);
+	} else {
+		ctx.fillStyle = "#1E293B";
+		ctx.fillRect(mx + 7, my - 23, 2, 9);
+	}
+	ctx.fillStyle = "#1C140D";
+	ctx.fillRect(mx + 2, my - 12, 12, 2);
+	ctx.fillStyle = "#FACC15";
+	ctx.fillRect(dir > 0 ? mx + 8 : mx + 5, my - 12, 3, 2);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(mx + 2, my - 35, 12, 11);
+	ctx.fillStyle = palette.skin;
+	ctx.fillRect(mx + 3, my - 34, 10, 9);
+	ctx.fillStyle = palette.hair;
+	ctx.fillRect(dir > 0 ? mx + 3 : mx + 11, my - 33, 2, 5);
+	const eyeX = dir > 0 ? mx + 9 : mx + 5;
+	const eyeOpen = getNpcBlinkOpen(agent);
+	ctx.fillStyle = "#18100A";
+	if (eyeOpen) {
+		ctx.fillRect(eyeX, my - 31, 2, 2);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(eyeX + (dir > 0 ? 1 : 0), my - 31, 1, 1);
+	} else ctx.fillRect(eyeX, my - 30, 2, 1);
+	ctx.fillStyle = "#D98E6F";
+	ctx.fillRect(dir > 0 ? mx + 7 : mx + 7, my - 29, 2, 1);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(mx, my - 39, 16, 6);
+	ctx.fillStyle = palette.hat;
+	ctx.fillRect(mx + 1, my - 38, 14, 4);
+	ctx.fillStyle = palette.hatHi;
+	ctx.fillRect(mx + 2, my - 38, 6, 2);
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(dir > 0 ? mx + 14 : mx - 1, my - 35, 3, 2);
+	ctx.fillStyle = palette.hat;
+	ctx.fillRect(dir > 0 ? mx + 13 : mx, my - 35, 3, 1);
+	if (archetype === "tech" || archetype === "quantum") {
+		ctx.fillStyle = "#0B1218";
+		ctx.fillRect(dir > 0 ? mx + 7 : mx + 3, my - 35, 7, 5);
+		ctx.fillStyle = palette.visor;
+		ctx.fillRect(dir > 0 ? mx + 8 : mx + 4, my - 34, 5, 3);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(dir > 0 ? mx + 10 : mx + 4, my - 34, 2, 1);
+		ctx.fillStyle = "#475569";
+		ctx.fillRect(dir > 0 ? mx + 4 : mx + 11, my - 32, 2, 4);
+	} else if (archetype === "supervisor") {
+		ctx.fillStyle = "#F59E0B";
+		ctx.fillRect(dir > 0 ? mx + 11 : mx + 2, my - 38, 3, 2);
+		ctx.fillStyle = "#0F172A";
+		ctx.fillRect(dir > 0 ? mx + 4 : mx + 11, my - 33, 2, 5);
+		ctx.fillStyle = "#FBBF24";
+		ctx.fillRect(dir > 0 ? mx + 6 : mx + 8, my - 29, 3, 1);
+	} else {
+		ctx.fillStyle = palette.visor;
+		ctx.fillRect(dir > 0 ? mx + 12 : mx + 1, my - 37, 3, 3);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(dir > 0 ? mx + 13 : mx + 1, my - 37, 1, 1);
+	}
+	const frontArmSwing = walking ? strideA : cheering ? -6 : inspecting ? 3 : 0;
+	const handX = (dir > 0 ? mx + 11 : mx + 2) + Math.round(frontArmSwing * .4);
+	const handY = cheering ? my - 29 : inspecting ? my - 23 : my - 21;
+	const armTopY = cheering ? handY : my - 22;
+	ctx.fillStyle = "#0E0D0C";
+	ctx.fillRect(handX - 1, armTopY - 1, 5, 10);
+	ctx.fillStyle = palette.suitLight;
+	ctx.fillRect(handX, armTopY, 3, 7);
+	ctx.fillStyle = archetype === "miner" ? "#451A03" : "#0F172A";
+	ctx.fillRect(handX, armTopY + 6, 3, 2);
+	if (archetype === "tech" || archetype === "quantum") {
+		const tx = dir > 0 ? handX + 2 : handX - 6;
+		const ty = inspecting ? handY - 1 : handY + 2;
+		ctx.fillStyle = "#0B1218";
+		ctx.fillRect(tx - 1, ty - 1, 8, 7);
+		ctx.fillStyle = "#334155";
+		ctx.fillRect(tx, ty, 6, 5);
+		ctx.fillStyle = inspecting ? accentColor : "#38BDF8";
+		ctx.fillRect(tx + 1, ty + 1, 4, 3);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(tx + 1, ty + 1, 2, 1);
+	} else if (archetype === "supervisor") {
+		const cx = dir > 0 ? handX + 2 : handX - 5;
+		const cy = handY + 1;
+		ctx.fillStyle = "#0E0D0C";
+		ctx.fillRect(cx - 1, cy - 1, 7, 8);
+		ctx.fillStyle = "#92400E";
+		ctx.fillRect(cx, cy, 5, 6);
+		ctx.fillStyle = "#F8FAFC";
+		ctx.fillRect(cx + 1, cy + 1, 3, 4);
+		ctx.fillStyle = "#F59E0B";
+		ctx.fillRect(cx + 1, cy, 3, 1);
+	} else {
+		const px = dir > 0 ? handX + 2 : handX - 4;
+		const py = inspecting ? handY - 6 + Math.round(Math.sin(t * 14) * 3) : handY - 2;
+		ctx.fillStyle = "#0E0D0C";
+		ctx.fillRect(px - 1, py, 4, 12);
+		ctx.fillStyle = "#92400E";
+		ctx.fillRect(px, py + 1, 2, 10);
+		ctx.fillStyle = "#0E0D0C";
+		ctx.fillRect(px - 5, py - 3, 12, 4);
+		ctx.fillStyle = "#94A3B8";
+		ctx.fillRect(px - 4, py - 2, 10, 2);
+		ctx.fillStyle = "#FFFFFF";
+		ctx.fillRect(px - 2, py - 2, 5, 1);
+	}
+}
 // src/components/MiningFloorCanvas.tsx
 var VW = 680;
 var VH = 132;
 var SHAFT_W = 28;
 var CEIL_H = 10;
 var DECK_Y = 104;
-var POOL_SIZE = 28;
+var POOL_SIZE = 44;
 var ACTIVE_FRAME_MS = 1e3 / 24;
 var textureCache = {};
 function loadPixelTexture(src, onLoad) {
@@ -56933,9 +58292,17 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 			b.fillStyle = botAo;
 			b.fillRect(SHAFT_W, 90, 652, 14);
 			for (const px of [196, 428]) drawTimberBracket(b, px, bc, bayH);
-			drawHangingLantern(b, 114, 15, bc.lanternGlow, unlocked);
-			drawHangingLantern(b, 314, 15, bc.lanternGlow, unlocked);
-			drawHangingLantern(b, 536, 15, bc.lanternGlow, unlocked);
+			if (f.machineCategory === "server") {
+				const dcVariant = getServerVisualVariant(f.id);
+				drawDataCenterBackdropExtras(b, SHAFT_W, VW, CEIL_H, DECK_Y, dcVariant, unlocked);
+				drawCeilingLedStrip(b, 124, 29, dcVariant, unlocked);
+				drawCeilingLedStrip(b, 314, 29, dcVariant, unlocked);
+				drawCeilingLedStrip(b, 496, 29, dcVariant, unlocked);
+			} else {
+				drawHangingLantern(b, 114, 15, bc.lanternGlow, unlocked);
+				drawHangingLantern(b, 314, 15, bc.lanternGlow, unlocked);
+				drawHangingLantern(b, 536, 15, bc.lanternGlow, unlocked);
+			}
 			b.fillStyle = bc.beamMain;
 			b.fillRect(SHAFT_W, 0, 652, CEIL_H);
 			b.fillStyle = bc.beamTop;
@@ -57011,9 +58378,12 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 				b.fillStyle = "#CBD5E1";
 				b.fillRect(drumX + 2, 97, 4, 4);
 			}
-			const isMetal = biome.kind === "tech" || biome.kind === "gilded";
-			drawPixelBarrel(b, 594, 80, isMetal);
-			if (unlocked) drawPixelBarrel(b, 570, 82, isMetal);
+			if (f.machineCategory === "server") drawDataCenterProps(b, 594, DECK_Y, getServerVisualVariant(f.id), unlocked);
+			else {
+				const isMetal = biome.kind === "tech" || biome.kind === "gilded";
+				drawPixelBarrel(b, 594, 80, isMetal);
+				if (unlocked) drawPixelBarrel(b, 570, 82, isMetal);
+			}
 			const hx = 626;
 			const hy = 66;
 			b.fillStyle = "rgba(0,0,0,0.35)";
@@ -57068,9 +58438,34 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 				p.size = i % 4 === 0 ? 5 : 3;
 			}
 		};
+		const spawnSoftPuff = (px, py, color, vy = -18) => {
+			const p = particles[cursor % POOL_SIZE];
+			cursor++;
+			p.active = true;
+			p.x = px + (Math.random() - .5) * 6;
+			p.y = py;
+			p.vx = (Math.random() - .5) * 18;
+			p.vy = vy - Math.random() * 14;
+			p.life = 0;
+			p.maxLife = .34 + Math.random() * .2;
+			p.color = color;
+			p.size = 2;
+		};
 		let t = floor.id * 1.7;
 		let lastFlashSeen = 0;
+		let ventTimer = 0;
+		const initialRigCount = unlocked ? Math.min(4, 1 + Math.floor((level - 1) / 4)) : 2;
+		const initialStations = Array.from({ length: initialRigCount }, (_, r) => 62 + r * 124 + 22);
+		const npcAgents = [createNpcAgent(0, initialStations, 38, 52, 558), createNpcAgent(1, initialStations, 46, 52, 558)];
 		const drawRig = (rx, ry, r, active, boosted) => {
+			if (f.machineCategory === "server") {
+				drawServerRack(ctx, rx - 4, ry, r, t, f, active, boosted, CEIL_H, DECK_Y);
+				return;
+			}
+			if (f.machineCategory === "asic") {
+				drawAsicUnit(ctx, rx, ry, r, t, f, active, boosted, CEIL_H, DECK_Y);
+				return;
+			}
 			ctx.fillStyle = "rgba(0,0,0,0.36)";
 			ctx.fillRect(rx + 4, ry + 4, 58, 46);
 			ctx.fillStyle = "rgba(0,0,0,0.45)";
@@ -57120,18 +58515,6 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 				ctx.fillStyle = active ? boosted ? "#FB923C" : "#8BF03B" : "#64748B";
 				ctx.fillRect(rx + 46, sy + 3, 3, 5);
 			}
-			else if (f.machineCategory === "asic" || f.machineCategory === "server") for (let col = 0; col < 5; col++) {
-				const bx = rx + 9 + col * 8;
-				ctx.fillStyle = "#263342";
-				ctx.fillRect(bx, ry + 11, 6, 26);
-				ctx.fillStyle = "#475569";
-				ctx.fillRect(bx, ry + 11, 1, 26);
-				for (let row = 0; row < 4; row++) {
-					const lit = active && Math.sin(t * (boosted ? 12 : 7) + col * 1.9 + row + r) > -.1;
-					ctx.fillStyle = lit ? boosted ? "#FDE047" : pal.accent : "#17202A";
-					ctx.fillRect(bx + 2, ry + 13 + row * 6, 3, 3);
-				}
-			}
 			else {
 				const pulse = active ? Math.sin(t * (boosted ? 10 : 5) + r) * .5 + .5 : 0;
 				const coreColor = f.machineCategory === "experimental" ? "#FBBF24" : "#38BDF8";
@@ -57168,64 +58551,15 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 			ctx.fillStyle = "#FFFFFF";
 			ctx.fillRect(cx + 4, cy + 3, 2, 4);
 		};
-		const drawMiner = (mx, my, dir, step, alt) => {
-			const hatColor = alt ? "#FFFFFF" : bc.minerHat;
-			const vestColor = alt ? "#38BDF8" : bc.minerVest;
-			ctx.fillStyle = "rgba(0,0,0,0.38)";
-			ctx.fillRect(mx - 2, my - 2, 18, 4);
-			const beamGrad = ctx.createLinearGradient(dir > 0 ? mx + 12 : mx + 2, my - 28, dir > 0 ? mx + 64 : mx - 50, my - 18);
-			beamGrad.addColorStop(0, "rgba(255, 248, 190, 0.34)");
-			beamGrad.addColorStop(1, "rgba(255, 248, 190, 0)");
-			ctx.fillStyle = beamGrad;
-			ctx.beginPath();
-			ctx.moveTo(dir > 0 ? mx + 12 : mx + 2, my - 30);
-			ctx.lineTo(dir > 0 ? mx + 64 : mx - 50, my - 40);
-			ctx.lineTo(dir > 0 ? mx + 64 : mx - 50, my - 8);
-			ctx.lineTo(dir > 0 ? mx + 12 : mx + 2, my - 26);
-			ctx.closePath();
-			ctx.fill();
-			ctx.fillStyle = "#1A130D";
-			ctx.fillRect(mx + (step ? 1 : 3), my - 9, 4, 9);
-			ctx.fillRect(mx + (step ? 9 : 7), my - 9, 4, 9);
-			ctx.fillStyle = "#2563EB";
-			ctx.fillRect(mx + (step ? 2 : 4), my - 8, 2, 5);
-			ctx.fillRect(mx + (step ? 10 : 8), my - 8, 2, 5);
-			ctx.fillStyle = "#1A130D";
-			ctx.fillRect(mx, my - 21, 14, 13);
-			ctx.fillStyle = vestColor;
-			ctx.fillRect(mx + 1, my - 20, 12, 11);
-			ctx.fillStyle = "#FEF08A";
-			ctx.fillRect(mx + 1, my - 13, 12, 2);
-			ctx.fillStyle = "#1E293B";
-			ctx.fillRect(mx + 6, my - 19, 2, 9);
-			const px = dir > 0 ? mx + 13 : mx - 6;
-			const py = my - 19 + (step ? 2 : -1);
-			ctx.fillStyle = "#7C4A22";
-			ctx.fillRect(px, py, 3, 9);
-			ctx.fillStyle = "#CBD5E1";
-			ctx.fillRect(px - 3, py - 2, 9, 3);
-			ctx.fillStyle = "#FFFFFF";
-			ctx.fillRect(px - 2, py - 2, 4, 1);
-			ctx.fillStyle = "#1A130D";
-			ctx.fillRect(mx + 1, my - 30, 12, 10);
-			ctx.fillStyle = "#F2C19B";
-			ctx.fillRect(mx + 2, my - 29, 10, 8);
-			ctx.fillStyle = "#1B110A";
-			ctx.fillRect(dir > 0 ? mx + 8 : mx + 4, my - 26, 2, 2);
-			ctx.fillStyle = "#1A130D";
-			ctx.fillRect(mx - 1, my - 34, 16, 6);
-			ctx.fillStyle = hatColor;
-			ctx.fillRect(mx, my - 33, 14, 4);
-			ctx.fillStyle = "#FFFFFF";
-			ctx.fillRect(mx + 2, my - 33, 6, 2);
-			ctx.fillStyle = "#FEF9C3";
-			ctx.fillRect(dir > 0 ? mx + 12 : mx, my - 32, 3, 3);
-		};
 		const drawFrame = (dt) => {
 			const s = stateRef.current;
 			const spd = s.unlocked ? Math.min(3.5, (1 + Math.log10(s.level + 1) * .4) * Math.sqrt(s.boostMultiplier)) : 0;
 			if (s.unlocked) t += dt * spd;
-			if (s.flash > lastFlashSeen && s.unlocked) spawnBurst(VW * .5, 68, "#FFE066");
+			if (s.flash > lastFlashSeen && s.unlocked) {
+				spawnBurst(VW * .5, 68, "#FFE066");
+				const activeCrew = s.hasWorker ? 2 : 1;
+				for (let w = 0; w < activeCrew; w++) triggerNpcCheer(npcAgents[w], .45);
+			}
 			if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 3.5);
 			lastFlashSeen = s.flash;
 			ctx.drawImage(bg, 0, 0);
@@ -57249,9 +58583,20 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 			ctx.fillStyle = "#85705A";
 			for (let bx = 42 + beltOff; bx < 614; bx += 16) ctx.fillRect(bx, 97, 6, 4);
 			const rigCount = s.unlocked ? Math.min(4, 1 + Math.floor((s.level - 1) / 4)) : 2;
+			const stations = [];
 			for (let r = 0; r < rigCount; r++) {
 				const rx = 62 + r * 124;
 				drawRig(rx, 48, r, s.unlocked, s.boostMultiplier > 1);
+				stations.push(rx + 22);
+			}
+			if (s.unlocked && f.machineCategory === "server" && dt > 0) {
+				ventTimer += dt * (s.boostMultiplier > 1 ? 1.8 : 1);
+				if (ventTimer >= .42) {
+					ventTimer = 0;
+					const rx = 62 + Math.floor(Math.random() * rigCount) * 124;
+					const wispColor = f.id === 12 ? "#E0F2FE" : f.id === 7 ? "#93C5FD" : "#A7F3D0";
+					spawnSoftPuff(rx + 28, 36, wispColor, -22);
+				}
 			}
 			if (s.unlocked) {
 				const count = Math.min(8, 3 + Math.floor(Math.log10(s.level + 1) * 2));
@@ -57260,12 +58605,19 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 					drawPixelCoin(cx, 82);
 				}
 				const crewCount = s.hasWorker ? 2 : 1;
+				const npcSpeedMult = s.boostMultiplier > 1 ? 1.32 : 1;
 				for (let w = 0; w < crewCount; w++) {
-					const phase = t * (.55 + w * .14) + w * 2.1;
-					const mx = 74 + Math.floor((Math.sin(phase) + 1) * .5 * 470);
-					const dir = Math.cos(phase) >= 0 ? 1 : -1;
-					const step = Math.floor(t * 7 + w) % 2;
-					drawMiner(mx, 100, dir, step, w === 1);
+					const agent = npcAgents[w];
+					if (dt > 0) {
+						if (stepNpcAgent(agent, dt, {
+							minX: 52,
+							maxX: 558,
+							stations,
+							speedMultiplier: npcSpeedMult
+						}).footstep) spawnSoftPuff(agent.x + 8, 99, f.machineCategory === "server" ? "rgba(186,230,253,0.75)" : "rgba(226,204,168,0.68)", -10);
+					}
+					const archetype = getNpcArchetypeForFloor(f, w === 1);
+					drawUpgradedNpc(ctx, agent, 100, archetype, pal.accent, t);
 				}
 			} else {
 				ctx.fillStyle = "rgba(32, 22, 14, 0.36)";
@@ -57337,7 +58689,7 @@ var MiningFloorCanvas = ({ floor, unlocked, level, hasWorker, boostMultiplier, p
 	});
 };
 // src/components/MineView.tsx
-var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnlockFloor, onChangeBuyAmount, onOpenWorkers, onOpenStats, onOpenMissions, onOpenShop: _onOpenShop, onOpenCashOut: _onOpenCashOut, onOpenLeaderboard, onNavigateTab, onClaimQuest, onWatchRewardedAd }) => {
+var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnlockFloor, onChangeBuyAmount, onOpenWorkers, onOpenStats: _onOpenStats, onOpenMissions, onOpenShop: _onOpenShop, onOpenCashOut: _onOpenCashOut, onOpenLeaderboard, onNavigateTab, onClaimQuest, onWatchRewardedAd }) => {
 	const [pops, setPops] = import_react$1.useState([]);
 	const [popId, setPopId] = import_react$1.useState(1);
 	const [skyError, setSkyError] = import_react$1.useState(false);
@@ -57385,36 +58737,31 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-b from-black/22 via-transparent to-black/28" }),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "relative z-10 flex items-start justify-between gap-1.5 sm:gap-3",
+							className: "relative z-10 flex items-start justify-between gap-3",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-col gap-1.5 shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex items-start shrink-0",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
-										onClick: onOpenStats,
-										title: "Statistics",
-										"aria-label": "Open statistics",
+										onClick: onOpenLeaderboard,
+										title: "Global Leaderboard",
+										"aria-label": "Open leaderboard",
 										className: "game-btn btn-cream w-9 h-9 flex items-center justify-center",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "w-4 h-4" })
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "pixel-plaque px-2 py-1 text-[9px] sm:text-[10px] font-pixel text-[#B8FF7A] text-center whitespace-nowrap",
-										children: [
-											highestUnlocked,
-											"/",
-											FLOORS.length,
-											" ",
-											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "hidden sm:inline",
-												children: "BAYS"
-											})
-										]
-									})]
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Globe, { className: "w-4 h-4 text-[#0369A1]" })
+									})
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									"data-testid": "hud-quest-card",
 									"data-tutorial": "quest-card",
-									className: `flex-1 max-w-md pixel-plaque px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex flex-col items-center gap-1 text-center min-w-0 transition-shadow ${questDone ? "ring-2 ring-[#A3FF52] shadow-[0_0_16px_rgba(163,255,82,0.55)]" : ""}`,
+									className: `relative flex-1 max-w-md gui-mission-bg px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col items-center gap-1.5 text-center min-w-0 transition-shadow ${questDone ? "ring-2 ring-[#A3FF52] shadow-[0_0_18px_rgba(163,255,82,0.55)]" : ""}`,
 									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: onOpenMissions,
+											"aria-label": "Mission info",
+											className: "absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#FFF9E6] border-2 border-[#140C05] text-[#140C05] text-[9px] font-pixel font-bold flex items-center justify-center shadow",
+											children: "i"
+										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
 											onClick: onOpenMissions,
@@ -57422,7 +58769,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 											title: "View full 8-step SAT Quest Cycle",
 											children: [
 												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6]",
+													className: "text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6] gui-text-outline",
 													children: quest.title
 												}),
 												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -57445,7 +58792,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 												type: "button",
 												"data-testid": "claim-quest-button",
 												onClick: () => onClaimQuest(false),
-												className: "game-btn btn-lime flex-1 max-w-[140px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap",
+												className: "game-btn btn-lime flex-1 max-w-[144px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap",
 												children: [
 													t(lang, "quest_claim"),
 													" +",
@@ -57456,7 +58803,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 												type: "button",
 												"data-testid": "claim-quest-double-button",
 												onClick: () => onClaimQuest(true),
-												className: "game-btn btn-sky flex-1 max-w-[130px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap",
+												className: "game-btn btn-sky flex-1 max-w-[136px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 													t(lang, "quest_double_ad"),
 													" (+",
@@ -57467,12 +58814,12 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "w-full flex items-center gap-1.5 mt-0.5",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "relative flex-1 h-4 sm:h-[18px] bg-[#140D07] border border-[#8A6424] overflow-hidden",
+												className: "relative flex-1 h-4 sm:h-[20px] rounded-full bg-[#24160A] border-2 border-[#8A6424] overflow-hidden shadow-inner",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "h-full bg-gradient-to-r from-[#D97706] to-[#FACC15] transition-[width] duration-200",
-													style: { width: `${questPct}%` }
+													className: "h-full rounded-full bg-gradient-to-b from-[#FFE066] via-[#F59E0B] to-[#D97706] transition-[width] duration-200",
+													style: { width: `${Math.max(questPct > 0 ? 6 : 0, questPct)}%` }
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "absolute inset-0 flex items-center justify-center font-mono-num text-[11px] sm:text-xs font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]",
+													className: "absolute inset-0 flex items-center justify-center font-mono-num text-[12px] sm:text-[13px] font-bold text-[#FFF9E6] gui-text-outline",
 													children: [
 														formatNumber(Math.min(quest.progress, quest.target)),
 														" / ",
@@ -57487,7 +58834,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 													else if (quest.metric === "workers") onNavigateTab("empire");
 													else onNavigateTab("shop");
 												},
-												className: "game-btn btn-gold h-5 sm:h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0",
+												className: "game-btn btn-gold h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "go_btn") }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-2.5 h-2.5" })]
 											})]
 										}),
@@ -57497,19 +58844,9 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 										})
 									]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-col items-end gap-1.5 shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: onOpenLeaderboard,
-										title: "Global Leaderboard",
-										"aria-label": "Open leaderboard",
-										className: "game-btn btn-cream w-9 h-9 flex items-center justify-center",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(Globe, { className: "w-4 h-4 text-[#0369A1]" })
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "hidden sm:flex pixel-plaque px-2 py-1 text-[10px] font-pixel text-[#FFE29A] whitespace-nowrap",
-										children: ["TAP +", formatNumber(tapPower)]
-									})]
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "hidden sm:block w-9 shrink-0",
+									"aria-hidden": "true"
 								})
 							]
 						}),
@@ -57520,18 +58857,24 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 									type: "button",
 									"data-tutorial": "ad-boosts",
 									onClick: () => onWatchRewardedAd("double_production"),
-									className: "game-btn btn-lime px-2 sm:px-3 h-8 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap",
+									className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap",
 									title: "Watch rewarded video for 15 minutes of 2x income",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: doubleLeft > 0 ? `2X · ${formatClock(doubleLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "sm:hidden",
-										children: "AD 2X"
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]",
+										children: "AD"
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "hidden sm:inline",
-										children: "AD · 2X INCOME"
-									})] }) })]
+										className: "text-[#FFF9E6] gui-text-outline",
+										children: doubleLeft > 0 ? `2X · ${formatClock(doubleLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "sm:hidden",
+											children: "x2 SPEED"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "hidden sm:inline",
+											children: "x2 SPEED · +15m"
+										})] })
+									})]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex items-center gap-0.5 p-0.5 bg-[#2A1D12]/90 border-2 border-[#120B05] shadow-[inset_0_0_0_1px_#F2B738] shrink-0",
+									className: "flex items-center gap-0.5 p-1 rounded-xl bg-[#1A1109]/92 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] shrink-0",
 									children: [
 										1,
 										10,
@@ -57542,7 +58885,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 										return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => onChangeBuyAmount(amt),
-											className: `px-1.5 sm:px-2.5 py-1 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${active ? "bg-[#FFE066] text-[#241504]" : "text-[#F5E8CE] hover:text-[#FFE066]"}`,
+											className: `px-2 sm:px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${active ? "bg-gradient-to-b from-[#FFE675] to-[#F59E0B] text-[#241504] shadow-sm" : "text-[#F5E8CE] hover:text-[#FFE066]"}`,
 											children: amt === "max" ? "MAX" : `x${amt}`
 										}, String(amt));
 									})
@@ -57550,15 +58893,25 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onWatchRewardedAd("overdrive"),
-									className: "game-btn btn-sky px-2 sm:px-3 h-8 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap",
+									className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap",
 									title: "Watch rewarded video for 5 minutes of 3x overdrive",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "sm:hidden",
-										children: "AD 3X"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "hidden sm:inline",
-										children: "AD · 3X SURGE"
-									})] }) })]
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]",
+											children: "AD"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0 text-[#FFF9E6] drop-shadow-[1px_1px_0_#0F2B04]" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[#FFF9E6] gui-text-outline",
+											children: overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "sm:hidden",
+												children: "SURGE 3X"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "hidden sm:inline",
+												children: "POWER SURGE 3X"
+											})] })
+										})
+									]
 								})
 							]
 						})
@@ -57599,27 +58952,27 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 									className: "pointer-events-none absolute top-2 left-8 sm:left-16 flex flex-wrap items-center gap-1.5 sm:gap-2",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "pixel-plaque px-2.5 sm:px-3 py-1 sm:py-1.5 flex flex-col leading-none",
+											className: "gui-lvl-pill px-2.5 sm:px-3 py-1 flex flex-col leading-none min-w-[68px] sm:min-w-[82px]",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6]",
-												children: ["Lvl ", level]
+												className: "text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6] gui-text-outline text-center",
+												children: ["LVL ", level]
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "w-12 sm:w-16 h-1.5 mt-1 bg-[#140D07] border border-[#5C4422] overflow-hidden",
+												className: "w-full h-1.5 mt-0.5 rounded-full bg-[#3A1D06] border border-[#140A02] overflow-hidden",
 												children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "h-full bg-[#D946EF]",
-													style: { width: `${milestoneProg === 0 && level > 0 ? 100 : milestoneProg}%` }
+													className: "h-full rounded-full bg-gradient-to-r from-[#A3FF52] to-[#34D399]",
+													style: { width: `${milestoneProg === 0 && level > 0 ? 100 : Math.max(8, milestoneProg)}%` }
 												})
 											})]
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "pixel-plaque px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 leading-none",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "font-mono-num text-base font-bold text-[#FFE899]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-mono-num text-base sm:text-lg font-bold text-[#8BF03B] gui-text-outline",
 												children: formatRate(prod)
 											})]
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "hidden sm:inline px-2 py-0.5 bg-[#1B130B]/80 border border-[#6E4F27] text-[10px] font-pixel font-bold text-[#FFF9E6]",
+											className: "hidden sm:inline px-2.5 py-0.5 rounded-lg bg-[#16100B]/88 border-2 border-[#C98A1C] text-[10px] font-pixel font-bold text-[#FFF9E6]",
 											children: [
 												"F",
 												floor.id,
@@ -57628,7 +58981,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 											]
 										}),
 										floor.id === 1 && (state.stats.totalTaps < 6 || quest.metric === "taps" && !questDone) && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "px-2 py-0.5 bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg",
+											className: "px-2.5 py-0.5 rounded-lg bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg",
 											children: ["👆 ", t(lang, "tap_bay_prompt")]
 										})
 									]
@@ -58222,6 +59575,33 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 };
 // src/game/changelog.ts
 var CHANGELOG_ENTRIES = [
+	{
+		version: "1.2.0",
+		date: "2026-12-29",
+		tag: "NEW",
+		title: {
+			fr: "Nouveau GUI Arcade, Data Centers, Musique 16-bits & Pseudo",
+			en: "New Arcade GUI, Data Centers, 16-bit Music & Custom Name"
+		},
+		items: {
+			fr: [
+				"Refonte complète de l’interface arcade : barre supérieure avec encart CASH OUT! lumineux, carte Mission arrondie, boosts AD brillants, onglet actif surélevé et boutique violet royal.",
+				"Fonds géométriques propres (diamants et reflets métallisés) sans motif qui dépasse des bordures.",
+				"Interface de la mine épurée : compteurs TAP/BAYS et bouton Statistiques en double retirés, Classement déplacé à gauche.",
+				"Modèles de Data Centers améliorés et nouveaux NPC animés qui patrouillent et inspectent les serveurs.",
+				"Bande-son 16-bits entièrement recomposée (16 mesures, sections A/B, accords maj7/m7, swing, basse syncopée, écho doux et fills de batterie).",
+				"Pseudo personnalisé directement modifiable dans le Classement mondial (prioritaire sur le nom Google et synchronisé avec Firebase)."
+			],
+			en: [
+				"Full glossy arcade GUI overhaul: top bar with glowing CASH OUT! plaque, rounded Mission card, lime AD boosts, elevated active dock tab, and royal-purple shop.",
+				"Clean geometric diamond-weave & metallic backgrounds with no overflowing or clipped symbols.",
+				"Decluttered mine HUD: removed TAP/BAYS counters and duplicate Stats button, moved Leaderboard to the left.",
+				"Upgraded Data Center server models and articulated patrolling NPCs with inspection animations.",
+				"Fully recomposed 16-bar 16-bit soundtrack (A/B sections, maj7/m7 harmony, swing groove, syncopated bass, soft echo & drum fills).",
+				"Custom leaderboard username editor inside Global Leaderboard (takes priority over Google name and syncs via Firebase)."
+			]
+		}
+	},
 	{
 		version: "1.1.0",
 		date: "2026-12-28",
@@ -59986,19 +61366,19 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 	const showOffers = tab !== "ads";
 	const lang = state.settings.language;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg",
+		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 gui-shop-bg",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-6xl mx-auto space-y-5 pb-4",
+			className: "max-w-6xl mx-auto space-y-5 pb-6",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-col md:flex-row md:items-center md:justify-between gap-3",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display font-bold text-base sm:text-xl tracking-wide text-[#FFF9E6]",
+							className: "font-display font-bold text-base sm:text-xl tracking-wide text-[#FFF9E6] gui-text-outline",
 							children: t(lang, "shop_title")
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-[11px] sm:text-xs text-[#E2D7C3] mt-1",
+							className: "text-[11px] sm:text-xs text-[#E9D5FF] mt-1",
 							children: [
 								runtimeConfig?.billingLive ? "Verified Store" : "Digital Store",
 								" ·",
@@ -60008,7 +61388,7 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 							]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "pixel-plaque px-3 py-2 flex items-center justify-between gap-3 shrink-0",
+						className: "pixel-plaque-cash px-3.5 py-2 flex items-center justify-between gap-3 shrink-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2 min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-6 h-6 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -60016,16 +61396,16 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-1.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "font-mono-num text-xl font-bold text-[#FFE899]",
+										className: "font-mono-num text-xl font-bold text-[#FFF9E6] gui-text-outline",
 										children: [formatNumber(state.satPoints), " SAT"]
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "text-[10px] font-mono-num text-[#8BF03B]",
+										className: "text-[10px] font-mono-num text-[#A3FF52]",
 										children: ["≈ €", satEur.toFixed(4)]
 									})]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "w-32 sm:w-40 h-1.5 mt-0.5 bg-[#120C06] border border-[#6B4F20] overflow-hidden",
+									className: "w-32 sm:w-40 h-2 mt-0.5 rounded-full bg-[#120C06] border border-[#6B4F20] overflow-hidden",
 									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "h-full bg-[#8BF03B]",
+										className: "h-full rounded-full bg-[#8BF03B]",
 										style: { width: `${Math.max(2, satPct)}%` }
 									})
 								})]
@@ -60034,12 +61414,15 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 							type: "button",
 							onClick: onOpenCashOut,
 							className: "game-btn btn-lime px-3 h-9 text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "CASH OUT" })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[#FFF9E6] gui-text-outline",
+								children: "CASH OUT"
+							})]
 						})]
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "grid grid-cols-5 gap-1 p-1 bg-[#221A12]/95 border-2 border-[#120B05] shadow-[inset_0_0_0_1px_#B88A38]",
+					className: "grid grid-cols-5 gap-1.5 p-1.5 rounded-2xl bg-[#16062B]/90 border-2 border-[#0A0314] shadow-[inset_0_0_0_2px_#F2B738]",
 					role: "tablist",
 					"aria-label": "Shop categories",
 					children: [
@@ -60053,88 +61436,114 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 						role: "tab",
 						"aria-selected": tab === id,
 						onClick: () => setTab(id),
-						className: `py-2 px-1 text-[9px] sm:text-xs font-pixel font-bold whitespace-nowrap transition-colors ${tab === id ? "bg-[#FFE066] text-[#221404]" : "text-[#F0E4CC] hover:text-[#FFE066]"}`,
+						className: `py-2 px-1 rounded-xl text-[9px] sm:text-xs font-pixel font-bold whitespace-nowrap transition-all ${tab === id ? "bg-gradient-to-b from-[#FFE675] to-[#F59E0B] text-[#221404] shadow-[0_2px_0_#7C3804]" : "text-[#F3E8FF] hover:text-[#FFE066]"}`,
 						children: label
 					}, id))
 				}),
 				showAds && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "space-y-3",
+					className: "space-y-4",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between gap-2",
+							className: "gui-shop-ribbon px-4 py-2 flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-								className: "text-xs font-pixel font-bold uppercase tracking-wider text-[#FFE29A]",
-								children: "Free Ad Rewards"
+								className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide",
+								children: "Popular · Free Rewards"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "hidden sm:inline text-[10px] font-mono-num text-[#7DD3FC]",
-								children: "Unity Ads · ID 800562433"
+								className: "hidden sm:inline text-[10px] font-mono-num font-bold text-[#451A03]",
+								children: "Unity Ads · 800562433"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5",
-							children: adCards.map((card) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: `${card.panel} flex flex-col overflow-hidden`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShopImageFrame, {
-									src: card.image,
-									alt: card.title,
-									className: "h-24 sm:h-32",
-									imgClassName: card.id === "overdrive" ? "object-cover scale-[1.24]" : card.id === "lucky_chest" ? "object-contain py-1" : "object-cover",
-									frameClassName: card.id === "lucky_chest" ? "bg-[radial-gradient(circle_at_center,#10b981_0%,#064e3b_70%,#052e22_100%)]" : "bg-[#161A20]"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "p-2.5 sm:p-3 flex flex-col flex-1 gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-2",
+							children: adCards.map((card) => {
+								const isMega = card.id === "overdrive";
+								const isSky = card.id === "double_production" || card.id === "gem_drop";
+								const isGreen = card.id === "sat_drop" || card.id === "lucky_chest";
+								const cardTheme = isMega ? "gui-card-mega" : isSky ? "gui-card-sky" : isGreen ? "gui-card-green" : "gui-card-gold";
+								const topTag = card.id === "overdrive" ? "3X MEGA!" : card.id === "sat_drop" ? "FREE SAT!" : null;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: `${cardTheme} relative flex flex-col overflow-visible`,
+									children: [
+										topTag && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 px-3 py-0.5 rounded-full bg-gradient-to-b from-[#C084FC] to-[#9333EA] border-2 border-[#FFF9E6] text-[9px] font-pixel font-bold text-[#FFF9E6] shadow-lg whitespace-nowrap",
+											children: topTag
+										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6] leading-tight",
-											children: card.title
+											className: "overflow-hidden rounded-t-[15px]",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(ShopImageFrame, {
+												src: card.image,
+												alt: card.title,
+												className: "h-28 sm:h-32",
+												imgClassName: card.id === "overdrive" ? "object-cover scale-[1.24]" : card.id === "lucky_chest" ? "object-contain py-1" : "object-cover",
+												frameClassName: card.id === "lucky_chest" ? "bg-[radial-gradient(circle_at_center,#10b981_0%,#064e3b_70%,#052e22_100%)]" : "bg-[#161A20]"
+											})
 										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[9px] sm:text-[11px] text-[#E6DAC4] mt-1 leading-snug",
-											children: card.desc
-										}),
-										card.activeText && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-sm sm:text-base font-mono-num text-[#A3FF52] mt-1",
-											children: card.activeText
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "p-3 sm:p-3.5 flex flex-col flex-1 gap-2.5",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "text-center",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "text-xs sm:text-sm font-pixel font-bold text-[#FFF9E6] gui-text-outline leading-tight",
+														children: card.title
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+														className: `text-[10px] sm:text-xs font-bold mt-1 leading-snug ${isSky ? "text-[#082F49]" : "text-[#FFFDF5] drop-shadow-[0_1.5px_0_rgba(0,0,0,0.85)]"}`,
+														children: card.desc
+													}),
+													card.activeText && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "text-sm sm:text-base font-mono-num font-bold text-[#FFF9E6] gui-text-outline mt-1",
+														children: card.activeText
+													})
+												]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												"data-testid": `admob-${card.id}`,
+												disabled: card.cd > 0,
+												onClick: () => onWatchRewardedAd(card.id),
+												className: `game-btn mt-auto h-10 px-3 text-[10px] sm:text-[11px] font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap ${card.cd > 0 ? "bg-[#473E54] text-[#E2D8EC]" : card.btn}`,
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: card.cd > 0 ? "" : "text-[#FFF9E6] gui-text-outline",
+													children: card.cd > 0 ? `CD ${formatClock(card.cd)}` : card.btnText
+												})]
+											})]
 										})
-									] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										"data-testid": `admob-${card.id}`,
-										disabled: card.cd > 0,
-										onClick: () => onWatchRewardedAd(card.id),
-										className: `game-btn mt-auto h-9 sm:h-10 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap ${card.cd > 0 ? "bg-[#5A4E43] text-[#DFD5C7]" : card.btn}`,
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: card.cd > 0 ? `CD ${formatClock(card.cd)}` : card.btnText })]
-									})]
-								})]
-							}, card.id))
+									]
+								}, card.id);
+							})
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "p-3 pixel-panel-dark flex flex-wrap items-center justify-between gap-2.5 text-[10px] sm:text-xs",
+							className: "p-3 rounded-xl bg-[#16062B]/90 border-2 border-[#A855F7]/60 flex flex-wrap items-center justify-between gap-2.5 text-[10px] sm:text-xs",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2 text-[#E2D7C3]",
+								className: "flex items-center gap-2 text-[#E9D5FF]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Tv, { className: "w-4 h-4 text-[#FFE066] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"Break Ads: 3m cooldown · Max 4/session ·",
+									"Break Ads: 3m30 cooldown · Max 4/session ·",
 									" ",
 									state.admob.adFreePassOwned ? "Disabled (VIP Owned)" : interstitialEligible ? "Active" : "Cooling down"
 								] })]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[10px] font-pixel text-[#8BF03B]",
+								className: "text-[10px] font-pixel text-[#A3FF52]",
 								children: runtimeConfig?.ssvEnabled ? "SSV PROTECTED" : "READY"
 							})]
 						})
 					]
 				}),
 				showOffers && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "space-y-3",
+					className: "space-y-4",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "text-xs font-pixel font-bold uppercase tracking-wider text-[#FFE29A]",
-							children: "Store Packages"
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "gui-shop-ribbon px-4 py-2",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide",
+								children: "Store Packages"
+							})
 						}),
 						!runtimeConfig?.billingLive && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "p-3 bg-[#241A12] border-2 border-[#B8700E] text-xs text-[#FFE29A] flex items-start gap-2 leading-snug",
+							className: "p-3 rounded-xl bg-[#1A0D2E]/92 border-2 border-[#F59E0B] text-xs text-[#FFE29A] flex items-start gap-2 leading-snug",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-[#FB923C] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "shop_billing_locked") })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5",
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5",
 							children: filteredOffers.map((offer) => {
 								const ownedCosmetic = Boolean(offer.cosmeticId && state.ownedCosmetics.includes(offer.cosmeticId));
 								const equipped = offer.cosmeticId && state.settings.activeTheme === offer.cosmeticId;
@@ -60144,7 +61553,7 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 								const cannotAffordGems = gemCost > 0 && !ownedCosmetic && state.gems < gemCost;
 								const imgSrc = getOfferImage(offer.id);
 								if (offer.grantsAdFree) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `sm:col-span-2 lg:col-span-3 pixel-panel-green overflow-hidden flex flex-col sm:flex-row ${isPaymentLocked && !ownedPass ? "opacity-80" : ""}`,
+									className: `sm:col-span-2 lg:col-span-3 gui-card-sky overflow-hidden flex flex-col sm:flex-row ${isPaymentLocked && !ownedPass ? "opacity-85" : ""}`,
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 										className: "sm:w-56 shrink-0",
 										children: /* @__PURE__ */ import_jsx_runtime.jsx(ShopImageFrame, {
@@ -60161,11 +61570,11 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "flex items-center gap-2",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6]",
+													className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline",
 													children: offer.title
-												}), /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-[#A3FF52] shrink-0" })]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-[#065F46] shrink-0" })]
 											}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-												className: "text-xs text-[#E2F5E6] leading-snug",
+												className: "text-xs font-bold text-[#082F49] leading-snug",
 												children: offer.description
 											})]
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -60178,18 +61587,21 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 									})]
 								}, offer.id);
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: `pixel-panel overflow-hidden flex flex-col ${isPaymentLocked ? "opacity-80" : ""}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShopImageFrame, {
-										src: imgSrc,
-										alt: offer.title,
-										className: "h-28 sm:h-32"
+									className: `gui-card-gold overflow-hidden flex flex-col ${isPaymentLocked ? "opacity-85" : ""}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "overflow-hidden rounded-t-[15px]",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(ShopImageFrame, {
+											src: imgSrc,
+											alt: offer.title,
+											className: "h-28 sm:h-32"
+										})
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "p-3 flex flex-col flex-1 gap-2",
+										className: "p-3.5 flex flex-col flex-1 gap-2",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-xs font-pixel font-bold text-[#FFF9E6]",
+											className: "text-xs sm:text-sm font-pixel font-bold text-[#FFF9E6] gui-text-outline",
 											children: offer.title
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[11px] text-[#E2D7C3] leading-snug mt-1",
+											className: "text-[11px] font-bold text-[#291704] leading-snug mt-1",
 											children: offer.description
 										})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 											type: "button",
@@ -60329,29 +61741,35 @@ var TopResourceBar = ({ state, nowMs, onOpenSettings, onOpenStats, onToggleMute,
 						})]
 					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					"data-testid": "hud-sat-button",
-					"data-tutorial": "cash-out",
-					onClick: onOpenCashOut,
-					className: "pixel-plaque px-1.5 sm:px-2.5 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 ring-1 ring-[#A3FF52]/70 hover:brightness-110 transition-all text-left",
-					title: "SAT Reward Balance (€0.0001 each · Cash Out at €5.00)",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-4 h-4 sm:w-5 sm:h-5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "leading-none",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "sm:hidden",
-								children: t(lang, "cash")
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "hidden sm:inline",
-								children: t(lang, "sat_cash")
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "relative flex flex-col items-center shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						"data-testid": "hud-sat-button",
+						"data-tutorial": "cash-out",
+						onClick: onOpenCashOut,
+						className: "pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 hover:brightness-110 transition-all text-left",
+						title: "SAT Reward Balance (€0.0001 each · Cash Out at €5.00)",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-4 h-4 sm:w-5 sm:h-5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "leading-none",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "sm:hidden",
+									children: t(lang, "cash")
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "hidden sm:inline",
+									children: t(lang, "sat_cash")
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								"data-testid": "hud-sat",
+								className: "font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]",
+								children: formatNumber(state.satPoints)
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							"data-testid": "hud-sat",
-							className: "font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFE899]",
-							children: formatNumber(state.satPoints)
 						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "pointer-events-none hidden sm:block text-[7px] font-pixel font-bold text-[#A3FF52] leading-none mt-0.5 tracking-wide drop-shadow-[1px_1px_0_#0A1404]",
+						children: "CASH OUT!"
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -60443,7 +61861,7 @@ var TopResourceBar = ({ state, nowMs, onOpenSettings, onOpenStats, onToggleMute,
 						onOpenStats();
 					},
 					"aria-label": "Statistics",
-					className: "game-btn btn-cream hidden sm:flex w-9 h-9 sm:w-10 sm:h-10 items-center justify-center shrink-0",
+					className: "game-btn btn-cream flex w-8 h-8 sm:w-10 sm:h-10 items-center justify-center shrink-0",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(ChartColumn, { className: "w-4 h-4" })
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -61234,7 +62652,7 @@ var UpgradesExchangeView = ({ state, nowMs, onUpgradeFloor, onExchangeCrypto, on
 };
 // src/game/updater.ts
 var DEFAULT_REPO = "Minecraft-ma/Crypto-Empire";
-var WEB_APP_VERSION = "1.1.0";
+var WEB_APP_VERSION = "1.2.0";
 var APK_VERSION_MANIFEST_URL = `https://github.com/${DEFAULT_REPO}/releases/download/apk-latest/version.json`;
 function getBridge() {
 	if (typeof window === "undefined") return void 0;
@@ -61245,7 +62663,7 @@ function isNativeAndroidUpdaterAvailable() {
 }
 function getInstalledAppVersion() {
 	const bridge = getBridge();
-	if (bridge?.isAvailable?.() && bridge.getVersionName) return bridge.getVersionName() || "1.1.0";
+	if (bridge?.isAvailable?.() && bridge.getVersionName) return bridge.getVersionName() || "1.2.0";
 	return WEB_APP_VERSION;
 }
 function checkForApkUpdate() {
@@ -61580,7 +62998,7 @@ function App() {
 			}
 			setCloudStatus("SYNCING...");
 			try {
-				await ensureUserProfile(u, stateRef.current.playerName);
+				await ensureUserProfile(u, resolveLeaderboardName(stateRef.current.playerName, u.displayName));
 				const cloudState = await loadCloudSave(u.uid);
 				const local = stateRef.current;
 				const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
@@ -61590,7 +63008,7 @@ function App() {
 					gameRepository.save(cloudState, Date.now());
 					showToast("Sauvegarde Firebase restaurée !");
 				} else await saveToCloud(u.uid, local);
-				await syncLeaderboardEntry(u.uid, u.displayName || local.playerName, activeState);
+				await syncLeaderboardEntry(u.uid, resolveLeaderboardName(activeState.playerName, u.displayName), activeState);
 				try {
 					const wd = await fetchUserWithdrawals(u.uid);
 					setCloudWithdrawals(wd);
@@ -61656,7 +63074,7 @@ function App() {
 					return;
 				}
 			}
-			await syncLeaderboardEntry(u.uid, u.displayName || stateRef.current.playerName, stateRef.current);
+			await syncLeaderboardEntry(u.uid, resolveLeaderboardName(stateRef.current.playerName, u.displayName), stateRef.current);
 			lastCloudSyncRef.current = Date.now();
 			setCloudStatus("FIREBASE SYNCED");
 			if (showMsg) showToast("Firebase cloud save & leaderboard updated");
@@ -62169,7 +63587,7 @@ function App() {
 		if (u?.emailVerified) (async () => {
 			try {
 				await saveToCloud(u.uid, fresh, { allowOverwriteLower: true });
-				await syncLeaderboardEntry(u.uid, u.displayName || fresh.playerName, fresh);
+				await syncLeaderboardEntry(u.uid, resolveLeaderboardName(fresh.playerName, u.displayName), fresh);
 				lastCloudSyncRef.current = Date.now();
 				setCloudStatus("FIREBASE SYNCED");
 				showToast("Local & Firebase cloud save reset");
@@ -62423,6 +63841,27 @@ function App() {
 			showLeaderboard && /* @__PURE__ */ import_jsx_runtime.jsx(LeaderboardModal, {
 				isSignedIn: Boolean(user),
 				currentUid: user?.uid || null,
+				playerName: state.playerName,
+				googleDisplayName: user?.displayName,
+				onSaveUsername: async (rawName) => {
+					const check = validateUsername(rawName);
+					if (!check.ok) throw new Error("Invalid username");
+					const updated = {
+						...stateRef.current,
+						playerName: check.value
+					};
+					stateRef.current = updated;
+					setState(updated);
+					gameRepository.save(updated, Date.now());
+					const u = userRef.current;
+					if (u?.emailVerified) {
+						await ensureUserProfile(u, check.value);
+						await updateUserProfileDisplayName(u.uid, check.value);
+						await syncLeaderboardEntry(u.uid, check.value, updated);
+						scheduleCloudSync(800);
+					}
+					showToast(`Pseudo : ${check.value}`);
+				},
 				onSignIn: () => void handleSignIn(),
 				onClose: () => setShowLeaderboard(false)
 			}),

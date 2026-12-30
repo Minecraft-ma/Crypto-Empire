@@ -79,19 +79,148 @@
   color: #e2d7c3;
 }
 
+/* Sleek metallic & diamond-weave arcade vault textures (zero cut-off icons, strictly clipped) */
+.gui-topbar-bg {
+  background-color: #17110b;
+  background-image:
+    radial-gradient(ellipse 60% 100% at 50% 0%, rgba(250, 204, 21, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(255, 226, 138, 0.06) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.35) 100%),
+    repeating-linear-gradient(45deg, rgba(245, 184, 61, 0.045) 0px, rgba(245, 184, 61, 0.045) 2px, transparent 2px, transparent 14px),
+    repeating-linear-gradient(-45deg, rgba(245, 184, 61, 0.03) 0px, rgba(245, 184, 61, 0.03) 2px, transparent 2px, transparent 14px);
+  background-clip: padding-box;
+  border-bottom: 3px solid #090603;
+  box-shadow:
+    inset 0 -1px 0 #c98a1c,
+    0 3px 0 rgba(0, 0, 0, 0.45);
+}
+
 /* Chunky sky-to-mine chrome bars */
 .pixel-topbar {
-  background: linear-gradient(180deg, #324a5e 0%, #233342 100%);
-  border-bottom: 3px solid #16110a;
+  background-color: #17110b;
+  background-image:
+    radial-gradient(ellipse 60% 100% at 50% 0%, rgba(250, 204, 21, 0.16), transparent 72%),
+    linear-gradient(180deg, rgba(255, 226, 138, 0.06) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.35) 100%),
+    repeating-linear-gradient(45deg, rgba(245, 184, 61, 0.045) 0px, rgba(245, 184, 61, 0.045) 2px, transparent 2px, transparent 14px),
+    repeating-linear-gradient(-45deg, rgba(245, 184, 61, 0.03) 0px, rgba(245, 184, 61, 0.03) 2px, transparent 2px, transparent 14px);
+  background-clip: padding-box;
+  border-bottom: 3px solid #090603;
   box-shadow:
-    inset 0 2px 0 #5b7e99,
-    0 2px 0 rgba(0, 0, 0, 0.28);
+    inset 0 -2px 0 rgba(242, 183, 56, 0.48),
+    0 3px 0 rgba(0, 0, 0, 0.38);
 }
 
 .pixel-bottombar {
-  background: linear-gradient(180deg, #4b3824 0%, #312315 100%);
-  border-top: 3px solid #171008;
-  box-shadow: inset 0 2px 0 #8a683e;
+  background: linear-gradient(180deg, #4b321d 0%, #2b1b0e 55%, #1d1208 100%);
+  border-top: 3px solid #0d0804;
+  box-shadow:
+    inset 0 2px 0 #c49246,
+    0 -2px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Deep royal purple vault shop background with sleek sunlit diamond-lattice sheen */
+.gui-shop-bg {
+  background-color: #210842;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(192, 132, 252, 0.32) 0%, rgba(33, 8, 66, 0) 68%),
+    radial-gradient(ellipse 65% 45% at 50% 100%, rgba(236, 72, 153, 0.18) 0%, rgba(33, 8, 66, 0) 62%),
+    repeating-linear-gradient(45deg, rgba(233, 213, 255, 0.045) 0px, rgba(233, 213, 255, 0.045) 12px, transparent 12px, transparent 28px),
+    repeating-linear-gradient(-45deg, rgba(233, 213, 255, 0.03) 0px, rgba(233, 213, 255, 0.03) 12px, transparent 12px, transparent 28px);
+  background-clip: padding-box;
+}
+
+/* Dark obsidian mission card with crisp carbon-diamond weave strictly inside the rounded gold frame */
+.gui-mission-bg {
+  background-color: #16100a;
+  background-image:
+    linear-gradient(180deg, rgba(255, 224, 130, 0.1) 0%, rgba(22, 16, 10, 0) 40%, rgba(0, 0, 0, 0.42) 100%),
+    repeating-linear-gradient(45deg, rgba(250, 204, 21, 0.055) 0px, rgba(250, 204, 21, 0.055) 2px, transparent 2px, transparent 12px),
+    repeating-linear-gradient(-45deg, rgba(250, 204, 21, 0.04) 0px, rgba(250, 204, 21, 0.04) 2px, transparent 2px, transparent 12px);
+  background-clip: padding-box;
+  border: 2px solid #090603;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 2.5px #f4b838,
+    inset 0 2px 0 #ffe999,
+    inset 0 -3px 0 #9f6310,
+    0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Bold arcade black-outlined white text matching reference */
+.gui-text-outline {
+  text-shadow:
+    -1.5px -1.5px 0 #0d0804,
+     1.5px -1.5px 0 #0d0804,
+    -1.5px  1.5px 0 #0d0804,
+     1.5px  1.5px 0 #0d0804,
+     0px    2.5px 0 #0d0804;
+}
+
+/* Chunky rounded amber LVL progress pill */
+.gui-lvl-pill {
+  background: linear-gradient(180deg, #ffb43a 0%, #d97706 100%);
+  border: 2px solid #140c05;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 2px 0 #ffe59e,
+    inset 0 -2px 0 #8a4305,
+    0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Glossy golden Popular / section ribbon */
+.gui-shop-ribbon {
+  background: linear-gradient(180deg, #ffd14d 0%, #f59e0b 55%, #b45309 100%);
+  border: 3px solid #140a02;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 #fff1b3,
+    inset 0 -3px 0 #7c3804,
+    0 4px 0 rgba(0, 0, 0, 0.42);
+}
+
+/* Reference Shop Card Themes */
+.gui-card-sky {
+  background: linear-gradient(180deg, #1cb5f5 0%, #7ad8ff 52%, #e0f5ff 100%);
+  border: 3px solid #140c04;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #f5b832,
+    0 6px 0 #7a4b06,
+    0 10px 22px rgba(0, 0, 0, 0.45),
+    inset 0 3px 0 rgba(255, 255, 255, 0.65);
+}
+
+.gui-card-mega {
+  background: linear-gradient(180deg, #ffb833 0%, #f97316 70%, #ea580c 100%);
+  border: 3px solid #1a0b24;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 4px #facc15,
+    0 0 0 7px #9333ea,
+    0 0 20px rgba(217, 70, 239, 0.6),
+    0 8px 0 rgba(0, 0, 0, 0.45),
+    inset 0 3px 0 #fff0ad;
+}
+
+.gui-card-green {
+  background: linear-gradient(180deg, #65e83a 0%, #2ab826 70%, #15803d 100%);
+  border: 3px solid #0b2409;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #bef264,
+    0 6px 0 #0f4d18,
+    0 10px 18px rgba(0, 0, 0, 0.42),
+    inset 0 3px 0 rgba(255, 255, 255, 0.55);
+}
+
+.gui-card-gold {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 68%, #b45309 100%);
+  border: 3px solid #180f04;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px #fef08a,
+    0 6px 0 #78350f,
+    0 10px 18px rgba(0, 0, 0, 0.42),
+    inset 0 3px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* Tactile riveted timber-stone bay control panel */
@@ -107,14 +236,27 @@
     inset -2px -2px 0 #2e1e11;
 }
 
-/* Gold-beveled dark resource plaque (top bar & floor level counters) */
+/* Gold-beveled rounded dark resource plaque (top bar & floor counters) */
 .pixel-plaque {
-  background: linear-gradient(180deg, #2d251e 0%, #1c1612 100%);
-  border: 2px solid #120b05;
+  background: linear-gradient(180deg, #2a2018 0%, #16100b 100%);
+  border: 2px solid #0c0703;
+  border-radius: 10px;
   box-shadow:
     inset 0 0 0 2px #f2b738,
-    inset 2px 3px 0 #ffe48a,
-    inset -2px -3px 0 #b87616;
+    inset 0 2px 0 #ffe999,
+    inset 0 -2px 0 #a66912,
+    0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* Glowing lime-green SAT Cash Out plaque matching reference */
+.pixel-plaque-cash {
+  background: linear-gradient(180deg, #1d2814 0%, #0f170a 100%);
+  border: 2px solid #091304;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2.5px #a3ff52,
+    0 0 10px rgba(163, 255, 82, 0.45),
+    0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 /* Crisp warm stone / slate arcade frames — bright, textured, high readability */
@@ -166,25 +308,26 @@
     inset -2px -2px 0 #321b0e;
 }
 
-/* Crisp chunky arcade buttons */
+/* Crisp chunky rounded 3D arcade buttons matching reference screenshot */
 .game-btn {
   border: 2px solid #171007;
-  border-radius: 0px;
+  border-radius: 10px;
   box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.36),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.32);
-  transition: transform 60ms steps(2), filter 80ms steps(2);
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28),
+    0 2px 0 rgba(0, 0, 0, 0.4);
+  transition: transform 60ms ease-out, filter 80ms ease-out;
 }
 
 .game-btn:hover:not(:disabled) {
-  filter: brightness(1.07);
+  filter: brightness(1.06);
 }
 
 .game-btn:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.28),
-    inset -2px -2px 0 rgba(255, 255, 255, 0.16);
+    inset 0 2px 0 rgba(0, 0, 0, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .game-btn:disabled {
@@ -193,44 +336,60 @@
   filter: grayscale(0.35);
 }
 
-/* Juicy lime-green upgrade / boost button */
+/* Juicy glossy lime-green upgrade / boost button */
 .btn-lime {
-  background: linear-gradient(180deg, #8bf03b 0%, #57c71e 100%);
-  color: #122b04;
+  background: linear-gradient(180deg, #9ef742 0%, #65d621 55%, #46a811 100%);
+  color: #102604;
   border: 2px solid #102405;
   box-shadow:
-    inset 2px 2px 0 #d5ff99,
-    inset -2px -3px 0 #327e0d;
+    inset 0 2px 0 #ddffab,
+    inset 0 -3px 0 #2d7509,
+    0 2px 0 rgba(0, 0, 0, 0.42);
 }
 
-/* Bright cream/parchment button (reference bottom nav & utility tiles) */
+/* Bright cream/gold rounded utility & nav tile (reference screenshot) */
 .btn-cream {
-  background: linear-gradient(180deg, #fff9e6 0%, #f0dcab 100%);
+  background: linear-gradient(180deg, #fffcf0 0%, #f7e4b5 68%, #e4be73 100%);
   color: #2b1d0d;
-  border: 2px solid #1c1206;
+  border: 2px solid #180f05;
   box-shadow:
-    inset 2px 2px 0 #ffffff,
-    inset -2px -3px 0 #c9a15a;
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #b88a38,
+    0 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 /* Vibrant golden active button */
 .btn-gold {
-  background: linear-gradient(180deg, #ffe26a 0%, #f2a922 100%);
+  background: linear-gradient(180deg, #ffe775 0%, #f7b727 60%, #d9820f 100%);
   color: #221404;
   border: 2px solid #1b1105;
   box-shadow:
-    inset 2px 2px 0 #fff5bd,
-    inset -2px -3px 0 #b8700e;
+    inset 0 2px 0 #fff7cc,
+    inset 0 -3px 0 #9f5c07,
+    0 2px 0 rgba(0, 0, 0, 0.42);
+}
+
+/* Signature elevated active dock tab (gold frame + glossy magenta/violet inner shine) */
+.btn-nav-active {
+  background: linear-gradient(180deg, #ffe566 0%, #f59e0b 45%, #d946ef 100%);
+  color: #1c0c14;
+  border: 2.5px solid #140905;
+  box-shadow:
+    0 0 0 2px #facc15,
+    inset 0 2px 0 #fff5c2,
+    inset 0 -3px 0 #86198f,
+    0 4px 10px rgba(217, 70, 239, 0.4);
 }
 
 /* Bright sky-blue action button */
 .btn-sky {
-  background: linear-gradient(180deg, #7be0ff 0%, #28a5e0 100%);
+  background: linear-gradient(180deg, #7be0ff 0%, #28a5e0 60%, #1477ab 100%);
   color: #062133;
   border: 2px solid #081e2d;
   box-shadow:
-    inset 2px 2px 0 #ccf3ff,
-    inset -2px -3px 0 #166a94;
+    inset 0 2px 0 #ccf3ff,
+    inset 0 -3px 0 #0d5075,
+    0 2px 0 rgba(0, 0, 0, 0.42);
 }
 
 /* Pixel-styled scrollbar */

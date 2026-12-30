@@ -20,6 +20,7 @@ import {
   recoverCloudState,
 } from './engine';
 import type { GameState, WithdrawRequest } from './types';
+import { sanitizeUsername } from './username';
 
 export interface CloudLeaderboardRow {
   ownerId: string;
@@ -55,7 +56,7 @@ export function classifyFirestoreError(error: unknown): string {
 }
 
 function sanitizeDisplayName(name: string | null | undefined, fallback: string = 'Miner'): string {
-  const cleaned = (name || fallback).trim().replace(/\s+/g, ' ').slice(0, 40);
+  const cleaned = sanitizeUsername(name || fallback);
   return cleaned.length > 0 ? cleaned : fallback;
 }
 
@@ -68,13 +69,28 @@ export async function ensureUserProfile(user: User, preferredName?: string): Pro
     if (!snap.exists()) {
       await setDoc(ref, {
         uid: user.uid,
-        displayName: sanitizeDisplayName(user.displayName || preferredName || user.email.split('@')[0]),
+        displayName: sanitizeDisplayName(preferredName || user.displayName || user.email.split('@')[0]),
         email: user.email.slice(0, 160),
         role: 'player',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
     }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, userPath);
+  }
+}
+
+export async function updateUserProfileDisplayName(uid: string, displayName: string): Promise<void> {
+  const userPath = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return;
+    await updateDoc(ref, {
+      displayName: sanitizeDisplayName(displayName, 'Miner'),
+      updatedAt: serverTimestamp(),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, userPath);
   }

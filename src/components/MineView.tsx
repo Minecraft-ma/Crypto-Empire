@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   ArrowUp,
-  BarChart3,
   Globe,
   Lock,
   PlaySquare,
@@ -60,7 +59,7 @@ export const MineView: React.FC<MineViewProps> = ({
   onUnlockFloor,
   onChangeBuyAmount,
   onOpenWorkers,
-  onOpenStats,
+  onOpenStats: _onOpenStats,
   onOpenMissions,
   onOpenShop: _onOpenShop,
   onOpenCashOut: _onOpenCashOut,
@@ -127,39 +126,46 @@ export const MineView: React.FC<MineViewProps> = ({
           {/* Subtle scrim for crisp HUD contrast */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/22 via-transparent to-black/28" />
 
-          {/* Organized, Uncluttered Top HUD Cluster (Bays/Stats · Active SAT Quest Card · Rank/Tap) */}
-          <div className="relative z-10 flex items-start justify-between gap-1.5 sm:gap-3">
-            {/* Left: Stats button + Bay Counter */}
-            <div className="flex flex-col gap-1.5 shrink-0">
+          {/* Organized, Uncluttered Top HUD Cluster (Leaderboard · Active SAT Quest Card) */}
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            {/* Left: Leaderboard button */}
+            <div className="flex items-start shrink-0">
               <button
                 type="button"
-                onClick={onOpenStats}
-                title="Statistics"
-                aria-label="Open statistics"
+                onClick={onOpenLeaderboard}
+                title="Global Leaderboard"
+                aria-label="Open leaderboard"
                 className="game-btn btn-cream w-9 h-9 flex items-center justify-center"
               >
-                <BarChart3 className="w-4 h-4" />
+                <Globe className="w-4 h-4 text-[#0369A1]" />
               </button>
-              <div className="pixel-plaque px-2 py-1 text-[9px] sm:text-[10px] font-pixel text-[#B8FF7A] text-center whitespace-nowrap">
-                {highestUnlocked}/{FLOORS.length} <span className="hidden sm:inline">BAYS</span>
-              </div>
             </div>
 
-            {/* Center Gold-Beveled Active SAT Quest Card (with direct GO jump button!) */}
+            {/* Center Gold-Beveled Obsidian Active Mission / SAT Quest Card (matches reference!) */}
             <div
               data-testid="hud-quest-card"
               data-tutorial="quest-card"
-              className={`flex-1 max-w-md pixel-plaque px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex flex-col items-center gap-1 text-center min-w-0 transition-shadow ${
-                questDone ? 'ring-2 ring-[#A3FF52] shadow-[0_0_16px_rgba(163,255,82,0.55)]' : ''
+              className={`relative flex-1 max-w-md gui-mission-bg px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col items-center gap-1.5 text-center min-w-0 transition-shadow ${
+                questDone ? 'ring-2 ring-[#A3FF52] shadow-[0_0_18px_rgba(163,255,82,0.55)]' : ''
               }`}
             >
+              {/* Small reference info pip in top-left corner */}
+              <button
+                type="button"
+                onClick={onOpenMissions}
+                aria-label="Mission info"
+                className="absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full bg-[#FFF9E6] border-2 border-[#140C05] text-[#140C05] text-[9px] font-pixel font-bold flex items-center justify-center shadow"
+              >
+                i
+              </button>
+
               <button
                 type="button"
                 onClick={onOpenMissions}
                 className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap leading-none hover:brightness-110"
                 title="View full 8-step SAT Quest Cycle"
               >
-                <span className="text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6]">
+                <span className="text-[10px] sm:text-xs font-pixel font-bold text-[#FFF9E6] gui-text-outline">
                   {quest.title}
                 </span>
                 <span className="text-[9px] sm:text-[11px] font-pixel font-bold text-[#FFE29A]">
@@ -177,7 +183,7 @@ export const MineView: React.FC<MineViewProps> = ({
                     type="button"
                     data-testid="claim-quest-button"
                     onClick={() => onClaimQuest(false)}
-                    className="game-btn btn-lime flex-1 max-w-[140px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap"
+                    className="game-btn btn-lime flex-1 max-w-[144px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap"
                   >
                     {t(lang, 'quest_claim')} +{quest.rewardSat} SAT
                   </button>
@@ -185,7 +191,7 @@ export const MineView: React.FC<MineViewProps> = ({
                     type="button"
                     data-testid="claim-quest-double-button"
                     onClick={() => onClaimQuest(true)}
-                    className="game-btn btn-sky flex-1 max-w-[130px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap"
+                    className="game-btn btn-sky flex-1 max-w-[136px] h-7 sm:h-8 px-2 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1 whitespace-nowrap"
                   >
                     <PlaySquare className="w-3 h-3 shrink-0" />
                     <span>{t(lang, 'quest_double_ad')} (+{quest.rewardSat * 2})</span>
@@ -193,12 +199,12 @@ export const MineView: React.FC<MineViewProps> = ({
                 </div>
               ) : (
                 <div className="w-full flex items-center gap-1.5 mt-0.5">
-                  <div className="relative flex-1 h-4 sm:h-[18px] bg-[#140D07] border border-[#8A6424] overflow-hidden">
+                  <div className="relative flex-1 h-4 sm:h-[20px] rounded-full bg-[#24160A] border-2 border-[#8A6424] overflow-hidden shadow-inner">
                     <div
-                      className="h-full bg-gradient-to-r from-[#D97706] to-[#FACC15] transition-[width] duration-200"
-                      style={{ width: `${questPct}%` }}
+                      className="h-full rounded-full bg-gradient-to-b from-[#FFE066] via-[#F59E0B] to-[#D97706] transition-[width] duration-200"
+                      style={{ width: `${Math.max(questPct > 0 ? 6 : 0, questPct)}%` }}
                     />
-                    <span className="absolute inset-0 flex items-center justify-center font-mono-num text-[11px] sm:text-xs font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]">
+                    <span className="absolute inset-0 flex items-center justify-center font-mono-num text-[12px] sm:text-[13px] font-bold text-[#FFF9E6] gui-text-outline">
                       {formatNumber(Math.min(quest.progress, quest.target))} / {formatNumber(quest.target)}
                     </span>
                   </div>
@@ -214,7 +220,7 @@ export const MineView: React.FC<MineViewProps> = ({
                         else if (quest.metric === 'workers') onNavigateTab('empire');
                         else onNavigateTab('shop');
                       }}
-                      className="game-btn btn-gold h-5 sm:h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0"
+                      className="game-btn btn-gold h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0"
                     >
                       <span>{t(lang, 'go_btn')}</span>
                       <ArrowRight className="w-2.5 h-2.5" />
@@ -229,44 +235,33 @@ export const MineView: React.FC<MineViewProps> = ({
               )}
             </div>
 
-            {/* Right: Leaderboard button + Tap Power Plaque */}
-            <div className="flex flex-col items-end gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={onOpenLeaderboard}
-                title="Global Leaderboard"
-                aria-label="Open leaderboard"
-                className="game-btn btn-cream w-9 h-9 flex items-center justify-center"
-              >
-                <Globe className="w-4 h-4 text-[#0369A1]" />
-              </button>
-              <div className="hidden sm:flex pixel-plaque px-2 py-1 text-[10px] font-pixel text-[#FFE29A] whitespace-nowrap">
-                TAP +{formatNumber(tapPower)}
-              </div>
-            </div>
+            {/* Right spacer so Mission card remains centered */}
+            <div className="hidden sm:block w-9 shrink-0" aria-hidden="true" />
           </div>
 
-          {/* Bottom Row: AdMob 2X / 3X Boosts + Buy Amount segmented control */}
+          {/* Bottom Row: Reference-style Glossy Lime-Green AD Boosts + Rounded Buy Amount Segmented Bar */}
           <div className="relative z-10 flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
             <button
               type="button"
               data-tutorial="ad-boosts"
               onClick={() => onWatchRewardedAd('double_production')}
-              className="game-btn btn-lime px-2 sm:px-3 h-8 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap"
+              className="game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap"
               title="Watch rewarded video for 15 minutes of 2x income"
             >
-              <PlaySquare className="w-3.5 h-3.5 shrink-0" />
-              <span>
+              <span className="px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]">
+                AD
+              </span>
+              <span className="text-[#FFF9E6] gui-text-outline">
                 {doubleLeft > 0 ? `2X · ${formatClock(doubleLeft)}` : (
                   <>
-                    <span className="sm:hidden">AD 2X</span>
-                    <span className="hidden sm:inline">AD · 2X INCOME</span>
+                    <span className="sm:hidden">x2 SPEED</span>
+                    <span className="hidden sm:inline">x2 SPEED · +15m</span>
                   </>
                 )}
               </span>
             </button>
 
-            <div className="flex items-center gap-0.5 p-0.5 bg-[#2A1D12]/90 border-2 border-[#120B05] shadow-[inset_0_0_0_1px_#F2B738] shrink-0">
+            <div className="flex items-center gap-0.5 p-1 rounded-xl bg-[#1A1109]/92 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] shrink-0">
               {([1, 10, 100, 'max'] as const).map((amt) => {
                 const active = state.settings.buyAmount === amt;
                 return (
@@ -274,9 +269,9 @@ export const MineView: React.FC<MineViewProps> = ({
                     key={String(amt)}
                     type="button"
                     onClick={() => onChangeBuyAmount(amt)}
-                    className={`px-1.5 sm:px-2.5 py-1 text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${
+                    className={`px-2 sm:px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${
                       active
-                        ? 'bg-[#FFE066] text-[#241504]'
+                        ? 'bg-gradient-to-b from-[#FFE675] to-[#F59E0B] text-[#241504] shadow-sm'
                         : 'text-[#F5E8CE] hover:text-[#FFE066]'
                     }`}
                   >
@@ -289,15 +284,18 @@ export const MineView: React.FC<MineViewProps> = ({
             <button
               type="button"
               onClick={() => onWatchRewardedAd('overdrive')}
-              className="game-btn btn-sky px-2 sm:px-3 h-8 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap"
+              className="game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap"
               title="Watch rewarded video for 5 minutes of 3x overdrive"
             >
-              <Zap className="w-3.5 h-3.5 shrink-0" />
-              <span>
+              <span className="px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]">
+                AD
+              </span>
+              <Zap className="w-3.5 h-3.5 shrink-0 text-[#FFF9E6] drop-shadow-[1px_1px_0_#0F2B04]" />
+              <span className="text-[#FFF9E6] gui-text-outline">
                 {overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : (
                   <>
-                    <span className="sm:hidden">AD 3X</span>
-                    <span className="hidden sm:inline">AD · 3X SURGE</span>
+                    <span className="sm:hidden">SURGE 3X</span>
+                    <span className="hidden sm:inline">POWER SURGE 3X</span>
                   </>
                 )}
               </span>
@@ -349,34 +347,34 @@ export const MineView: React.FC<MineViewProps> = ({
                     onMineTap={(cx, cy) => handleFloorCanvasTap(floor.id, cx, cy)}
                   />
 
-                  {/* Crisp Gold-Beveled Floor Level & Output Plaques (clean & uncluttered on phones!) */}
+                  {/* Crisp Reference-Style Amber LVL Pill & Lime-Green Output Plaque */}
                   {unlocked ? (
                     <div className="pointer-events-none absolute top-2 left-8 sm:left-16 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <div className="pixel-plaque px-2.5 sm:px-3 py-1 sm:py-1.5 flex flex-col leading-none">
-                        <span className="text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6]">
-                          Lvl {level}
+                      <div className="gui-lvl-pill px-2.5 sm:px-3 py-1 flex flex-col leading-none min-w-[68px] sm:min-w-[82px]">
+                        <span className="text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6] gui-text-outline text-center">
+                          LVL {level}
                         </span>
-                        <div className="w-12 sm:w-16 h-1.5 mt-1 bg-[#140D07] border border-[#5C4422] overflow-hidden">
+                        <div className="w-full h-1.5 mt-0.5 rounded-full bg-[#3A1D06] border border-[#140A02] overflow-hidden">
                           <div
-                            className="h-full bg-[#D946EF]"
-                            style={{ width: `${milestoneProg === 0 && level > 0 ? 100 : milestoneProg}%` }}
+                            className="h-full rounded-full bg-gradient-to-r from-[#A3FF52] to-[#34D399]"
+                            style={{ width: `${milestoneProg === 0 && level > 0 ? 100 : Math.max(8, milestoneProg)}%` }}
                           />
                         </div>
                       </div>
 
                       <div className="pixel-plaque px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 leading-none">
-                        <CoinIcon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="font-mono-num text-base font-bold text-[#FFE899]">
+                        <CoinIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                        <span className="font-mono-num text-base sm:text-lg font-bold text-[#8BF03B] gui-text-outline">
                           {formatRate(prod)}
                         </span>
                       </div>
 
-                      <span className="hidden sm:inline px-2 py-0.5 bg-[#1B130B]/80 border border-[#6E4F27] text-[10px] font-pixel font-bold text-[#FFF9E6]">
+                      <span className="hidden sm:inline px-2.5 py-0.5 rounded-lg bg-[#16100B]/88 border-2 border-[#C98A1C] text-[10px] font-pixel font-bold text-[#FFF9E6]">
                         F{floor.id} · {floor.name}
                       </span>
 
                       {floor.id === 1 && (state.stats.totalTaps < 6 || (quest.metric === 'taps' && !questDone)) && (
-                        <span className="px-2 py-0.5 bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg">
                           👆 {t(lang, 'tap_bay_prompt')}
                         </span>
                       )}

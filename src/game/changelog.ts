@@ -10,6 +10,33 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '1.2.0',
+    date: '2026-12-29',
+    tag: 'NEW',
+    title: {
+      fr: 'Nouveau GUI Arcade, Data Centers, Musique 16-bits & Pseudo',
+      en: 'New Arcade GUI, Data Centers, 16-bit Music & Custom Name',
+    },
+    items: {
+      fr: [
+        'Refonte complète de l’interface arcade : barre supérieure avec encart CASH OUT! lumineux, carte Mission arrondie, boosts AD brillants, onglet actif surélevé et boutique violet royal.',
+        'Fonds géométriques propres (diamants et reflets métallisés) sans motif qui dépasse des bordures.',
+        'Interface de la mine épurée : compteurs TAP/BAYS et bouton Statistiques en double retirés, Classement déplacé à gauche.',
+        'Modèles de Data Centers améliorés et nouveaux NPC animés qui patrouillent et inspectent les serveurs.',
+        'Bande-son 16-bits entièrement recomposée (16 mesures, sections A/B, accords maj7/m7, swing, basse syncopée, écho doux et fills de batterie).',
+        'Pseudo personnalisé directement modifiable dans le Classement mondial (prioritaire sur le nom Google et synchronisé avec Firebase).',
+      ],
+      en: [
+        'Full glossy arcade GUI overhaul: top bar with glowing CASH OUT! plaque, rounded Mission card, lime AD boosts, elevated active dock tab, and royal-purple shop.',
+        'Clean geometric diamond-weave & metallic backgrounds with no overflowing or clipped symbols.',
+        'Decluttered mine HUD: removed TAP/BAYS counters and duplicate Stats button, moved Leaderboard to the left.',
+        'Upgraded Data Center server models and articulated patrolling NPCs with inspection animations.',
+        'Fully recomposed 16-bar 16-bit soundtrack (A/B sections, maj7/m7 harmony, swing groove, syncopated bass, soft echo & drum fills).',
+        'Custom leaderboard username editor inside Global Leaderboard (takes priority over Google name and syncs via Firebase).',
+      ],
+    },
+  },
+  {
     version: '1.1.0',
     date: '2026-12-28',
     tag: 'AUDIO',
