@@ -26,13 +26,14 @@ import {
   ensureUserProfile,
   fetchUserWithdrawals,
   loadCloudSave,
+  loadCloudSaveWithMeta,
   saveToCloud,
   syncLeaderboardEntry,
   updateUserProfileDisplayName,
   type CloudWithdrawalDoc,
 } from './game/cloudRepository';
 import { resolveLeaderboardName, validateUsername } from './game/username';
-import { CRYPTO_CURRENCIES, MISSIONS, RESEARCH_NODES, WORKERS } from './game/data';
+import { MISSIONS, RESEARCH_NODES, WORKERS } from './game/data';
 import {
   advanceSimulation,
   applyManualTap,
@@ -45,18 +46,17 @@ import {
   canStartResearch,
   claimActiveQuest,
   claimMission,
-  exchangeCryptoToCoins,
   finishResearchInstantly,
-  getCryptoExchangePreview,
   getMissionProgress,
-  getUnlockedFloorCount,
   grantAdMobReward,
   levelUpWorker,
+  mergePreservedAccountData,
   MIN_OFFLINE_SEC_FOR_MODAL,
   performPrestigeReset,
   promoteWorker,
   recruitWorker,
   requestSatWithdrawal,
+  SAVE_VERSION,
   shouldPreferCloudSave,
   startResearch,
   unlockFloor,
@@ -85,7 +85,6 @@ import { ShopView } from './components/ShopView';
 import { TitleScreen } from './components/TitleScreen';
 import { TopResourceBar } from './components/TopResourceBar';
 import { TUTORIAL_STORAGE_KEY, TutorialOverlay } from './components/TutorialOverlay';
-import { UpgradesExchangeView } from './components/UpgradesExchangeView';
 import {
   checkForApkUpdate,
   getInstalledAppVersion,
@@ -354,7 +353,11 @@ export default function App() {
   const [sessionInterstitials, setSessionInterstitials] = useState(0);
   const [nativeBannerHeight, setNativeBannerHeight] = useState(0);
   const [toast, setToast] = useState<string | null>(
-    initialLoad.tamperWarning ? initialLoad.tamperWarning : null
+    initialLoad.wipedForUpdate
+      ? 'Mise à jour : progression réinitialisée (SAT & pseudo conservés)'
+      : initialLoad.tamperWarning
+      ? initialLoad.tamperWarning
+      : null
   );
 
   const stateRef = useRef(state);
@@ -369,6 +372,12 @@ export default function App() {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
   }, []);
+
+  useEffect(() => {
+    if (!initialLoad.wipedForUpdate) return;
+    const t = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [initialLoad.wipedForUpdate]);
 
   const adOverlayBlockedRef = useRef(false);
   adOverlayBlockedRef.current =
@@ -461,16 +470,32 @@ export default function App() {
           u,
           resolveLeaderboardName(stateRef.current.playerName, u.displayName)
         );
-        const cloudState = await loadCloudSave(u.uid);
+        const cloudMeta = await loadCloudSaveWithMeta(u.uid);
+        const cloudState = cloudMeta?.state || null;
         const local = stateRef.current;
-        const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
-        const activeState = cloudIsAhead && cloudState ? cloudState : local;
-        if (cloudIsAhead && cloudState) {
-          setState(cloudState);
-          gameRepository.save(cloudState, Date.now());
-          showToast('Sauvegarde Firebase restaurée !');
+        let activeState: GameState = local;
+
+        if (cloudMeta && cloudState && cloudMeta.rawVersion < SAVE_VERSION) {
+          // One-time v1 -> v2 cloud migration: keep local v2 progress (if any) and preserve all cloud SAT/username/history/cosmetics/VIP
+          const merged = mergePreservedAccountData(local, cloudState);
+          activeState = merged;
+          stateRef.current = merged;
+          setState(merged);
+          gameRepository.save(merged, Date.now(), true);
+          await saveToCloud(u.uid, merged, { allowOverwriteLower: true });
+          await backupCloudSave(u.uid, merged);
+          showToast('Mise à jour Cloud : progression réinitialisée (SAT & pseudo conservés)');
         } else {
-          await saveToCloud(u.uid, local);
+          const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
+          if (cloudIsAhead && cloudState) {
+            const merged = mergePreservedAccountData(cloudState, local);
+            activeState = merged;
+            setState(merged);
+            gameRepository.save(merged, Date.now());
+            showToast('Sauvegarde Firebase restaurée !');
+          } else {
+            await saveToCloud(u.uid, local);
+          }
         }
         await syncLeaderboardEntry(
           u.uid,
@@ -912,50 +937,6 @@ export default function App() {
     setState((prev) => ({ ...prev, settings: { ...prev.settings, buyAmount: amount } }));
   }, []);
 
-  const handleExchangeCrypto = useCallback(
-    (symbol: string) => {
-      setState((prev) => {
-        const res = exchangeCryptoToCoins(prev, symbol, 1);
-        if (res.coinsReceived > 0) {
-          soundEngine.playClaim();
-          showToast(`Exchanged ${symbol} for +${formatNumber(res.coinsReceived)} coins`);
-          gameRepository.save(res.state, Date.now());
-          scheduleCloudSync();
-        }
-        return res.state;
-      });
-    },
-    [scheduleCloudSync, showToast]
-  );
-
-  const handleExchangeAllCrypto = useCallback(() => {
-    const now = Date.now();
-    let next = stateRef.current;
-    const unlockedCount = getUnlockedFloorCount(next);
-    let totalCoins = 0;
-    let soldCount = 0;
-
-    for (const c of CRYPTO_CURRENCIES) {
-      if (unlockedCount < c.unlockFloor) continue;
-      const preview = getCryptoExchangePreview(next, c.id, now);
-      if (!preview.canSell) continue;
-      const res = exchangeCryptoToCoins(next, c.id, 1);
-      if (res.coinsReceived > 0) {
-        next = res.state;
-        totalCoins += res.coinsReceived;
-        soldCount += 1;
-      }
-    }
-
-    if (totalCoins > 0) {
-      soundEngine.playClaim();
-      setState(next);
-      gameRepository.save(next, now);
-      scheduleCloudSync();
-      showToast(`Sold ${soldCount} crypto for +${formatNumber(totalCoins)} coins!`);
-    }
-  }, [scheduleCloudSync, showToast]);
-
   const handleStartResearch = useCallback(
     (researchId: string) => {
       soundEngine.playClick();
@@ -1256,15 +1237,6 @@ export default function App() {
     [state]
   );
 
-  const hasCryptoReadyToSell = useMemo(() => {
-    const unlockedCount = getUnlockedFloorCount(state);
-    return CRYPTO_CURRENCIES.some(
-      (c) =>
-        unlockedCount >= c.unlockFloor &&
-        getCryptoExchangePreview(state, c.id, nowMs).canSell
-    );
-  }, [state, nowMs]);
-
   const canStartAnyResearch = useMemo(
     () => RESEARCH_NODES.some((n) => canStartResearch(state, n.id)),
     [state]
@@ -1322,7 +1294,7 @@ export default function App() {
       />
 
       <main className="relative flex-1 min-h-0 overflow-hidden">
-        {activeTab === 'mine' && (
+        {(activeTab === 'mine' || activeTab === 'upgrades') && (
           <MineView
             state={state}
             nowMs={nowMs}
@@ -1345,16 +1317,6 @@ export default function App() {
             onWatchRewardedAd={(placement) =>
               setPendingAd({ mode: 'rewarded', placement })
             }
-          />
-        )}
-
-        {activeTab === 'upgrades' && (
-          <UpgradesExchangeView
-            state={state}
-            nowMs={nowMs}
-            onUpgradeFloor={handleUpgradeFloor}
-            onExchangeCrypto={handleExchangeCrypto}
-            onExchangeAllCrypto={handleExchangeAllCrypto}
           />
         )}
 
@@ -1433,7 +1395,6 @@ export default function App() {
         claimableMissionsCount={claimableMissionsCount}
         hasActiveResearch={Boolean(state.activeResearch)}
         canStartAnyResearch={canStartAnyResearch}
-        hasCryptoReadyToSell={hasCryptoReadyToSell}
         canPrestige={canPrestige}
         canRecruitWorker={canRecruitWorker}
         theme={state.settings.activeTheme}
@@ -1543,16 +1504,63 @@ export default function App() {
             setShowCashOut(false);
             setPendingAd({ mode: 'rewarded', placement: 'sat_drop' });
           }}
-          onRequestWithdraw={(method, address) => {
+          onRequestWithdraw={async (method, address) => {
             const now = Date.now();
-            const res = requestSatWithdrawal(stateRef.current, method, address, now);
+            const currentUser = userRef.current;
+            let initialStatus: 'pending_review' | 'paid' = 'pending_review';
+
+            if (method === 'ZBD' && runtimeConfig?.zbdLive) {
+              if (!currentUser?.emailVerified) {
+                showToast('Sign in with a verified Google account for live ZBD payouts.');
+                return false;
+              }
+              const amountSat = Math.floor(stateRef.current.satPoints);
+              try {
+                const idToken = await currentUser.getIdToken();
+                const idempotencyKey = `zbd_${now}_${Math.random().toString(36).slice(2, 10)}`;
+                const resp = await fetch('/api/payouts/zbd/send', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${idToken}`,
+                  },
+                  body: JSON.stringify({
+                    destination: address,
+                    amountSat,
+                    idempotencyKey,
+                  }),
+                });
+                const json = (await resp.json().catch(() => null)) as {
+                  ok?: boolean;
+                  error?: string;
+                  zbdLive?: boolean;
+                  status?: string;
+                  realSatsSent?: number;
+                } | null;
+
+                if (resp.status === 503 && json?.zbdLive === false) {
+                  // Server key unset; continue with honest pending_review ledger queue
+                  initialStatus = 'pending_review';
+                } else if (!resp.ok || !json?.ok) {
+                  showToast(json?.error || 'ZBD payout failed. Your SAT balance was kept.');
+                  return false;
+                } else {
+                  initialStatus = json.status === 'paid' ? 'paid' : 'pending_review';
+                }
+              } catch {
+                showToast('Network error reaching ZBD server. Your SAT balance was kept.');
+                return false;
+              }
+            }
+
+            const res = requestSatWithdrawal(stateRef.current, method, address, now, initialStatus);
             showToast(res.message);
-            if (!res.ok) return;
+            if (!res.ok) return false;
             setState(res.state);
             gameRepository.save(res.state, now);
             const lastReq = res.state.withdrawHistory[0];
-            if (userRef.current?.emailVerified && lastReq) {
-              const uid = userRef.current.uid;
+            if (currentUser?.emailVerified && lastReq) {
+              const uid = currentUser.uid;
               void (async () => {
                 try {
                   await createCloudWithdrawalRequest(
@@ -1570,6 +1578,7 @@ export default function App() {
                 }
               })();
             }
+            return true;
           }}
         />
       )}

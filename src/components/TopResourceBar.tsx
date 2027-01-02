@@ -38,22 +38,22 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
 
   return (
     <header
-      className="shrink-0 w-full min-h-[58px] sm:min-h-[64px] pt-[max(4px,env(safe-area-inset-top))] pb-1 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20 overflow-hidden"
+      className="shrink-0 w-full min-h-[54px] sm:min-h-[64px] pt-[max(4px,env(safe-area-inset-top))] pb-1 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20"
       aria-label="Resource bar"
     >
-      {/* Left: 4 Crisp Gold-Beveled Resource Plaques */}
-      <div className="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1">
+      {/* Left: 4 Crisp Gold-Beveled Resource Plaques (icon+value on mobile, label+value on desktop) */}
+      <div className="flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
         {/* Coins */}
         <div
-          className="pixel-plaque px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-2 shrink-0 min-w-[68px] sm:min-w-[120px]"
+          className="pixel-plaque px-1.5 sm:px-3 py-1 sm:py-1 flex items-center gap-1 sm:gap-2 shrink min-w-0 sm:shrink-0 sm:min-w-[116px]"
           title="Coins Balance"
         >
           <CoinIcon className="w-4 h-4 sm:w-6 sm:h-6 shrink-0" />
-          <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#F7D774] tracking-wider">{t(lang, 'coins')}</div>
+          <div className="leading-none min-w-0">
+            <div className="hidden sm:block text-[8px] font-pixel text-[#F7D774] tracking-wider">{t(lang, 'coins')}</div>
             <div
               data-testid="hud-coins"
-              className="font-mono-num text-base sm:text-2xl leading-none font-bold text-[#FFF9E6]"
+              className="font-mono-num text-[14px] sm:text-2xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap"
             >
               {formatNumber(state.coins, state.settings.compactNumbers)}
             </div>
@@ -62,35 +62,34 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
 
         {/* Gems */}
         <div
-          className="pixel-plaque flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 shrink-0"
+          className="pixel-plaque flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 shrink min-w-0 sm:shrink-0"
           title="Premium Gems"
         >
           <GemIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-          <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#7DD3FC] tracking-wider">{t(lang, 'gems')}</div>
-            <div data-testid="hud-gems" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]">
+          <div className="leading-none min-w-0">
+            <div className="hidden sm:block text-[8px] font-pixel text-[#7DD3FC] tracking-wider">{t(lang, 'gems')}</div>
+            <div data-testid="hud-gems" className="font-mono-num text-[14px] sm:text-xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap">
               {formatNumber(state.gems)}
             </div>
           </div>
         </div>
 
-        {/* SAT Reward Currency (Clickable Cash Out Wallet — lime glow highlight matching reference!) */}
-        <div className="relative flex flex-col items-center shrink-0">
+        {/* SAT Reward Currency (Clickable Cash Out Wallet) */}
+        <div className="relative flex flex-col items-center shrink min-w-0 sm:shrink-0">
           <button
             type="button"
             data-testid="hud-sat-button"
             data-tutorial="cash-out"
             onClick={onOpenCashOut}
-            className="pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 hover:brightness-110 transition-all text-left"
+            className="pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 hover:brightness-110 transition-all text-left"
             title="SAT Reward Balance (€0.0001 each · Cash Out at €5.00)"
           >
             <SatCoinIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-            <div className="leading-none">
-              <div className="text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider">
-                <span className="sm:hidden">{t(lang, 'cash')}</span>
-                <span className="hidden sm:inline">{t(lang, 'sat_cash')}</span>
+            <div className="leading-none min-w-0">
+              <div className="hidden sm:block text-[8px] font-pixel text-[#A3FF52] tracking-wider">
+                {t(lang, 'sat_cash')}
               </div>
-              <div data-testid="hud-sat" className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]">
+              <div data-testid="hud-sat" className="font-mono-num text-[14px] sm:text-xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap">
                 {formatNumber(state.satPoints)}
               </div>
             </div>
@@ -100,16 +99,17 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
           </span>
         </div>
 
-        {/* Production Rate */}
+        {/* Production Rate (hidden on ultra-narrow <375px? No, fits comfortably without label!) */}
         <div
-          className="pixel-plaque px-1.5 sm:px-3 py-1 flex items-center shrink-0"
+          className="pixel-plaque px-1.5 sm:px-3 py-1 flex items-center gap-1 shrink min-w-0 sm:shrink-0"
           title="Production per second"
         >
-          <div className="leading-none">
-            <div className="text-[7px] sm:text-[8px] font-pixel text-[#8BF03B] tracking-wider">{t(lang, 'rate')}</div>
+          <Zap className="w-3 h-3 text-[#8BF03B] shrink-0 sm:hidden" />
+          <div className="leading-none min-w-0">
+            <div className="hidden sm:block text-[8px] font-pixel text-[#8BF03B] tracking-wider">{t(lang, 'rate')}</div>
             <div
               data-testid="hud-cps"
-              className="font-mono-num text-base sm:text-xl leading-none font-bold text-[#B8FF7A]"
+              className="font-mono-num text-[13px] sm:text-xl leading-none font-bold text-[#B8FF7A] whitespace-nowrap"
             >
               {formatRate(cps)}
             </div>

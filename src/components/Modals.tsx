@@ -19,6 +19,7 @@ import {
   Upload,
   Wallet,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   getNativeAdDiagnostic,
@@ -35,6 +36,11 @@ import { formatDuration, formatNumber, formatRate } from '../game/format';
 import { LANGUAGE_LABELS, type SupportedLanguage, t } from '../game/i18n';
 import type { GameState, OfflineEarningsReport, RuntimeConfig } from '../game/types';
 import type { ApkUpdateInfo, UpdateCheckState } from '../game/updater';
+import {
+  computeZbdMsats,
+  formatZbdDestinationLabel,
+  validateZbdDestination,
+} from '../game/zbd';
 import { CoinIcon } from './CryptoIcons';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -686,14 +692,26 @@ export const StatsModal: React.FC<{
 };
 
 /* ---------------- REAL-WORLD FINTECH EUR / CRYPTO PAYOUT PORTAL ---------------- */
-function validateDestination(method: 'PayPal' | 'SEPA EUR' | 'Bitcoin', raw: string): {
+type PayoutMethod = 'ZBD' | 'PayPal' | 'SEPA EUR' | 'Bitcoin';
+
+function validateDestination(method: PayoutMethod, raw: string): {
   valid: boolean;
   normalized: string;
   hint: string;
+  zbdKind?: 'gamertag' | 'ln_address' | null;
 } {
   const trimmed = raw.trim();
   if (!trimmed) {
     return { valid: false, normalized: '', hint: '' };
+  }
+  if (method === 'ZBD') {
+    const res = validateZbdDestination(trimmed);
+    return {
+      valid: res.valid,
+      normalized: res.normalized,
+      hint: res.hint,
+      zbdKind: res.kind,
+    };
   }
   if (method === 'PayPal') {
     const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
@@ -730,9 +748,9 @@ export const CashOutModal: React.FC<{
   onClose: () => void;
   onWatchSatAd: () => void;
   onRequestWithdraw: (
-    method: 'PayPal' | 'SEPA EUR' | 'Bitcoin',
+    method: PayoutMethod,
     address: string
-  ) => void;
+  ) => Promise<boolean> | boolean | void;
 }> = ({
   state,
   nowMs,
@@ -744,8 +762,9 @@ export const CashOutModal: React.FC<{
   onWatchSatAd,
   onRequestWithdraw,
 }) => {
-  const [method, setMethod] = useState<'PayPal' | 'SEPA EUR' | 'Bitcoin'>('SEPA EUR');
+  const [method, setMethod] = useState<PayoutMethod>('ZBD');
   const [address, setAddress] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const lang = state.settings.language || 'auto';
   const minSat = runtimeConfig?.minWithdrawSat ?? 50_000;
   const satUnitEur = runtimeConfig?.satValueEur ?? 0.0001;
@@ -756,15 +775,24 @@ export const CashOutModal: React.FC<{
   const pct = Math.min(100, (state.satPoints / minSat) * 100);
   const hasMinBalance = state.satPoints >= minSat;
   const validation = validateDestination(method, address);
-  const canSubmit = hasMinBalance && validation.valid;
+  const canSubmit = hasMinBalance && validation.valid && !submitting;
   const satCdLeft = Math.max(0, state.boosts.satDropCooldownUntil - nowMs);
   const payoutsLive = Boolean(runtimeConfig?.payoutsLive);
+  const zbdLive = Boolean(runtimeConfig?.zbdLive);
+  const zbdMsatsPerSat = runtimeConfig?.zbdMsatsPerSat ?? 1;
+  const zbdMaxRealSats = runtimeConfig?.zbdMaxRealSats ?? 5_000;
+  const zbdPreview = computeZbdMsats(
+    Math.max(0, Math.floor(state.satPoints)),
+    zbdMsatsPerSat,
+    zbdMaxRealSats
+  );
+  const zbdNeedsSignIn = method === 'ZBD' && zbdLive && !isSignedIn;
 
   const historyRows = isSignedIn
     ? cloudWithdrawals.map((r) => ({
         id: r.id,
         method: r.method,
-        address: r.destination,
+        address: r.method === 'ZBD' ? formatZbdDestinationLabel(r.destination) : r.destination,
         amountEur: r.amountEur,
         status: r.status,
         date: r.createdAtMs ? new Date(r.createdAtMs).toLocaleDateString() : 'Cloud',
@@ -772,7 +800,7 @@ export const CashOutModal: React.FC<{
     : state.withdrawHistory.map((r) => ({
         id: r.id,
         method: r.method,
-        address: r.address,
+        address: r.method === 'ZBD' ? formatZbdDestinationLabel(r.address) : r.address,
         amountEur: r.amountEur,
         status: r.status,
         date: new Date(r.timestamp).toLocaleDateString(),
@@ -836,15 +864,21 @@ export const CashOutModal: React.FC<{
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{payoutsLive ? 'Live Gateway' : 'Manual Review Queue'}</span>
+                <span>
+                  {zbdLive
+                    ? 'ZBD Instant Live'
+                    : payoutsLive
+                    ? 'Live Gateway'
+                    : 'Manual Review Queue'}
+                </span>
               </span>
             </div>
 
             {/* Minimum Payout Progress */}
             <div className="space-y-1.5 pt-1">
-              <div className="flex items-center justify-between text-xs text-slate-300">
-                <span>{t(lang, 'cashout_min_label')}</span>
-                <span className="font-medium tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+                <span className="truncate">{t(lang, 'cashout_min_label')}</span>
+                <span className="font-medium tabular-nums shrink-0">
                   €{satValEur.toFixed(2)} / €{minEur.toFixed(2)} ({pct.toFixed(1)}%)
                 </span>
               </div>
@@ -883,13 +917,17 @@ export const CashOutModal: React.FC<{
           <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
             <AlertCircle className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
             <div>
-              {payoutsLive ? (
+              {zbdLive ? (
                 <span>
-                  Automated SEPA, PayPal, and BTC transfers are active. Settled payouts appear with an immutable reference ID in your ledger below.
+                  ZBD (Zebedee) Bitcoin Lightning payouts are active for verified Google accounts. Transfers are capped at {zbdMaxRealSats.toLocaleString()} real BTC sats per request ({zbdMsatsPerSat} msat / in-game SAT).
+                </span>
+              ) : payoutsLive ? (
+                <span>
+                  Automated payouts are active. Settled transfers appear with an immutable reference ID in your ledger below.
                 </span>
               ) : (
                 <span>
-                  Requests require KYC/account verification and are recorded in your encrypted ledger as <code className="text-amber-300">pending_review</code>. Live bank/PayPal settlement turns on once server payout credentials are linked.
+                  ZBD Lightning, SEPA, PayPal, and BTC requests are recorded in your ledger as <code className="text-amber-300">pending_review</code>. Instant ZBD payouts activate once <code className="text-sky-300">ZBD_API_KEY</code> is added to server secrets.
                 </span>
               )}
             </div>
@@ -899,9 +937,9 @@ export const CashOutModal: React.FC<{
             <button
               type="button"
               onClick={onSignIn}
-              className="w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-10 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center justify-center gap-2 text-center leading-tight transition-colors"
             >
-              <Cloud className="w-4 h-4" />
+              <Cloud className="w-4 h-4 shrink-0" />
               <span>Verify & Link Google Account for Cloud Ledger</span>
             </button>
           )}
@@ -910,48 +948,88 @@ export const CashOutModal: React.FC<{
           <div className="rounded-xl bg-[#0F172A] border border-[#1E293B] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-                <Wallet className="w-4 h-4 text-emerald-400" />
+                {method === 'ZBD' ? (
+                  <Zap className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Wallet className="w-4 h-4 text-emerald-400" />
+                )}
                 <span>{t(lang, 'cashout_method')}</span>
               </span>
-              <span className="text-[11px] text-slate-400">1–3 business days</span>
+              <span className="text-[11px] text-slate-400">
+                {method === 'ZBD' ? 'Lightning · Instant' : '1–3 business days'}
+              </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {(['SEPA EUR', 'PayPal', 'Bitcoin'] as const).map((m) => (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {(['ZBD', 'SEPA EUR', 'PayPal', 'Bitcoin'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
-                  onClick={() => setMethod(m)}
-                  className={`h-9 rounded-lg text-xs font-semibold border transition-colors ${
+                  onClick={() => {
+                    setMethod(m);
+                    setAddress('');
+                  }}
+                  className={`h-9 rounded-lg text-xs font-semibold border flex items-center justify-center gap-1 transition-colors ${
                     method === m
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                      ? m === 'ZBD'
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                        : 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                       : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
                   }`}
                 >
-                  {m}
+                  {m === 'ZBD' && <Zap className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{m}</span>
                 </button>
               ))}
             </div>
 
+            {method === 'ZBD' && (
+              <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span className="text-amber-200 font-medium flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    ZBD Lightning · {zbdLive ? 'Live API' : 'Pending Review Mode'}
+                  </span>
+                </span>
+                <span className="text-amber-100 tabular-nums">
+                  Est. payout: <strong>{zbdPreview.realSats.toLocaleString()}</strong> real sats
+                  {zbdPreview.capped ? ' (cap)' : ''}
+                </span>
+              </div>
+            )}
+
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-medium text-slate-400">
-                {method === 'Bitcoin'
-                  ? 'Destination BTC Address (Mainnet)'
-                  : method === 'SEPA EUR'
-                  ? 'Recipient IBAN (SEPA Zone)'
-                  : 'PayPal Account Email'}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-[11px] font-medium text-slate-400">
+                  {method === 'ZBD'
+                    ? 'ZBD Gamertag or Lightning Address'
+                    : method === 'Bitcoin'
+                    ? 'Destination BTC Address (Mainnet)'
+                    : method === 'SEPA EUR'
+                    ? 'Recipient IBAN (SEPA Zone)'
+                    : 'PayPal Account Email'}
+                </label>
+                {method === 'ZBD' && validation.zbdKind && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                    {validation.zbdKind === 'gamertag' ? 'Gamertag' : 'LN Address'}
+                  </span>
+                )}
+              </div>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder={
-                  method === 'Bitcoin'
+                  method === 'ZBD'
+                    ? '@alexis or alexis@zbd.gg'
+                    : method === 'Bitcoin'
                     ? 'bc1q...'
                     : method === 'SEPA EUR'
                     ? 'FR76 3000 6000 0112 3456 7890 189'
                     : 'payout@example.com'
                 }
+                autoComplete="off"
+                spellCheck={false}
                 className="w-full h-10 px-3 rounded-lg bg-[#080D17] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 tabular-nums"
               />
               {validation.hint && (
@@ -972,27 +1050,49 @@ export const CashOutModal: React.FC<{
 
             <button
               type="button"
-              disabled={!canSubmit}
+              disabled={!canSubmit || zbdNeedsSignIn}
               onClick={() => {
-                onRequestWithdraw(method, validation.normalized);
-                setAddress('');
+                if (submitting) return;
+                void (async () => {
+                  setSubmitting(true);
+                  try {
+                    const ok = await onRequestWithdraw(method, validation.normalized);
+                    if (ok !== false) setAddress('');
+                  } finally {
+                    setSubmitting(false);
+                  }
+                })();
               }}
               className={`w-full h-10 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
-                canSubmit
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                canSubmit && !zbdNeedsSignIn
+                  ? method === 'ZBD'
+                    ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                    : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
                   : 'bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700'
               }`}
             >
-              {hasMinBalance ? (
-                <ArrowUpRight className="w-4 h-4" />
+              {hasMinBalance && !zbdNeedsSignIn ? (
+                method === 'ZBD' ? (
+                  <Zap className="w-4 h-4" />
+                ) : (
+                  <ArrowUpRight className="w-4 h-4" />
+                )
               ) : (
                 <Lock className="w-3.5 h-3.5" />
               )}
               <span>
-                {!hasMinBalance
+                {submitting
+                  ? 'Sending payout...'
+                  : zbdNeedsSignIn
+                  ? 'Sign in with Google for live ZBD payout'
+                  : !hasMinBalance
                   ? t(lang, 'cashout_locked')
                   : !validation.valid
-                  ? `Enter valid ${method} destination`
+                  ? method === 'ZBD'
+                    ? 'Enter valid ZBD Gamertag or LN Address'
+                    : `Enter valid ${method} destination`
+                  : method === 'ZBD' && zbdLive
+                  ? `Send via ZBD (€${netEur.toFixed(2)})`
                   : `${t(lang, 'cashout_submit')} (€${netEur.toFixed(2)})`}
               </span>
             </button>
@@ -1030,7 +1130,15 @@ export const CashOutModal: React.FC<{
                       <div className="font-semibold text-white tabular-nums">
                         €{req.amountEur.toFixed(2)}
                       </div>
-                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                          req.status === 'paid'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : req.status === 'rejected'
+                            ? 'bg-rose-500/15 text-rose-300'
+                            : 'bg-amber-500/15 text-amber-300'
+                        }`}
+                      >
                         {req.status.replace('_', ' ')}
                       </span>
                     </div>

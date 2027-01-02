@@ -81,8 +81,8 @@ service cloud.firestore {
         && isValidNumberRange(data.amountEur, 5.0, 1000.0)
         && data.amountEur >= (data.amountSat * 0.0001) - 0.01
         && data.amountEur <= (data.amountSat * 0.0001) + 0.01
-        && data.method in ['PayPal', 'SEPA EUR', 'Bitcoin']
-        && data.destination is string && data.destination.size() >= 4 && data.destination.size() <= 160
+        && data.method in ['ZBD', 'PayPal', 'SEPA EUR', 'Bitcoin']
+        && data.destination is string && data.destination.size() >= (data.method == 'ZBD' ? 2 : 4) && data.destination.size() <= 160
         && data.status in ['pending_review', 'paid', 'rejected']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;

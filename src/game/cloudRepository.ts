@@ -18,6 +18,7 @@ import {
   getUnlockedFloorCount,
   MAX_SAFE_COIN_VALUE,
   recoverCloudState,
+  SAVE_VERSION,
 } from './engine';
 import type { GameState, WithdrawRequest } from './types';
 import { sanitizeUsername } from './username';
@@ -36,7 +37,7 @@ export interface CloudWithdrawalDoc {
   ownerId: string;
   amountSat: number;
   amountEur: number;
-  method: 'PayPal' | 'SEPA EUR' | 'Bitcoin';
+  method: 'ZBD' | 'PayPal' | 'SEPA EUR' | 'Bitcoin';
   destination: string;
   status: 'pending_review' | 'paid' | 'rejected';
   createdAtMs: number;
@@ -96,28 +97,51 @@ export async function updateUserProfileDisplayName(uid: string, displayName: str
   }
 }
 
-async function loadCloudSlot(uid: string, saveId: 'main' | 'backup'): Promise<GameState | null> {
+export interface LoadedCloudSaveMeta {
+  state: GameState;
+  rawVersion: number;
+  wipedForUpdate: boolean;
+}
+
+async function loadCloudSlotWithMeta(
+  uid: string,
+  saveId: 'main' | 'backup'
+): Promise<LoadedCloudSaveMeta | null> {
   const savePath = `users/${uid}/saves/${saveId}`;
   try {
     const snap = await getDoc(doc(db, 'users', uid, 'saves', saveId));
     if (!snap.exists()) return null;
     const data = snap.data();
     const recovered = recoverCloudState(data.stateData, String(data.checksum || ''));
-    return recovered ? recovered.state : null;
+    if (!recovered) return null;
+    const docVersion = Number.isFinite(Number(data.version))
+      ? Math.floor(Number(data.version))
+      : recovered.rawVersion;
+    const rawVersion = Math.min(docVersion, recovered.rawVersion);
+    return {
+      state: recovered.state,
+      rawVersion,
+      wipedForUpdate: recovered.wipedForUpdate || rawVersion < SAVE_VERSION,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, savePath);
   }
 }
 
-export async function loadCloudSave(uid: string): Promise<GameState | null> {
-  const mainState = await loadCloudSlot(uid, 'main');
-  if (mainState) return mainState;
+export async function loadCloudSaveWithMeta(uid: string): Promise<LoadedCloudSaveMeta | null> {
+  const mainMeta = await loadCloudSlotWithMeta(uid, 'main');
+  if (mainMeta) return mainMeta;
   // Automatic fallback to backup slot if main save was ever missing/corrupted
   try {
-    return await loadCloudSlot(uid, 'backup');
+    return await loadCloudSlotWithMeta(uid, 'backup');
   } catch {
     return null;
   }
+}
+
+export async function loadCloudSave(uid: string): Promise<GameState | null> {
+  const meta = await loadCloudSaveWithMeta(uid);
+  return meta ? meta.state : null;
 }
 
 function stripUndefined<T>(obj: T): T {
@@ -168,15 +192,23 @@ export async function saveToCloud(
       return { saved: true };
     }
 
-    // Anti-wipe guard: never silently overwrite a richer cloud save with a blank/starter save
+    // Anti-wipe guard: never silently overwrite a richer same-version cloud save with a blank/starter save.
+    // Intentionally allows upgrading an older schema version (< SAVE_VERSION) to the new SAVE_VERSION.
     if (saveId === 'main' && !allowOverwriteLower) {
       const existingData = snap.data();
-      const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ''));
-      if (recovered) {
-        const existingScore = computeProgressScore(recovered.state);
-        const incomingScore = computeProgressScore(cleanState);
-        if (existingScore > incomingScore + 1000) {
-          return { saved: false, reason: 'cloud_newer' };
+      const existingVersion = Number.isFinite(Number(existingData.version))
+        ? Math.floor(Number(existingData.version))
+        : 1;
+      const incomingVersion = Math.min(100, Math.max(1, Math.floor(state.version || 1)));
+      const isSchemaUpgrade = existingVersion < SAVE_VERSION && incomingVersion >= SAVE_VERSION;
+      if (!isSchemaUpgrade) {
+        const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ''));
+        if (recovered) {
+          const existingScore = computeProgressScore(recovered.state);
+          const incomingScore = computeProgressScore(cleanState);
+          if (existingScore > incomingScore + 1000) {
+            return { saved: false, reason: 'cloud_newer' };
+          }
         }
       }
     }

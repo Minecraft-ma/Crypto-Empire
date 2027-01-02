@@ -45,6 +45,90 @@ export function SatCoinIcon({ className = 'w-5 h-5' }: { className?: string }) {
   );
 }
 
+export function CryptoCoinImage({
+  symbol,
+  size = 24,
+  className = '',
+}: {
+  symbol: string;
+  size?: number;
+  className?: string;
+}) {
+  const sym = symbol.toUpperCase();
+  const palette: Record<string, { bg: string; ring: string; fg: string }> = {
+    BTC: { bg: '#F7931A', ring: '#B45309', fg: '#FFFBEB' },
+    DOGE: { bg: '#D4A843', ring: '#854D0E', fg: '#FEF9C3' },
+    ETH: { bg: '#627EEA', ring: '#312E81', fg: '#EEF2FF' },
+    LTC: { bg: '#94A3B8', ring: '#334155', fg: '#F8FAFC' },
+    VOLT: { bg: '#10B981', ring: '#065F46', fg: '#ECFDF5' },
+    QBIT: { bg: '#0EA5E9', ring: '#075985', fg: '#F0F9FF' },
+    NEXO: { bg: '#14B8A6', ring: '#115E59', fg: '#F0FDFA' },
+    AURA: { bg: '#EC4899', ring: '#831843', fg: '#FDF2F8' },
+  };
+  const c = palette[sym] || palette.BTC;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      className={`shrink-0 drop-shadow-[0_1.5px_0_rgba(0,0,0,0.65)] ${className}`}
+      role="img"
+      aria-label={`${sym} icon`}
+    >
+      <circle cx="12" cy="12" r="11" fill={c.ring} stroke="#140C05" strokeWidth="1.5" />
+      <circle cx="12" cy="11.5" r="9.2" fill={c.bg} />
+      <path d="M5 8.5A8 8 0 0 1 19 8.5" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="1.6" strokeLinecap="round" />
+
+      {sym === 'BTC' && (
+        <g fill={c.fg}>
+          <rect x="9.5" y="5.5" width="1.8" height="13" rx="0.6" />
+          <rect x="12.7" y="5.5" width="1.8" height="13" rx="0.6" />
+          <path d="M8.5 7.4h5.3a2.6 2.6 0 0 1 0 5.2H8.5V7.4zm0 4.4h5.9a2.7 2.7 0 0 1 0 5.4H8.5v-5.4z" />
+          <rect x="10.2" y="9" width="3.2" height="2" rx="0.5" fill={c.bg} />
+          <rect x="10.2" y="13.4" width="3.7" height="2" rx="0.5" fill={c.bg} />
+        </g>
+      )}
+      {sym === 'DOGE' && (
+        <g>
+          <path d="M7.5 8.5L9.5 6l2 2.4h1L14.5 6l2 2.5v5.2a4.5 4.5 0 0 1-9 0V8.5z" fill={c.fg} />
+          <circle cx="10.2" cy="11.4" r="1" fill="#422006" />
+          <circle cx="13.8" cy="11.4" r="1" fill="#422006" />
+          <ellipse cx="12" cy="13.6" rx="1.6" ry="1.1" fill="#78350F" />
+          <circle cx="12" cy="13.2" r="0.6" fill="#1C1917" />
+        </g>
+      )}
+      {sym === 'ETH' && (
+        <g fill={c.fg}>
+          <polygon points="12,4.5 16.8,12 12,14.8 7.2,12" />
+          <polygon points="12,15.8 16.8,13 12,19.3 7.2,13" opacity="0.88" />
+        </g>
+      )}
+      {sym === 'LTC' && (
+        <g fill={c.fg}>
+          <path d="M10.4 6.2h2.8l-1.4 6.2 2.4-1-.4 2-2.5 1-.7 2.8H16l-.5 2H7.6l1.1-4.3-1.6.6.4-2 1.7-.7 1.2-6.6z" />
+        </g>
+      )}
+      {sym === 'VOLT' && (
+        <polygon points="13.4,4.5 7,13 11.4,13 10.4,19.5 17,10.8 12.6,10.8" fill={c.fg} />
+      )}
+      {sym === 'QBIT' && (
+        <g fill="none" stroke={c.fg} strokeWidth="1.5">
+          <ellipse cx="12" cy="12" rx="6.5" ry="2.8" transform="rotate(-35 12 12)" />
+          <ellipse cx="12" cy="12" rx="6.5" ry="2.8" transform="rotate(35 12 12)" />
+          <circle cx="12" cy="12" r="1.8" fill={c.fg} />
+        </g>
+      )}
+      {sym === 'NEXO' && (
+        <polygon points="12,5 17.5,8.3 17.5,14.9 12,18.2 6.5,14.9 6.5,8.3" fill="none" stroke={c.fg} strokeWidth="2.1" />
+      )}
+      {sym === 'AURA' && (
+        <polygon points="12,4.8 13.8,9.6 18.8,11.6 13.8,13.6 12,18.4 10.2,13.6 5.2,11.6 10.2,9.6" fill={c.fg} />
+      )}
+    </svg>
+  );
+}
+
 export function CryptoBadgeGlyph({
   symbol,
   color,
@@ -55,17 +139,8 @@ export function CryptoBadgeGlyph({
   size?: number;
 }) {
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderColor: color,
-        color,
-      }}
-      className="shrink-0 bg-[#1B222C] border-2 flex items-center justify-center font-display text-[8px] leading-none shadow-[inset_2px_2px_0_rgba(255,255,255,0.2),inset_-2px_-2px_0_rgba(0,0,0,0.45)]"
-      aria-hidden="true"
-    >
-      {symbol.slice(0, 3)}
+    <div style={{ color, width: size, height: size }} className="shrink-0 flex items-center justify-center">
+      <CryptoCoinImage symbol={symbol} size={size} />
     </div>
   );
 }

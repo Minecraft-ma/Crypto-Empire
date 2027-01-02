@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ArrowUpCircle,
   Crown,
   FlaskConical,
   Pickaxe,
@@ -16,7 +15,6 @@ interface BottomNavDockProps {
   claimableMissionsCount: number;
   hasActiveResearch: boolean;
   canStartAnyResearch?: boolean;
-  hasCryptoReadyToSell?: boolean;
   canPrestige: boolean;
   canRecruitWorker?: boolean;
   theme: 'industrial' | 'obsidian' | 'brass';
@@ -29,7 +27,6 @@ const ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: 'mine', key: 'nav_mine', icon: Pickaxe },
-  { id: 'upgrades', key: 'nav_trade', icon: ArrowUpCircle },
   { id: 'research', key: 'nav_lab', icon: FlaskConical },
   { id: 'missions', key: 'nav_goals', icon: Trophy },
   { id: 'empire', key: 'nav_crew', icon: Crown },
@@ -42,14 +39,13 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
   claimableMissionsCount,
   hasActiveResearch,
   canStartAnyResearch = false,
-  hasCryptoReadyToSell = false,
   canPrestige,
   canRecruitWorker = false,
   language = 'auto',
 }) => {
   return (
     <nav
-      className="shrink-0 w-full px-1.5 sm:px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] pixel-bottombar grid grid-cols-6 sm:flex sm:items-center sm:justify-center gap-1 sm:gap-2.5 z-20"
+      className="shrink-0 w-full px-2 sm:px-4 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] pixel-bottombar grid grid-cols-5 sm:flex sm:items-center sm:justify-center gap-1.5 sm:gap-3 z-20"
       aria-label="Primary navigation"
     >
       {ITEMS.map((item) => {
@@ -63,7 +59,6 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             ? 1
             : 0;
         const readyDot =
-          (item.id === 'upgrades' && hasCryptoReadyToSell) ||
           (item.id === 'research' && canStartAnyResearch && !hasActiveResearch) ||
           (item.id === 'empire' && canRecruitWorker && !canPrestige);
         const showProgressText = item.id === 'research' && hasActiveResearch;
@@ -76,21 +71,21 @@ export const BottomNavDock: React.FC<BottomNavDockProps> = ({
             onClick={() => onSelectTab(item.id)}
             aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${
+            className={`game-btn relative min-w-0 sm:flex-1 sm:max-w-[164px] px-1 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 font-pixel font-bold whitespace-nowrap ${
               active
-                ? 'btn-nav-active -mt-2 h-[54px] sm:h-[52px] z-10'
+                ? 'btn-nav-active -mt-2 h-[56px] sm:h-[52px] z-10'
                 : 'btn-cream h-[46px] sm:h-11'
             }`}
           >
-            <Icon className={`shrink-0 ${active ? 'w-[22px] h-[22px] sm:w-5 sm:h-5' : 'w-[18px] h-[18px] sm:w-4 sm:h-4'}`} />
-            <span className={`leading-none sm:hidden ${active ? 'text-[8px] text-[#FFF9E6] gui-text-outline' : 'text-[8px]'}`}>
+            <Icon className={`shrink-0 ${active ? 'w-[22px] h-[22px] sm:w-5 sm:h-5' : 'w-[19px] h-[19px] sm:w-4 sm:h-4'}`} />
+            <span className={`leading-none sm:hidden ${active ? 'text-[8.5px] text-[#FFF9E6] gui-text-outline' : 'text-[8.5px]'}`}>
               {label}
             </span>
             <span className={`hidden sm:inline text-[11px] truncate ${active ? 'text-[#FFF9E6] gui-text-outline' : ''}`}>
               {label}
             </span>
             {alertCount > 0 && (
-              <span className="absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[17px] h-[17px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md">
+              <span className="absolute -top-1.5 -right-0.5 sm:-top-2 sm:-right-1.5 min-w-[18px] h-[18px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md">
                 {alertCount}
               </span>
             )}

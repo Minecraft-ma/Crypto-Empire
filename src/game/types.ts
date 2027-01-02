@@ -173,7 +173,7 @@ export interface WithdrawRequest {
   timestamp: number;
   amountSat: number;
   amountEur: number;
-  method: 'PayPal' | 'SEPA EUR' | 'Bitcoin';
+  method: 'ZBD' | 'PayPal' | 'SEPA EUR' | 'Bitcoin';
   address: string;
   status: 'pending_review' | 'paid' | 'rejected';
 }
@@ -186,6 +186,9 @@ export interface RuntimeConfig {
   minWithdrawSat: number;
   satValueEur: number;
   payoutsLive: boolean;
+  zbdLive?: boolean;
+  zbdMsatsPerSat?: number;
+  zbdMaxRealSats?: number;
   billingLive: boolean;
   ssvEnabled: boolean;
 }

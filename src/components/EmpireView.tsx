@@ -99,8 +99,39 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
 
         {/* WORKERS TAB */}
         {subTab === 'workers' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {WORKERS.map((w) => {
+          <div className="space-y-3">
+            <div className="flex items-center justify-between text-xs font-sans text-[#CFC4B2] px-1">
+              <span>
+                Hired: <strong className="text-[#FFF9E6] font-mono-num">{Object.keys(state.workers).length} / {WORKERS.length}</strong>
+              </span>
+              <span>
+                Available now:{' '}
+                <strong className="text-[#8BF03B] font-mono-num">
+                  {WORKERS.filter((w) => !state.workers[w.id] && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems).length}
+                </strong>
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[...WORKERS]
+              .sort((a, b) => {
+                const aOwned = state.workers[a.id] ? 0 : 1;
+                const bOwned = state.workers[b.id] ? 0 : 1;
+                if (aOwned !== bOwned) return aOwned - bOwned;
+                const aAfford =
+                  !state.workers[a.id] && state.coins >= a.hireCostCoins && state.gems >= a.hireCostGems
+                    ? 0
+                    : 1;
+                const bAfford =
+                  !state.workers[b.id] && state.coins >= b.hireCostCoins && state.gems >= b.hireCostGems
+                    ? 0
+                    : 1;
+                if (aAfford !== bAfford) return aAfford - bAfford;
+                if ((a.hireCostGems > 0) !== (b.hireCostGems > 0)) {
+                  return a.hireCostGems > 0 ? 1 : -1;
+                }
+                return a.hireCostCoins - b.hireCostCoins || a.hireCostGems - b.hireCostGems;
+              })
+              .map((w) => {
               const owned = state.workers[w.id];
               const canHire =
                 !owned && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems;
@@ -111,12 +142,16 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
               return (
                 <div
                   key={w.id}
-                  className={`p-3.5 flex flex-col gap-3 ${
-                    owned ? 'pixel-panel-gold' : 'pixel-panel'
+                  className={`rounded-2xl p-4 border-2 flex flex-col gap-3 transition-all ${
+                    owned
+                      ? 'bg-[#2B2010]/95 border-[#F59E0B]'
+                      : canHire
+                      ? 'bg-[#14301A]/95 border-[#70E338]'
+                      : 'bg-[#1E1A16]/95 border-[#463A2E]'
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-16 h-16 bg-[#120E0B] border-2 border-[#0A0705] shadow-[inset_2px_2px_0_#3A3229,inset_-2px_-2px_0_#0D0A08] flex items-center justify-center shrink-0">
+                    <div className="w-16 h-16 rounded-xl bg-[#120E0B] border-2 border-[#0A0705] shadow-[inset_1px_1px_0_#3A3229] flex items-center justify-center shrink-0 overflow-hidden">
                       <PixelSprite
                         sprite={WORKER_PIXEL_SPRITES[w.id] || WORKER_PIXEL_SPRITES.default}
                         size={56}
@@ -124,26 +159,26 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-pixel font-bold text-[#F4EBD9] truncate">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-sans text-sm font-extrabold text-[#FFF9E6] truncate">
                           {w.name}
                         </span>
+                        <span className="text-[10px] font-sans font-bold uppercase shrink-0" style={{ color: RARITY_COLOR[w.rarity] }}>
+                          {w.rarity}
+                        </span>
                       </div>
-                      <div className="text-[10px] font-pixel text-[#A89D8E] truncate mt-0.5">
+                      <div className="font-sans text-xs text-[#CFC4B2] truncate mt-0.5">
                         {w.title}
                       </div>
-                      <div className="text-[10px] font-pixel mt-0.5" style={{ color: RARITY_COLOR[w.rarity] }}>
-                        {w.rarity.toUpperCase()}
-                      </div>
                       {owned && (
-                        <div className="mt-1 font-mono-num text-base font-bold text-[#34D399] leading-none">
+                        <div className="mt-1 font-mono-num text-sm font-bold text-[#8BF03B] leading-none">
                           Lv.{owned.level} · T{owned.promotion + 1} · +{effBonus}%
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-[#C7BCAA] leading-snug">{w.skillDescription}</p>
+                  <p className="font-sans text-xs text-[#D8CDBE] leading-snug">{w.skillDescription}</p>
 
                   {!owned ? (
                     <button
@@ -151,10 +186,8 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                       data-testid={`hire-${w.id}`}
                       disabled={!canHire}
                       onClick={() => onRecruitWorker(w.id)}
-                      className={`game-btn mt-auto h-9 px-3 rounded text-xs font-semibold flex items-center justify-center gap-1.5 ${
-                        canHire
-                          ? 'bg-[#F5A623] hover:bg-[#FFB83D] text-[#1C140A]'
-                          : 'bg-[#302923] text-[#9E9283] border border-[#3E362E]'
+                      className={`game-btn mt-auto h-10 px-3 text-xs font-sans font-extrabold flex items-center justify-center gap-1.5 ${
+                        canHire ? 'btn-lime' : 'bg-[#302923] text-[#9E9283]'
                       }`}
                     >
                       <span>Recruit</span>
@@ -174,14 +207,14 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                   ) : (
                     <div className="mt-auto space-y-2">
                       {w.bonusScope === 'floor' && (
-                        <label className="flex items-center justify-between gap-2 text-xs text-[#B4A796]">
+                        <label className="flex items-center justify-between gap-2 text-xs font-sans text-[#CFC4B2]">
                           <span>Assigned Bay</span>
                           <select
                             value={owned.assignedFloorId ?? ''}
                             onChange={(e) =>
                               onAssignWorker(w.id, e.target.value ? Number(e.target.value) : null)
                             }
-                            className="bg-[#161310] border border-[#443B32] rounded px-2 py-1 text-xs text-[#F5F0E6]"
+                            className="bg-[#161310] border border-[#443B32] rounded-lg px-2 py-1 text-xs text-[#F5F0E6]"
                           >
                             <option value="">Unassigned</option>
                             {unlockedFloors.map((f) => (
@@ -198,9 +231,9 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                           type="button"
                           disabled={state.coins < lvlCost}
                           onClick={() => onLevelWorker(w.id)}
-                          className={`game-btn flex-1 h-8 rounded text-xs font-semibold flex items-center justify-center gap-1 ${
+                          className={`game-btn flex-1 h-9 text-xs font-sans font-extrabold flex items-center justify-center gap-1 ${
                             state.coins >= lvlCost
-                              ? 'bg-[#F5A623] hover:bg-[#FFB83D] text-[#1C140A]'
+                              ? 'btn-gold'
                               : 'bg-[#302923] text-[#9E9283]'
                           }`}
                         >
@@ -211,13 +244,13 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                           type="button"
                           disabled={owned.promotion >= 3 || state.gems < promoteCost}
                           onClick={() => onPromoteWorker(w.id)}
-                          className={`game-btn px-2.5 h-8 rounded text-xs font-semibold flex items-center gap-1 ${
+                          className={`game-btn px-3 h-9 text-xs font-sans font-extrabold flex items-center gap-1 ${
                             owned.promotion < 3 && state.gems >= promoteCost
-                              ? 'bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#082538]'
+                              ? 'btn-sky'
                               : 'bg-[#302923] text-[#9E9283]'
                           }`}
                         >
-                          <TrendingUp className="w-3 h-3" />
+                          <TrendingUp className="w-3.5 h-3.5" />
                           <span>{owned.promotion >= 3 ? 'Max' : `${promoteCost}g`}</span>
                         </button>
                       </div>
@@ -226,6 +259,7 @@ export const EmpireView: React.FC<EmpireViewProps> = ({
                 </div>
               );
             })}
+            </div>
           </div>
         )}
 

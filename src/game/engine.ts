@@ -13,6 +13,7 @@ import type {
   FloorDefinition,
   FloorState,
   GameState,
+  HubTransaction,
   MissionDef,
   OfflineEarningsReport,
   ResearchDef,
@@ -21,8 +22,9 @@ import type {
   WithdrawRequest,
   WorkerDef,
 } from './types';
+import { DEFAULT_PLAYER_NAME, sanitizeUsername } from './username';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const BASE_OFFLINE_CAP_HOURS = 8;
 export const MAX_OFFLINE_CLOCK_DRIFT_MS = 60_000; // 1 min future drift tolerance
 export const MIN_OFFLINE_SEC_FOR_MODAL = 20;
@@ -246,7 +248,9 @@ function mergeAndNormalizeState(p: GameState): GameState {
       ? p.withdrawHistory.slice(0, 20).map((w) => {
           const rawMethod = String(w.method || 'PayPal').replace(' (Sim)', '');
           const method: WithdrawRequest['method'] =
-            rawMethod === 'SEPA EUR' || rawMethod === 'Bitcoin' ? rawMethod : 'PayPal';
+            rawMethod === 'ZBD' || rawMethod === 'SEPA EUR' || rawMethod === 'Bitcoin'
+              ? rawMethod
+              : 'PayPal';
           const status: WithdrawRequest['status'] =
             w.status === 'paid' || w.status === 'rejected' ? w.status : 'pending_review';
           return { ...w, method, status };
@@ -255,10 +259,108 @@ function mergeAndNormalizeState(p: GameState): GameState {
   };
 }
 
+/**
+ * One-time update migration (v1 -> v2): wipes all gameplay progression
+ * (coins, floors, workers, research, missions, crypto, prestige, XP, stats)
+ * while preserving SAT balance & history, custom username, settings,
+ * cosmetics, owned offers, HUB history, and ad-free pass.
+ */
+export function applyUpdateProgressionWipe(
+  state: GameState,
+  nowMs: number = Date.now()
+): GameState {
+  const fresh = createInitialState(nowMs);
+  const cleanedName = sanitizeUsername(state.playerName);
+  const ownedCosmetics = Array.from(
+    new Set(['industrial', ...(Array.isArray(state.ownedCosmetics) ? state.ownedCosmetics : [])])
+  );
+  const ownedOffers = Array.from(
+    new Set(Array.isArray(state.ownedOffers) ? state.ownedOffers : [])
+  );
+  return {
+    ...fresh,
+    version: SAVE_VERSION,
+    playerName: cleanedName.length >= 2 ? cleanedName : fresh.playerName,
+    satPoints: Number.isFinite(state.satPoints) && state.satPoints >= 0 ? Math.min(1e9, state.satPoints) : 0,
+    lifetimeSatEarned:
+      Number.isFinite(state.lifetimeSatEarned) && state.lifetimeSatEarned >= 0
+        ? state.lifetimeSatEarned
+        : 0,
+    withdrawHistory: Array.isArray(state.withdrawHistory) ? state.withdrawHistory.slice(0, 20) : [],
+    hubPoints: Number.isFinite(state.hubPoints) && state.hubPoints >= 0 ? state.hubPoints : 0,
+    hubHistory: Array.isArray(state.hubHistory) ? state.hubHistory.slice(0, 100) : [],
+    ownedCosmetics,
+    ownedOffers,
+    admob: {
+      ...fresh.admob,
+      adFreePassOwned: Boolean(state.admob?.adFreePassOwned),
+    },
+    settings: {
+      ...fresh.settings,
+      ...(state.settings || {}),
+      language: state.settings?.language || fresh.settings.language,
+    },
+    lastSavedAt: nowMs,
+  };
+}
+
+/**
+ * Merges preserved account-level fields (SAT, withdrawal history, username,
+ * cosmetics, owned offers, HUB history, ad-free pass) from another save
+ * without overwriting active v2 gameplay progress.
+ */
+export function mergePreservedAccountData(target: GameState, other: GameState): GameState {
+  const targetName = sanitizeUsername(target.playerName);
+  const otherName = sanitizeUsername(other.playerName);
+  const targetIsDefault = !targetName || targetName === DEFAULT_PLAYER_NAME;
+  const otherIsCustom = otherName.length >= 2 && otherName !== DEFAULT_PLAYER_NAME;
+  const playerName =
+    targetIsDefault && otherIsCustom
+      ? otherName
+      : targetName || otherName || DEFAULT_PLAYER_NAME;
+
+  const wdMap = new Map<string, WithdrawRequest>();
+  for (const w of [...(target.withdrawHistory || []), ...(other.withdrawHistory || [])]) {
+    if (w && w.id) wdMap.set(w.id, w);
+  }
+  const withdrawHistory = Array.from(wdMap.values())
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+    .slice(0, 20);
+
+  const hubMap = new Map<string, HubTransaction>();
+  for (const h of [...(target.hubHistory || []), ...(other.hubHistory || [])]) {
+    if (h && h.id) hubMap.set(h.id, h);
+  }
+  const hubHistory = Array.from(hubMap.values())
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+    .slice(0, 100);
+
+  return {
+    ...target,
+    playerName,
+    satPoints: Math.min(1e9, Math.max(target.satPoints || 0, other.satPoints || 0)),
+    lifetimeSatEarned: Math.max(target.lifetimeSatEarned || 0, other.lifetimeSatEarned || 0),
+    withdrawHistory,
+    hubPoints: Math.max(target.hubPoints || 0, other.hubPoints || 0),
+    hubHistory,
+    ownedCosmetics: Array.from(
+      new Set(['industrial', ...(target.ownedCosmetics || []), ...(other.ownedCosmetics || [])])
+    ),
+    ownedOffers: Array.from(
+      new Set([...(target.ownedOffers || []), ...(other.ownedOffers || [])])
+    ),
+    admob: {
+      ...target.admob,
+      adFreePassOwned: Boolean(target.admob?.adFreePassOwned || other.admob?.adFreePassOwned),
+    },
+  };
+}
+
 export function validateSaveEnvelope(raw: unknown): {
   valid: boolean;
   state: GameState | null;
   reason?: string;
+  wipedForUpdate?: boolean;
 } {
   if (!raw || typeof raw !== 'object') {
     return { valid: false, state: null, reason: 'Invalid save structure' };
@@ -284,17 +386,29 @@ export function validateSaveEnvelope(raw: unknown): {
     return { valid: false, state: null, reason: 'Save checksum mismatch' };
   }
 
-  return { valid: true, state: mergeAndNormalizeState(p) };
+  const rawVersion = Number.isFinite(p.version) ? Math.floor(p.version) : 1;
+  const normalized = mergeAndNormalizeState(p);
+  if (rawVersion < SAVE_VERSION) {
+    return {
+      valid: true,
+      state: applyUpdateProgressionWipe(normalized, Date.now()),
+      wipedForUpdate: true,
+    };
+  }
+
+  return { valid: true, state: normalized, wipedForUpdate: false };
 }
 
 /**
  * Safely recovers a Firestore cloud save even if an app update changed the
  * save schema or checksum formula, preventing accidental data loss.
+ * Pre-SAVE_VERSION cloud saves run the one-time progression reset while
+ * preserving SAT, withdrawal history, username, settings, and cosmetics.
  */
 export function recoverCloudState(
   rawState: unknown,
   checksum?: string
-): { state: GameState; migrated: boolean } | null {
+): { state: GameState; migrated: boolean; wipedForUpdate: boolean; rawVersion: number } | null {
   if (!rawState || typeof rawState !== 'object') return null;
   const p = rawState as GameState;
   if (
@@ -307,9 +421,18 @@ export function recoverCloudState(
   ) {
     return null;
   }
+  const rawVersion = Number.isFinite(p.version) ? Math.floor(p.version) : 1;
   const normalized = mergeAndNormalizeState(p);
   const checksumOk = Boolean(checksum && computeSaveChecksum(p) === checksum);
-  return { state: normalized, migrated: !checksumOk };
+  if (rawVersion < SAVE_VERSION) {
+    return {
+      state: applyUpdateProgressionWipe(normalized, Date.now()),
+      migrated: true,
+      wipedForUpdate: true,
+      rawVersion,
+    };
+  }
+  return { state: normalized, migrated: !checksumOk, wipedForUpdate: false, rawVersion };
 }
 
 /**
@@ -338,6 +461,11 @@ export function computeProgressScore(state: GameState): number {
 }
 
 export function shouldPreferCloudSave(local: GameState, cloud: GameState): boolean {
+  const localVersion = Number.isFinite(local.version) ? Math.floor(local.version) : 1;
+  const cloudVersion = Number.isFinite(cloud.version) ? Math.floor(cloud.version) : 1;
+  if (localVersion >= SAVE_VERSION && cloudVersion < SAVE_VERSION) return false;
+  if (cloudVersion >= SAVE_VERSION && localVersion < SAVE_VERSION) return true;
+
   const cloudKeyAhead =
     cloud.stats.totalPrestigeCount > local.stats.totalPrestigeCount ||
     cloud.lifetimeSatEarned > local.lifetimeSatEarned ||
@@ -1422,15 +1550,15 @@ export function getActiveQuest(state: GameState): ActiveQuest {
     };
   }
   if (slot === 3) {
-    const target = Math.min(6, 1 + Math.floor(diff / 2));
-    const progress = Math.max(0, state.stats.totalCryptoExchanged - (state.questBaseExchanges || 0));
+    const target = Math.max(250, Math.round(250 * Math.pow(2.4, Math.min(diff, 24))));
+    const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
     return {
       index: idx,
       stepInCycle,
       cycleLength: SAT_QUEST_CYCLE_LENGTH,
       title: `SAT #${idx} (4/8)`,
-      detail: target === 1 ? 'Trade Crypto Once' : `Trade Crypto ${target}x`,
-      metric: 'exchange',
+      detail: `Coin Rush: ${target.toLocaleString()}`,
+      metric: 'coins',
       progress,
       target,
       rewardSat: 2,
@@ -1554,7 +1682,8 @@ export function requestSatWithdrawal(
   state: GameState,
   method: WithdrawRequest['method'],
   address: string,
-  nowMs: number = Date.now()
+  nowMs: number = Date.now(),
+  initialStatus: WithdrawRequest['status'] = 'pending_review'
 ): { state: GameState; ok: boolean; message: string } {
   const cleanAddr = address.trim();
   if (state.satPoints < SAT_WITHDRAW_MIN) {
@@ -1564,7 +1693,8 @@ export function requestSatWithdrawal(
       message: `Need ${SAT_WITHDRAW_MIN.toLocaleString()} SAT (€5.00) minimum to request withdrawal.`,
     };
   }
-  if (!cleanAddr || cleanAddr.length < 4) {
+  const minAddrLen = method === 'ZBD' ? 2 : 4;
+  if (!cleanAddr || cleanAddr.length < minAddrLen) {
     return { state, ok: false, message: 'Enter a valid destination email or address.' };
   }
   const amountSat = Math.floor(state.satPoints);
@@ -1576,7 +1706,7 @@ export function requestSatWithdrawal(
     amountEur,
     method,
     address: cleanAddr,
-    status: 'pending_review',
+    status: initialStatus,
   };
   return {
     state: {
@@ -1585,7 +1715,10 @@ export function requestSatWithdrawal(
       withdrawHistory: [req, ...state.withdrawHistory].slice(0, 20),
     },
     ok: true,
-    message: `Withdrawal queued for review: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`,
+    message:
+      initialStatus === 'paid'
+        ? `ZBD payout sent: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`
+        : `Withdrawal queued for review: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`,
   };
 }
 

@@ -51336,9 +51336,9 @@ var FLOORS = [
 		subtitle: "Ventilated steel racks & spare PSUs",
 		machineCategory: "basic_gpu",
 		machineName: "Dual-Fan GPU Rack",
-		unlockCost: 3e3,
-		baseUpgradeCost: 380,
-		costGrowth: 1.25,
+		unlockCost: 15e4,
+		baseUpgradeCost: 18e3,
+		costGrowth: 1.28,
 		baseProduction: 12,
 		coinSymbol: "DOGE",
 		coinColor: "#E8C563",
@@ -51359,9 +51359,9 @@ var FLOORS = [
 		subtitle: "Copper-cooled test benches",
 		machineCategory: "advanced_gpu",
 		machineName: "Advanced GPU Rig",
-		unlockCost: 28e3,
-		baseUpgradeCost: 2800,
-		costGrowth: 1.255,
+		unlockCost: 45e5,
+		baseUpgradeCost: 42e4,
+		costGrowth: 1.29,
 		baseProduction: 75,
 		coinSymbol: "ETH",
 		coinColor: "#90B4F8",
@@ -51382,9 +51382,9 @@ var FLOORS = [
 		subtitle: "High-airflow reinforced steel hall",
 		machineCategory: "advanced_gpu",
 		machineName: "Liquid-Cooled Array",
-		unlockCost: 21e4,
-		baseUpgradeCost: 18e3,
-		costGrowth: 1.26,
+		unlockCost: 135e6,
+		baseUpgradeCost: 12e6,
+		costGrowth: 1.3,
 		baseProduction: 450,
 		coinSymbol: "LTC",
 		coinColor: "#B8C4D4",
@@ -51405,9 +51405,9 @@ var FLOORS = [
 		subtitle: "Dedicated hash-blade stacks",
 		machineCategory: "asic",
 		machineName: "ASIC Hash Blade",
-		unlockCost: 125e4,
-		baseUpgradeCost: 11e4,
-		costGrowth: 1.265,
+		unlockCost: 4e9,
+		baseUpgradeCost: 34e7,
+		costGrowth: 1.31,
 		baseProduction: 2800,
 		coinSymbol: "BTC",
 		coinColor: "#F5A623",
@@ -51428,9 +51428,9 @@ var FLOORS = [
 		subtitle: "Cold-aisle containment bunker",
 		machineCategory: "server",
 		machineName: "Industrial Server Rack",
-		unlockCost: 14e6,
-		baseUpgradeCost: 1e6,
-		costGrowth: 1.265,
+		unlockCost: 12e10,
+		baseUpgradeCost: 95e8,
+		costGrowth: 1.32,
 		baseProduction: 18e3,
 		coinSymbol: "VOLT",
 		coinColor: "#34D399",
@@ -51451,9 +51451,9 @@ var FLOORS = [
 		subtitle: "Modular immersion coolant vats",
 		machineCategory: "server",
 		machineName: "Immersion Blade Tank",
-		unlockCost: 16e7,
-		baseUpgradeCost: 11e6,
-		costGrowth: 1.27,
+		unlockCost: 36e11,
+		baseUpgradeCost: 27e10,
+		costGrowth: 1.33,
 		baseProduction: 12e4,
 		coinSymbol: "ETH",
 		coinColor: "#60A5FA",
@@ -51474,9 +51474,9 @@ var FLOORS = [
 		subtitle: "Shielded turbine buslines",
 		machineCategory: "asic",
 		machineName: "Turbine ASIC Stack",
-		unlockCost: 19e8,
-		baseUpgradeCost: 13e7,
-		costGrowth: 1.27,
+		unlockCost: 11e13,
+		baseUpgradeCost: 8e12,
+		costGrowth: 1.34,
 		baseProduction: 82e4,
 		coinSymbol: "VOLT",
 		coinColor: "#A3E635",
@@ -51497,9 +51497,9 @@ var FLOORS = [
 		subtitle: "Cryo-stabilized dilution columns",
 		machineCategory: "quantum",
 		machineName: "Quantum Prototype",
-		unlockCost: 24e9,
-		baseUpgradeCost: 16e8,
-		costGrowth: 1.275,
+		unlockCost: 33e14,
+		baseUpgradeCost: 24e13,
+		costGrowth: 1.345,
 		baseProduction: 58e5,
 		coinSymbol: "QBIT",
 		coinColor: "#38BDF8",
@@ -51520,9 +51520,9 @@ var FLOORS = [
 		subtitle: "Central vaulted command gallery",
 		machineCategory: "quantum",
 		machineName: "Command Super-Node",
-		unlockCost: 32e10,
-		baseUpgradeCost: 21e9,
-		costGrowth: 1.275,
+		unlockCost: 1e17,
+		baseUpgradeCost: 7e15,
+		costGrowth: 1.35,
 		baseProduction: 42e6,
 		coinSymbol: "BTC",
 		coinColor: "#FBBF24",
@@ -51543,9 +51543,9 @@ var FLOORS = [
 		subtitle: "Magma-adjacent steam turbines",
 		machineCategory: "asic",
 		machineName: "Thermal Hash Foundry",
-		unlockCost: 42e11,
-		baseUpgradeCost: 27e10,
-		costGrowth: 1.28,
+		unlockCost: 3e18,
+		baseUpgradeCost: 21e16,
+		costGrowth: 1.355,
 		baseProduction: 3e8,
 		coinSymbol: "VOLT",
 		coinColor: "#FB923C",
@@ -51566,9 +51566,9 @@ var FLOORS = [
 		subtitle: "Sub-zero permafrost heat exchangers",
 		machineCategory: "server",
 		machineName: "Frost-Core Server Bay",
-		unlockCost: 58e12,
-		baseUpgradeCost: 36e11,
-		costGrowth: 1.28,
+		unlockCost: 9e19,
+		baseUpgradeCost: 62e17,
+		costGrowth: 1.36,
 		baseProduction: 22e8,
 		coinSymbol: "NEXO",
 		coinColor: "#7DD3FC",
@@ -51589,9 +51589,9 @@ var FLOORS = [
 		subtitle: "Pressure-sealed oceanic link hall",
 		machineCategory: "server",
 		machineName: "Abyssal Trunk Cluster",
-		unlockCost: 8e14,
-		baseUpgradeCost: 5e13,
-		costGrowth: 1.285,
+		unlockCost: 27e20,
+		baseUpgradeCost: 18e19,
+		costGrowth: 1.365,
 		baseProduction: 16e9,
 		coinSymbol: "ETH",
 		coinColor: "#2DD4BF",
@@ -51612,9 +51612,9 @@ var FLOORS = [
 		subtitle: "High-bandwidth dish uplink core",
 		machineCategory: "quantum",
 		machineName: "Satellite Relay Array",
-		unlockCost: 11e15,
-		baseUpgradeCost: 7e14,
-		costGrowth: 1.285,
+		unlockCost: 8e22,
+		baseUpgradeCost: 55e20,
+		costGrowth: 1.37,
 		baseProduction: 12e10,
 		coinSymbol: "QBIT",
 		coinColor: "#93C5FD",
@@ -51635,9 +51635,9 @@ var FLOORS = [
 		subtitle: "Magnetic ring discharge chamber",
 		machineCategory: "experimental",
 		machineName: "Tokamak Hash Ring",
-		unlockCost: 16e16,
-		baseUpgradeCost: 1e16,
-		costGrowth: 1.29,
+		unlockCost: 24e23,
+		baseUpgradeCost: 16e22,
+		costGrowth: 1.375,
 		baseProduction: 92e10,
 		coinSymbol: "VOLT",
 		coinColor: "#FDBA74",
@@ -51658,9 +51658,9 @@ var FLOORS = [
 		subtitle: "Light-speed silicon wave tunnels",
 		machineCategory: "experimental",
 		machineName: "Photonic Matrix Loom",
-		unlockCost: 23e17,
-		baseUpgradeCost: 14e16,
-		costGrowth: 1.29,
+		unlockCost: 7e25,
+		baseUpgradeCost: 48e23,
+		costGrowth: 1.38,
 		baseProduction: 7e12,
 		coinSymbol: "AURA",
 		coinColor: "#F472B6",
@@ -51681,9 +51681,9 @@ var FLOORS = [
 		subtitle: "Zero-resistance braided coils",
 		machineCategory: "quantum",
 		machineName: "Zero-Ohm Bus Engine",
-		unlockCost: 34e18,
-		baseUpgradeCost: 21e17,
-		costGrowth: 1.295,
+		unlockCost: 15e26,
+		baseUpgradeCost: 1e26,
+		costGrowth: 1.385,
 		baseProduction: 54e12,
 		coinSymbol: "NEXO",
 		coinColor: "#5EEAD4",
@@ -51704,9 +51704,9 @@ var FLOORS = [
 		subtitle: "Brass-trimmed monumental archive",
 		machineCategory: "experimental",
 		machineName: "Sovereign Compute Arch",
-		unlockCost: 5e20,
-		baseUpgradeCost: 31e18,
-		costGrowth: 1.295,
+		unlockCost: 15e27,
+		baseUpgradeCost: 1e27,
+		costGrowth: 1.39,
 		baseProduction: 42e13,
 		coinSymbol: "BTC",
 		coinColor: "#F5B841",
@@ -51727,9 +51727,9 @@ var FLOORS = [
 		subtitle: "Graviton-shielded micro-lattice",
 		machineCategory: "experimental",
 		machineName: "Micro-Lattice Reactor",
-		unlockCost: 75e20,
-		baseUpgradeCost: 46e19,
-		costGrowth: 1.3,
+		unlockCost: 12e28,
+		baseUpgradeCost: 8e27,
+		costGrowth: 1.395,
 		baseProduction: 33e14,
 		coinSymbol: "AURA",
 		coinColor: "#FCD34D",
@@ -51750,9 +51750,9 @@ var FLOORS = [
 		subtitle: "Solar-beamed terminal sanctuary",
 		machineCategory: "experimental",
 		machineName: "Helios Core Array",
-		unlockCost: 115e21,
-		baseUpgradeCost: 7e21,
-		costGrowth: 1.3,
+		unlockCost: 9e29,
+		baseUpgradeCost: 6e28,
+		costGrowth: 1.4,
 		baseProduction: 26e15,
 		coinSymbol: "QBIT",
 		coinColor: "#FBBF24",
@@ -51983,6 +51983,162 @@ var WORKERS = [
 		bonusPercent: 55,
 		bonusScope: "offline",
 		skillDescription: "Legendary executive: +55% offline yield per level."
+	},
+	{
+		id: "w_leo",
+		name: "Leo Martin",
+		title: "Cable Runner",
+		category: "technician",
+		rarity: "common",
+		portraitUrl: PORTRAIT_ASSETS.technician,
+		hireCostCoins: 180,
+		hireCostGems: 0,
+		bonusPercent: 20,
+		bonusScope: "floor",
+		skillDescription: "Keeps rigs wired tight for +20% floor output per level."
+	},
+	{
+		id: "w_chloe",
+		name: "Chloé Bernard",
+		title: "Fan Specialist",
+		category: "technician",
+		rarity: "common",
+		portraitUrl: PORTRAIT_ASSETS.technician,
+		hireCostCoins: 950,
+		hireCostGems: 0,
+		bonusPercent: 28,
+		bonusScope: "floor",
+		skillDescription: "Improves bay airflow for +28% floor output per level."
+	},
+	{
+		id: "w_samir",
+		name: "Samir Haddad",
+		title: "PSU Mechanic",
+		category: "technician",
+		rarity: "common",
+		portraitUrl: PORTRAIT_ASSETS.technician,
+		hireCostCoins: 5200,
+		hireCostGems: 0,
+		bonusPercent: 32,
+		bonusScope: "floor",
+		skillDescription: "Stabilizes power units for +32% floor output per level."
+	},
+	{
+		id: "w_maya",
+		name: "Maya Brooks",
+		title: "Cooling Analyst",
+		category: "engineer",
+		rarity: "rare",
+		portraitUrl: PORTRAIT_ASSETS.engineer,
+		hireCostCoins: 16500,
+		hireCostGems: 0,
+		bonusPercent: 40,
+		bonusScope: "floor",
+		skillDescription: "Liquid-tunes bays for +40% floor output per level."
+	},
+	{
+		id: "w_julien",
+		name: "Julien Moreau",
+		title: "Rack Foreman",
+		category: "manager",
+		rarity: "rare",
+		portraitUrl: PORTRAIT_ASSETS.director,
+		hireCostCoins: 38e3,
+		hireCostGems: 0,
+		bonusPercent: 14,
+		bonusScope: "global",
+		skillDescription: "Boosts all floor crews by +14% global output per level."
+	},
+	{
+		id: "w_sofia",
+		name: "Sofia Conti",
+		title: "Cryo Assistant",
+		category: "researcher",
+		rarity: "rare",
+		portraitUrl: PORTRAIT_ASSETS.engineer,
+		hireCostCoins: 115e3,
+		hireCostGems: 0,
+		bonusPercent: 10,
+		bonusScope: "research",
+		skillDescription: "Speeds up long lab timers by +10% per level."
+	},
+	{
+		id: "w_kenji",
+		name: "Kenji Watanabe",
+		title: "Night-Shift Chief",
+		category: "manager",
+		rarity: "rare",
+		portraitUrl: PORTRAIT_ASSETS.director,
+		hireCostCoins: 185e3,
+		hireCostGems: 0,
+		bonusPercent: 22,
+		bonusScope: "offline",
+		skillDescription: "Runs rigs overnight for +22% offline earnings per level."
+	},
+	{
+		id: "w_amara",
+		name: "Amara Diallo",
+		title: "ASIC Architect",
+		category: "engineer",
+		rarity: "epic",
+		portraitUrl: PORTRAIT_ASSETS.engineer,
+		hireCostCoins: 42e4,
+		hireCostGems: 0,
+		bonusPercent: 52,
+		bonusScope: "floor",
+		skillDescription: "Overclocks hash-blades for +52% floor output per level."
+	},
+	{
+		id: "w_lucas",
+		name: "Lucas Weber",
+		title: "Lab Coordinator",
+		category: "researcher",
+		rarity: "epic",
+		portraitUrl: PORTRAIT_ASSETS.engineer,
+		hireCostCoins: 92e4,
+		hireCostGems: 0,
+		bonusPercent: 16,
+		bonusScope: "research",
+		skillDescription: "Accelerates multi-day research by +16% per level."
+	},
+	{
+		id: "w_zoe",
+		name: "Zoé Laurent",
+		title: "Grid Commander",
+		category: "director",
+		rarity: "epic",
+		portraitUrl: PORTRAIT_ASSETS.director,
+		hireCostCoins: 185e4,
+		hireCostGems: 0,
+		bonusPercent: 28,
+		bonusScope: "global",
+		skillDescription: "Balances every floor for +28% global output per level."
+	},
+	{
+		id: "w_omar",
+		name: "Omar Al-Mansoor",
+		title: "Deep-Vault Lead",
+		category: "director",
+		rarity: "legendary",
+		portraitUrl: PORTRAIT_ASSETS.director,
+		hireCostCoins: 95e5,
+		hireCostGems: 0,
+		bonusPercent: 45,
+		bonusScope: "global",
+		skillDescription: "Elite vault leader: +45% global output per level."
+	},
+	{
+		id: "w_nova",
+		name: "Nova Lindqvist",
+		title: "Quantum Overseer",
+		category: "executive",
+		rarity: "legendary",
+		portraitUrl: PORTRAIT_ASSETS.quantum,
+		hireCostCoins: 28e6,
+		hireCostGems: 0,
+		bonusPercent: 60,
+		bonusScope: "offline",
+		skillDescription: "Runs autonomous fleets for +60% offline yield per level."
 	}
 ];
 var RESEARCH_NODES = [
@@ -51994,7 +52150,7 @@ var RESEARCH_NODES = [
 		description: "Increases all mining floor output by +25%.",
 		costCoins: 480,
 		costGemsInstant: 25,
-		durationSec: 20,
+		durationSec: 1800,
 		prerequisites: [],
 		treePos: {
 			col: 1,
@@ -52011,7 +52167,7 @@ var RESEARCH_NODES = [
 		description: "Boosts Basic & Advanced GPU floors by +45%.",
 		costCoins: 4500,
 		costGemsInstant: 35,
-		durationSec: 30,
+		durationSec: 3600,
 		prerequisites: ["r_pickaxe_sync"],
 		treePos: {
 			col: 0,
@@ -52028,7 +52184,7 @@ var RESEARCH_NODES = [
 		description: "Reduces all floor upgrade costs by 10%.",
 		costCoins: 7500,
 		costGemsInstant: 40,
-		durationSec: 35,
+		durationSec: 5400,
 		prerequisites: ["r_pickaxe_sync"],
 		treePos: {
 			col: 2,
@@ -52045,7 +52201,7 @@ var RESEARCH_NODES = [
 		description: "Increases manual tap power by +150%.",
 		costCoins: 24e3,
 		costGemsInstant: 45,
-		durationSec: 40,
+		durationSec: 7200,
 		prerequisites: ["r_gpu_undervolt"],
 		treePos: {
 			col: 0,
@@ -52062,7 +52218,7 @@ var RESEARCH_NODES = [
 		description: "Amplifies all worker bonuses by +30%.",
 		costCoins: 85e3,
 		costGemsInstant: 55,
-		durationSec: 60,
+		durationSec: 10800,
 		prerequisites: ["r_gpu_undervolt", "r_power_bus"],
 		treePos: {
 			col: 1,
@@ -52079,7 +52235,7 @@ var RESEARCH_NODES = [
 		description: "Extends maximum offline earnings cap by +4 hours.",
 		costCoins: 14e4,
 		costGemsInstant: 60,
-		durationSec: 75,
+		durationSec: 14400,
 		prerequisites: ["r_power_bus"],
 		treePos: {
 			col: 2,
@@ -52093,10 +52249,10 @@ var RESEARCH_NODES = [
 		name: "Arbitrage Routing",
 		category: "crypto_production",
 		tier: 2,
-		description: "Increases simulated crypto minting rate by +40%.",
+		description: "Increases background coin yield by +40%.",
 		costCoins: 38e4,
 		costGemsInstant: 70,
-		durationSec: 90,
+		durationSec: 18e3,
 		prerequisites: ["r_auto_conveyor"],
 		treePos: {
 			col: 0,
@@ -52113,7 +52269,7 @@ var RESEARCH_NODES = [
 		description: "Boosts ASIC & Server floors by +60%.",
 		costCoins: 11e5,
 		costGemsInstant: 80,
-		durationSec: 100,
+		durationSec: 21600,
 		prerequisites: ["r_shift_protocols"],
 		treePos: {
 			col: 1,
@@ -52130,7 +52286,7 @@ var RESEARCH_NODES = [
 		description: "Boosts offline production efficiency by +25%.",
 		costCoins: 24e5,
 		costGemsInstant: 90,
-		durationSec: 110,
+		durationSec: 28800,
 		prerequisites: ["r_backup_batteries"],
 		treePos: {
 			col: 2,
@@ -52147,7 +52303,7 @@ var RESEARCH_NODES = [
 		description: "Accelerates all future research by +30%.",
 		costCoins: 65e5,
 		costGemsInstant: 100,
-		durationSec: 120,
+		durationSec: 43200,
 		prerequisites: ["r_crypto_routing"],
 		treePos: {
 			col: 0,
@@ -52164,7 +52320,7 @@ var RESEARCH_NODES = [
 		description: "Boosts Quantum & Experimental floors by +85%.",
 		costCoins: 35e6,
 		costGemsInstant: 125,
-		durationSec: 150,
+		durationSec: 64800,
 		prerequisites: ["r_asic_airflow", "r_lab_automation"],
 		treePos: {
 			col: 1,
@@ -52181,7 +52337,7 @@ var RESEARCH_NODES = [
 		description: "Doubles global production (+100%) across all floors.",
 		costCoins: 25e7,
 		costGemsInstant: 160,
-		durationSec: 180,
+		durationSec: 86400,
 		prerequisites: ["r_cryo_quantum", "r_sleep_mining"],
 		treePos: {
 			col: 1,
@@ -52189,104 +52345,942 @@ var RESEARCH_NODES = [
 		},
 		bonusType: "all_production",
 		bonusValue: 1
-	}
+	},
+	...(() => {
+		return [
+			[
+				"r_m_drill_1",
+				"Carbide Bits",
+				"mining_efficiency",
+				1,
+				"Sharpens mining output by +20% globally.",
+				1200,
+				30,
+				3600,
+				"all_production",
+				.2,
+				["r_pickaxe_sync"]
+			],
+			[
+				"r_m_drill_2",
+				"Seismic Sensors",
+				"mining_efficiency",
+				1,
+				"Finds rich veins for +30% global output.",
+				9800,
+				45,
+				7200,
+				"all_production",
+				.3,
+				["r_m_drill_1"]
+			],
+			[
+				"r_m_drill_3",
+				"Steel Bulkheads",
+				"mining_efficiency",
+				2,
+				"Reinforced bays yield +40% global output.",
+				62e3,
+				65,
+				14400,
+				"all_production",
+				.4,
+				["r_m_drill_2"]
+			],
+			[
+				"r_m_drill_4",
+				"Twin Turbine Hall",
+				"mining_efficiency",
+				2,
+				"Boosts all floor production by +55%.",
+				48e4,
+				90,
+				28800,
+				"all_production",
+				.55,
+				["r_m_drill_3"]
+			],
+			[
+				"r_m_drill_5",
+				"Deep Core Conduit",
+				"mining_efficiency",
+				3,
+				"Boosts all floor production by +70%.",
+				42e5,
+				120,
+				43200,
+				"all_production",
+				.7,
+				["r_m_drill_4"]
+			],
+			[
+				"r_m_drill_6",
+				"Magma Loop Array",
+				"mining_efficiency",
+				3,
+				"Massive +90% global production boost.",
+				45e6,
+				160,
+				86400,
+				"all_production",
+				.9,
+				["r_m_drill_5"]
+			],
+			[
+				"r_m_drill_7",
+				"Sub-Crust Grid",
+				"mining_efficiency",
+				3,
+				"Adds +120% global output across bays.",
+				52e7,
+				210,
+				172800,
+				"all_production",
+				1.2,
+				["r_m_drill_6"]
+			],
+			[
+				"r_m_drill_8",
+				"Tectonic Reactor",
+				"mining_efficiency",
+				3,
+				"Apex +160% global mining multiplier.",
+				65e8,
+				280,
+				259200,
+				"all_production",
+				1.6,
+				["r_m_drill_7"]
+			],
+			[
+				"r_g_fan_1",
+				"Dual-Bearing Fans",
+				"gpu_optimization",
+				1,
+				"Boosts GPU floors by +35%.",
+				2200,
+				35,
+				3600,
+				"gpu_boost",
+				.35,
+				["r_gpu_undervolt"]
+			],
+			[
+				"r_g_paste_2",
+				"Liquid Metal Paste",
+				"gpu_optimization",
+				1,
+				"Boosts GPU floors by +50%.",
+				19e3,
+				55,
+				10800,
+				"gpu_boost",
+				.5,
+				["r_g_fan_1"]
+			],
+			[
+				"r_g_bios_3",
+				"Custom BIOS Flash",
+				"gpu_optimization",
+				2,
+				"Boosts GPU floors by +65%.",
+				12e4,
+				75,
+				21600,
+				"gpu_boost",
+				.65,
+				["r_g_paste_2"]
+			],
+			[
+				"r_g_water_4",
+				"Closed-Loop Hydro",
+				"gpu_optimization",
+				2,
+				"Boosts GPU floors by +85%.",
+				95e4,
+				100,
+				43200,
+				"gpu_boost",
+				.85,
+				["r_g_bios_3"]
+			],
+			[
+				"r_g_vapor_5",
+				"Vapor Chambers",
+				"gpu_optimization",
+				3,
+				"Boosts GPU floors by +110%.",
+				88e5,
+				140,
+				86400,
+				"gpu_boost",
+				1.1,
+				["r_g_water_4"]
+			],
+			[
+				"r_g_imm_6",
+				"Dielectric Bath",
+				"gpu_optimization",
+				3,
+				"Boosts GPU floors by +150%.",
+				92e6,
+				190,
+				172800,
+				"gpu_boost",
+				1.5,
+				["r_g_vapor_5"]
+			],
+			[
+				"r_a_chip_1",
+				"7nm Hash Dies",
+				"mining_efficiency",
+				1,
+				"Boosts ASIC & Server floors by +40%.",
+				18e3,
+				50,
+				7200,
+				"asic_boost",
+				.4,
+				["r_m_drill_2"]
+			],
+			[
+				"r_a_rack_2",
+				"Blade Shrouds",
+				"mining_efficiency",
+				2,
+				"Boosts ASIC & Server floors by +55%.",
+				165e3,
+				75,
+				14400,
+				"asic_boost",
+				.55,
+				["r_a_chip_1"]
+			],
+			[
+				"r_a_imm_3",
+				"Cold-Aisle Seals",
+				"mining_efficiency",
+				2,
+				"Boosts ASIC & Server floors by +75%.",
+				19e5,
+				110,
+				36e3,
+				"asic_boost",
+				.75,
+				["r_a_rack_2"]
+			],
+			[
+				"r_a_fab_4",
+				"3nm Silicon Binning",
+				"mining_efficiency",
+				3,
+				"Boosts ASIC & Server floors by +100%.",
+				22e6,
+				150,
+				64800,
+				"asic_boost",
+				1,
+				["r_a_imm_3"]
+			],
+			[
+				"r_a_bus_5",
+				"Super-Conduct Blades",
+				"mining_efficiency",
+				3,
+				"Boosts ASIC & Server floors by +135%.",
+				28e7,
+				200,
+				129600,
+				"asic_boost",
+				1.35,
+				["r_a_fab_4"]
+			],
+			[
+				"r_a_core_6",
+				"Exascale Matrix",
+				"mining_efficiency",
+				3,
+				"Boosts ASIC & Server floors by +180%.",
+				34e8,
+				260,
+				259200,
+				"asic_boost",
+				1.8,
+				["r_a_bus_5"]
+			],
+			[
+				"r_e_wire_1",
+				"Braided Harnesses",
+				"energy_management",
+				1,
+				"Lowers floor upgrade costs by -5%.",
+				3200,
+				35,
+				5400,
+				"energy_discount",
+				.05,
+				["r_power_bus"]
+			],
+			[
+				"r_e_solar_2",
+				"Surface Solar Bank",
+				"energy_management",
+				1,
+				"Lowers floor upgrade costs by -6%.",
+				28e3,
+				55,
+				10800,
+				"energy_discount",
+				.06,
+				["r_e_wire_1"]
+			],
+			[
+				"r_e_sub_3",
+				"Step-Down Substations",
+				"energy_management",
+				2,
+				"Lowers floor upgrade costs by -7%.",
+				24e4,
+				80,
+				21600,
+				"energy_discount",
+				.07,
+				["r_e_solar_2"]
+			],
+			[
+				"r_e_wind_4",
+				"Ridge Wind Array",
+				"energy_management",
+				2,
+				"Lowers floor upgrade costs by -8%.",
+				26e5,
+				110,
+				43200,
+				"energy_discount",
+				.08,
+				["r_e_sub_3"]
+			],
+			[
+				"r_e_nuc_5",
+				"SMR Micro-Core",
+				"energy_management",
+				3,
+				"Lowers floor upgrade costs by -9%.",
+				38e6,
+				160,
+				86400,
+				"energy_discount",
+				.09,
+				["r_e_wind_4"]
+			],
+			[
+				"r_e_zero_6",
+				"Lossless Grid",
+				"energy_management",
+				3,
+				"Lowers floor upgrade costs by -10%.",
+				48e7,
+				220,
+				172800,
+				"energy_discount",
+				.1,
+				["r_e_nuc_5"]
+			],
+			[
+				"r_t_pick_1",
+				"Weighted Pickaxe",
+				"automation",
+				1,
+				"Increases tap power by +100%.",
+				1600,
+				30,
+				3600,
+				"tap_power",
+				1,
+				["r_pickaxe_sync"]
+			],
+			[
+				"r_t_servo_2",
+				"Pneumatic Swings",
+				"automation",
+				1,
+				"Increases tap power by +180%.",
+				14e3,
+				50,
+				7200,
+				"tap_power",
+				1.8,
+				["r_t_pick_1"]
+			],
+			[
+				"r_t_laser_3",
+				"Plasma Seam Cutter",
+				"automation",
+				2,
+				"Increases tap power by +280%.",
+				18e4,
+				85,
+				21600,
+				"tap_power",
+				2.8,
+				["r_t_servo_2"]
+			],
+			[
+				"r_t_drone_4",
+				"Hover Drill Drones",
+				"automation",
+				3,
+				"Increases tap power by +400%.",
+				54e5,
+				130,
+				57600,
+				"tap_power",
+				4,
+				["r_t_laser_3"]
+			],
+			[
+				"r_l_fast_1",
+				"Parallel Benches",
+				"automation",
+				1,
+				"Speeds up all lab research by +15%.",
+				42e3,
+				60,
+				14400,
+				"research_speed",
+				.15,
+				["r_auto_conveyor"]
+			],
+			[
+				"r_l_fast_2",
+				"Fiber Lab Network",
+				"automation",
+				2,
+				"Speeds up all lab research by +22%.",
+				68e4,
+				95,
+				28800,
+				"research_speed",
+				.22,
+				["r_l_fast_1"]
+			],
+			[
+				"r_l_fast_3",
+				"Auto-Pipette Arms",
+				"automation",
+				3,
+				"Speeds up all lab research by +30%.",
+				16e6,
+				145,
+				86400,
+				"research_speed",
+				.3,
+				["r_l_fast_2"]
+			],
+			[
+				"r_l_fast_4",
+				"Quantum Simulator",
+				"automation",
+				3,
+				"Speeds up all lab research by +45%.",
+				24e7,
+				210,
+				172800,
+				"research_speed",
+				.45,
+				["r_l_fast_3"]
+			],
+			[
+				"r_w_boots_1",
+				"Ergonomic Gear",
+				"worker_productivity",
+				1,
+				"Boosts all crew bonuses by +20%.",
+				6800,
+				40,
+				5400,
+				"worker_boost",
+				.2,
+				["r_shift_protocols"]
+			],
+			[
+				"r_w_radio_2",
+				"Shaft Comms Mesh",
+				"worker_productivity",
+				1,
+				"Boosts all crew bonuses by +30%.",
+				48e3,
+				60,
+				14400,
+				"worker_boost",
+				.3,
+				["r_w_boots_1"]
+			],
+			[
+				"r_w_cafe_3",
+				"Express Lift Hubs",
+				"worker_productivity",
+				2,
+				"Boosts all crew bonuses by +40%.",
+				39e4,
+				90,
+				28800,
+				"worker_boost",
+				.4,
+				["r_w_radio_2"]
+			],
+			[
+				"r_w_acad_4",
+				"Engineer Academy",
+				"worker_productivity",
+				2,
+				"Boosts all crew bonuses by +55%.",
+				35e5,
+				125,
+				57600,
+				"worker_boost",
+				.55,
+				["r_w_cafe_3"]
+			],
+			[
+				"r_w_exec_5",
+				"Command Deck",
+				"worker_productivity",
+				3,
+				"Boosts all crew bonuses by +75%.",
+				42e6,
+				175,
+				129600,
+				"worker_boost",
+				.75,
+				["r_w_acad_4"]
+			],
+			[
+				"r_w_syn_6",
+				"Global Crew Sync",
+				"worker_productivity",
+				3,
+				"Boosts all crew bonuses by +100%.",
+				61e7,
+				240,
+				216e3,
+				"worker_boost",
+				1,
+				["r_w_exec_5"]
+			],
+			[
+				"r_o_cap_1",
+				"Lithium Banks II",
+				"offline_income",
+				1,
+				"Adds +4 hours to offline earnings cap.",
+				55e3,
+				60,
+				14400,
+				"offline_cap_hours",
+				4,
+				["r_backup_batteries"]
+			],
+			[
+				"r_o_cap_2",
+				"Flywheel Vaults",
+				"offline_income",
+				2,
+				"Adds +6 hours to offline earnings cap.",
+				92e4,
+				100,
+				43200,
+				"offline_cap_hours",
+				6,
+				["r_o_cap_1"]
+			],
+			[
+				"r_o_cap_3",
+				"Hydro Storage",
+				"offline_income",
+				3,
+				"Adds +12 hours to offline earnings cap.",
+				28e6,
+				160,
+				129600,
+				"offline_cap_hours",
+				12,
+				["r_o_cap_2"]
+			],
+			[
+				"r_o_rate_4",
+				"Auto-Restart BIOS",
+				"offline_income",
+				2,
+				"Increases offline yield by +35%.",
+				34e4,
+				85,
+				28800,
+				"offline_rate",
+				.35,
+				["r_sleep_mining"]
+			],
+			[
+				"r_o_rate_5",
+				"Zero-Downtime Ops",
+				"offline_income",
+				3,
+				"Increases offline yield by +60%.",
+				14e6,
+				145,
+				86400,
+				"offline_rate",
+				.6,
+				["r_o_rate_4"]
+			],
+			[
+				"r_q_cryo_1",
+				"Helium Recirculator",
+				"advanced_tech",
+				2,
+				"Boosts Quantum & Experimental bays +60%.",
+				12e6,
+				130,
+				43200,
+				"quantum_boost",
+				.6,
+				["r_cryo_quantum"]
+			],
+			[
+				"r_q_opt_2",
+				"Photonic Switches",
+				"advanced_tech",
+				3,
+				"Boosts Quantum & Experimental bays +95%.",
+				145e6,
+				185,
+				86400,
+				"quantum_boost",
+				.95,
+				["r_q_cryo_1"]
+			],
+			[
+				"r_q_coil_3",
+				"Superconduct Ring",
+				"advanced_tech",
+				3,
+				"Boosts Quantum & Experimental bays +140%.",
+				18e8,
+				240,
+				172800,
+				"quantum_boost",
+				1.4,
+				["r_q_opt_2"]
+			],
+			[
+				"r_q_lat_4",
+				"Graviton Lattice",
+				"advanced_tech",
+				3,
+				"Boosts Quantum & Experimental bays +200%.",
+				24e9,
+				320,
+				345600,
+				"quantum_boost",
+				2,
+				["r_q_coil_3"]
+			],
+			[
+				"r_q_dys_5",
+				"Helios Crown Array",
+				"advanced_tech",
+				3,
+				"Ultimate +300% Quantum & Experimental power.",
+				32e10,
+				420,
+				604800,
+				"quantum_boost",
+				3,
+				["r_q_lat_4"]
+			]
+		].map(([id, name, category, tier, description, costCoins, costGemsInstant, durationSec, bonusType, bonusValue, prerequisites], idx) => ({
+			id,
+			name,
+			category,
+			tier,
+			description,
+			costCoins,
+			costGemsInstant,
+			durationSec,
+			prerequisites,
+			treePos: {
+				col: idx % 3,
+				row: 6 + Math.floor(idx / 3)
+			},
+			bonusType,
+			bonusValue
+		}));
+	})()
 ];
 var MISSIONS = [
 	{
-		id: "d_tap_20",
+		id: "d_tap_50",
 		kind: "daily",
-		title: "Manual Overdrive",
-		description: "Tap the mining shaft 20 times.",
+		title: "Tap Warm-Up",
+		description: "Tap inside any mining bay 50 times.",
 		metric: "manual_taps",
-		target: 20,
-		rewardCoins: 180,
-		rewardGems: 4,
+		target: 50,
+		rewardCoins: 450,
+		rewardGems: 5,
 		rewardHub: 10,
-		rewardXp: 35
+		rewardXp: 40
 	},
 	{
-		id: "d_upgrade_10",
+		id: "d_tap_180",
+		kind: "daily",
+		title: "Heavy Shift",
+		description: "Tap inside any mining bay 180 times.",
+		metric: "manual_taps",
+		target: 180,
+		rewardCoins: 2200,
+		rewardGems: 8,
+		rewardHub: 18,
+		rewardXp: 65
+	},
+	{
+		id: "d_tap_450",
+		kind: "daily",
+		title: "Iron Fingers",
+		description: "Tap inside any mining bay 450 times.",
+		metric: "manual_taps",
+		target: 450,
+		rewardCoins: 9500,
+		rewardGems: 12,
+		rewardHub: 25,
+		rewardXp: 95
+	},
+	{
+		id: "d_upgrade_25",
 		kind: "daily",
 		title: "Machine Tune-Up",
-		description: "Purchase 10 floor machine upgrades.",
+		description: "Buy 25 floor machine upgrades.",
 		metric: "upgrades_bought",
-		target: 10,
-		rewardCoins: 450,
-		rewardGems: 6,
-		rewardHub: 15,
-		rewardXp: 50
+		target: 25,
+		rewardCoins: 1800,
+		rewardGems: 8,
+		rewardHub: 18,
+		rewardXp: 60
+	},
+	{
+		id: "d_upgrade_75",
+		kind: "daily",
+		title: "Bay Overhaul",
+		description: "Buy 75 floor machine upgrades.",
+		metric: "upgrades_bought",
+		target: 75,
+		rewardCoins: 12e3,
+		rewardGems: 14,
+		rewardHub: 28,
+		rewardXp: 100
+	},
+	{
+		id: "d_upgrade_150",
+		kind: "daily",
+		title: "Mass Expansion",
+		description: "Buy 150 floor machine upgrades.",
+		metric: "upgrades_bought",
+		target: 150,
+		rewardCoins: 55e3,
+		rewardGems: 20,
+		rewardHub: 40,
+		rewardXp: 140
 	},
 	{
 		id: "d_floor_2",
 		kind: "daily",
-		title: "Expand Downward",
+		title: "Second Level",
 		description: "Unlock 2 mining floors.",
 		metric: "floors_unlocked",
 		target: 2,
-		rewardCoins: 600,
+		rewardCoins: 1200,
 		rewardGems: 8,
 		rewardHub: 20,
 		rewardXp: 60
 	},
 	{
-		id: "d_worker_1",
+		id: "d_floor_4",
 		kind: "daily",
-		title: "Hire First Crew",
-		description: "Recruit at least 1 worker.",
+		title: "Deep Shaft",
+		description: "Unlock 4 mining floors.",
+		metric: "floors_unlocked",
+		target: 4,
+		rewardCoins: 18e3,
+		rewardGems: 15,
+		rewardHub: 35,
+		rewardXp: 115
+	},
+	{
+		id: "d_worker_2",
+		kind: "daily",
+		title: "Build a Crew",
+		description: "Recruit 2 crew members.",
 		metric: "workers_recruited",
-		target: 1,
-		rewardCoins: 500,
-		rewardGems: 8,
-		rewardHub: 20,
-		rewardXp: 65
-	},
-	{
-		id: "d_watch_ad",
-		kind: "daily",
-		title: "Sponsor Boost",
-		description: "Complete 1 simulated AdMob reward ad.",
-		metric: "ads_watched",
-		target: 1,
-		rewardCoins: 1200,
+		target: 2,
+		rewardCoins: 1500,
 		rewardGems: 10,
-		rewardHub: 25,
-		rewardXp: 70
+		rewardHub: 24,
+		rewardXp: 75
 	},
 	{
-		id: "w_research_3",
+		id: "d_worker_5",
+		kind: "daily",
+		title: "Full Shift",
+		description: "Recruit 5 crew members.",
+		metric: "workers_recruited",
+		target: 5,
+		rewardCoins: 14e3,
+		rewardGems: 16,
+		rewardHub: 36,
+		rewardXp: 110
+	},
+	{
+		id: "d_watch_ad_2",
+		kind: "daily",
+		title: "Double Boost",
+		description: "Watch 2 rewarded ads.",
+		metric: "ads_watched",
+		target: 2,
+		rewardCoins: 3500,
+		rewardGems: 12,
+		rewardHub: 30,
+		rewardXp: 85
+	},
+	{
+		id: "d_research_2",
+		kind: "daily",
+		title: "Lab Shift",
+		description: "Complete 2 lab upgrades.",
+		metric: "research_completed",
+		target: 2,
+		rewardCoins: 8500,
+		rewardGems: 14,
+		rewardHub: 32,
+		rewardXp: 100
+	},
+	{
+		id: "w_taps_1000",
+		kind: "weekly",
+		title: "Marathon Miner",
+		description: "Tap the mining bays 1,000 times.",
+		metric: "manual_taps",
+		target: 1e3,
+		rewardCoins: 45e3,
+		rewardGems: 25,
+		rewardHub: 70,
+		rewardXp: 180
+	},
+	{
+		id: "w_taps_2500",
+		kind: "weekly",
+		title: "Unstoppable Crew",
+		description: "Tap the mining bays 2,500 times.",
+		metric: "manual_taps",
+		target: 2500,
+		rewardCoins: 24e4,
+		rewardGems: 40,
+		rewardHub: 110,
+		rewardXp: 280
+	},
+	{
+		id: "w_upgrades_250",
+		kind: "weekly",
+		title: "Chief Engineer",
+		description: "Purchase 250 machine upgrades.",
+		metric: "upgrades_bought",
+		target: 250,
+		rewardCoins: 18e4,
+		rewardGems: 35,
+		rewardHub: 95,
+		rewardXp: 250
+	},
+	{
+		id: "w_upgrades_600",
+		kind: "weekly",
+		title: "Industrial Surge",
+		description: "Purchase 600 machine upgrades.",
+		metric: "upgrades_bought",
+		target: 600,
+		rewardCoins: 15e5,
+		rewardGems: 55,
+		rewardHub: 150,
+		rewardXp: 380
+	},
+	{
+		id: "w_research_6",
 		kind: "weekly",
 		title: "Tech Momentum",
-		description: "Complete 3 research technologies.",
+		description: "Complete 6 lab research upgrades.",
 		metric: "research_completed",
-		target: 3,
-		rewardCoins: 15e3,
-		rewardGems: 20,
-		rewardHub: 60,
-		rewardXp: 160
-	},
-	{
-		id: "w_floors_5",
-		kind: "weekly",
-		title: "Mid-Level Shaft",
-		description: "Unlock 5 mining floors.",
-		metric: "floors_unlocked",
-		target: 5,
-		rewardCoins: 65e3,
-		rewardGems: 30,
+		target: 6,
+		rewardCoins: 12e4,
+		rewardGems: 35,
 		rewardHub: 90,
-		rewardXp: 240
+		rewardXp: 260
 	},
 	{
-		id: "w_exchange_3",
+		id: "w_research_15",
 		kind: "weekly",
-		title: "Market Operator",
-		description: "Exchange simulated cryptocurrency 3 times.",
-		metric: "crypto_exchanged",
-		target: 3,
-		rewardCoins: 24e3,
-		rewardGems: 18,
-		rewardHub: 50,
-		rewardXp: 140
+		title: "Lead Scientist",
+		description: "Complete 15 lab research upgrades.",
+		metric: "research_completed",
+		target: 15,
+		rewardCoins: 18e5,
+		rewardGems: 60,
+		rewardHub: 165,
+		rewardXp: 420
+	},
+	{
+		id: "w_floors_6",
+		kind: "weekly",
+		title: "Underground Boss",
+		description: "Unlock 6 mining floors.",
+		metric: "floors_unlocked",
+		target: 6,
+		rewardCoins: 35e4,
+		rewardGems: 40,
+		rewardHub: 120,
+		rewardXp: 310
+	},
+	{
+		id: "w_floors_10",
+		kind: "weekly",
+		title: "Deep Titan",
+		description: "Unlock 10 mining floors.",
+		metric: "floors_unlocked",
+		target: 10,
+		rewardCoins: 25e6,
+		rewardGems: 65,
+		rewardHub: 200,
+		rewardXp: 520
+	},
+	{
+		id: "w_workers_8",
+		kind: "weekly",
+		title: "Talent Recruiter",
+		description: "Hire 8 crew members.",
+		metric: "workers_recruited",
+		target: 8,
+		rewardCoins: 28e4,
+		rewardGems: 42,
+		rewardHub: 125,
+		rewardXp: 320
+	},
+	{
+		id: "w_ads_10",
+		kind: "weekly",
+		title: "Sponsor Champion",
+		description: "Watch 10 rewarded ads.",
+		metric: "ads_watched",
+		target: 10,
+		rewardCoins: 42e4,
+		rewardGems: 45,
+		rewardHub: 130,
+		rewardXp: 340
 	},
 	{
 		id: "a_first_upgrade",
@@ -52295,46 +53289,10 @@ var MISSIONS = [
 		description: "Upgrade a mining machine once.",
 		metric: "upgrades_bought",
 		target: 1,
-		rewardCoins: 50,
+		rewardCoins: 80,
 		rewardGems: 5,
 		rewardHub: 10,
 		rewardXp: 25
-	},
-	{
-		id: "a_million",
-		kind: "achievement",
-		title: "First Million",
-		description: "Earn 1,000,000 lifetime coins.",
-		metric: "lifetime_coins",
-		target: 1e6,
-		rewardCoins: 85e3,
-		rewardGems: 25,
-		rewardHub: 100,
-		rewardXp: 300
-	},
-	{
-		id: "a_billion",
-		kind: "achievement",
-		title: "Mining Billionaire",
-		description: "Earn 1,000,000,000 lifetime coins.",
-		metric: "lifetime_coins",
-		target: 1e9,
-		rewardCoins: 5e7,
-		rewardGems: 60,
-		rewardHub: 250,
-		rewardXp: 800
-	},
-	{
-		id: "a_10_floors",
-		kind: "achievement",
-		title: "Ten Floors Deep",
-		description: "Unlock 10 mining floors.",
-		metric: "floors_unlocked",
-		target: 10,
-		rewardCoins: 25e6,
-		rewardGems: 50,
-		rewardHub: 180,
-		rewardXp: 500
 	},
 	{
 		id: "a_100_upgrades",
@@ -52349,10 +53307,118 @@ var MISSIONS = [
 		rewardXp: 350
 	},
 	{
+		id: "a_500_upgrades",
+		kind: "achievement",
+		title: "Master Builder",
+		description: "Purchase 500 total upgrades.",
+		metric: "upgrades_bought",
+		target: 500,
+		rewardCoins: 45e5,
+		rewardGems: 65,
+		rewardHub: 210,
+		rewardXp: 600
+	},
+	{
+		id: "a_million",
+		kind: "achievement",
+		title: "First Million",
+		description: "Earn 1M lifetime coins.",
+		metric: "lifetime_coins",
+		target: 1e6,
+		rewardCoins: 85e3,
+		rewardGems: 25,
+		rewardHub: 100,
+		rewardXp: 300
+	},
+	{
+		id: "a_billion",
+		kind: "achievement",
+		title: "Mining Billionaire",
+		description: "Earn 1B lifetime coins.",
+		metric: "lifetime_coins",
+		target: 1e9,
+		rewardCoins: 5e7,
+		rewardGems: 60,
+		rewardHub: 250,
+		rewardXp: 800
+	},
+	{
+		id: "a_trillion",
+		kind: "achievement",
+		title: "Trillion Club",
+		description: "Earn 1T lifetime coins.",
+		metric: "lifetime_coins",
+		target: 1e12,
+		rewardCoins: 25e9,
+		rewardGems: 100,
+		rewardHub: 400,
+		rewardXp: 1200
+	},
+	{
+		id: "a_10_floors",
+		kind: "achievement",
+		title: "Ten Floors Deep",
+		description: "Unlock 10 mining floors.",
+		metric: "floors_unlocked",
+		target: 10,
+		rewardCoins: 25e6,
+		rewardGems: 50,
+		rewardHub: 180,
+		rewardXp: 500
+	},
+	{
+		id: "a_16_floors",
+		kind: "achievement",
+		title: "Core Explorer",
+		description: "Unlock 16 mining floors.",
+		metric: "floors_unlocked",
+		target: 16,
+		rewardCoins: 5e11,
+		rewardGems: 90,
+		rewardHub: 320,
+		rewardXp: 950
+	},
+	{
+		id: "a_20_floors",
+		kind: "achievement",
+		title: "Dyson Owner",
+		description: "Unlock all 20 mining floors.",
+		metric: "floors_unlocked",
+		target: 20,
+		rewardCoins: 0,
+		rewardGems: 150,
+		rewardHub: 600,
+		rewardXp: 2e3
+	},
+	{
+		id: "a_crew_12",
+		kind: "achievement",
+		title: "Big Company",
+		description: "Recruit 12 crew members.",
+		metric: "workers_recruited",
+		target: 12,
+		rewardCoins: 25e5,
+		rewardGems: 55,
+		rewardHub: 180,
+		rewardXp: 480
+	},
+	{
+		id: "a_research_25",
+		kind: "achievement",
+		title: "Tech Pioneer",
+		description: "Complete 25 lab upgrades.",
+		metric: "research_completed",
+		target: 25,
+		rewardCoins: 15e6,
+		rewardGems: 75,
+		rewardHub: 250,
+		rewardXp: 700
+	},
+	{
 		id: "a_prestige_1",
 		kind: "achievement",
 		title: "First Prestige",
-		description: "Perform your first empire prestige reset.",
+		description: "Perform your first prestige reset.",
 		metric: "prestige_count",
 		target: 1,
 		rewardCoins: 0,
@@ -52502,6 +53568,38 @@ var RESEARCH_CATEGORY_LABELS = {
 	crypto_production: "Crypto Production",
 	advanced_tech: "Advanced Tech"
 };
+// src/game/username.ts
+var DEFAULT_PLAYER_NAME = "Lead Miner";
+/**
+* Strips control characters, angle brackets, and excess whitespace from a player username.
+*/
+function sanitizeUsername(raw) {
+	if (!raw) return "";
+	return raw.replace(/[<>]/g, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 24);
+}
+function validateUsername(raw) {
+	const cleaned = sanitizeUsername(raw);
+	if (cleaned.length < 2) return {
+		ok: false,
+		value: cleaned,
+		error: "too_short"
+	};
+	return {
+		ok: true,
+		value: cleaned
+	};
+}
+/**
+* Returns the custom player username when explicitly set (not the default placeholder),
+* otherwise falls back to the Google account display name and finally the default name.
+*/
+function resolveLeaderboardName(playerName, googleDisplayName) {
+	const custom = sanitizeUsername(playerName);
+	if (custom.length >= 2 && custom !== "Lead Miner") return custom;
+	const google = sanitizeUsername(googleDisplayName);
+	if (google.length >= 1) return google;
+	return DEFAULT_PLAYER_NAME;
+}
 var MAX_SAFE_COIN_VALUE = 1e30;
 var PRESTIGE_BASE_THRESHOLD = 125e4;
 var GEM_DROP_COOLDOWN_MS = 6e5;
@@ -52543,7 +53641,7 @@ function createInitialState(nowMs = Date.now()) {
 	const prestigeLevels = {};
 	for (const p of PRESTIGE_UPGRADES) prestigeLevels[p.id] = 0;
 	return {
-		version: 1,
+		version: 2,
 		playerName: "Lead Miner",
 		coins: 10,
 		lifetimeCoins: 10,
@@ -52710,7 +53808,7 @@ function mergeAndNormalizeState(p) {
 		questBaseWorkers: Number.isFinite(p.questBaseWorkers) ? Math.max(0, Math.min(p.questBaseWorkers, getWorkerActionCount(p))) : getWorkerActionCount(p),
 		withdrawHistory: Array.isArray(p.withdrawHistory) ? p.withdrawHistory.slice(0, 20).map((w) => {
 			const rawMethod = String(w.method || "PayPal").replace(" (Sim)", "");
-			const method = rawMethod === "SEPA EUR" || rawMethod === "Bitcoin" ? rawMethod : "PayPal";
+			const method = rawMethod === "ZBD" || rawMethod === "SEPA EUR" || rawMethod === "Bitcoin" ? rawMethod : "PayPal";
 			const status = w.status === "paid" || w.status === "rejected" ? w.status : "pending_review";
 			return {
 				...w,
@@ -52718,6 +53816,77 @@ function mergeAndNormalizeState(p) {
 				status
 			};
 		}) : []
+	};
+}
+/**
+* One-time update migration (v1 -> v2): wipes all gameplay progression
+* (coins, floors, workers, research, missions, crypto, prestige, XP, stats)
+* while preserving SAT balance & history, custom username, settings,
+* cosmetics, owned offers, HUB history, and ad-free pass.
+*/
+function applyUpdateProgressionWipe(state, nowMs = Date.now()) {
+	const fresh = createInitialState(nowMs);
+	const cleanedName = sanitizeUsername(state.playerName);
+	const ownedCosmetics = Array.from(/* @__PURE__ */ new Set(["industrial", ...Array.isArray(state.ownedCosmetics) ? state.ownedCosmetics : []]));
+	const ownedOffers = Array.from(new Set(Array.isArray(state.ownedOffers) ? state.ownedOffers : []));
+	return {
+		...fresh,
+		version: 2,
+		playerName: cleanedName.length >= 2 ? cleanedName : fresh.playerName,
+		satPoints: Number.isFinite(state.satPoints) && state.satPoints >= 0 ? Math.min(1e9, state.satPoints) : 0,
+		lifetimeSatEarned: Number.isFinite(state.lifetimeSatEarned) && state.lifetimeSatEarned >= 0 ? state.lifetimeSatEarned : 0,
+		withdrawHistory: Array.isArray(state.withdrawHistory) ? state.withdrawHistory.slice(0, 20) : [],
+		hubPoints: Number.isFinite(state.hubPoints) && state.hubPoints >= 0 ? state.hubPoints : 0,
+		hubHistory: Array.isArray(state.hubHistory) ? state.hubHistory.slice(0, 100) : [],
+		ownedCosmetics,
+		ownedOffers,
+		admob: {
+			...fresh.admob,
+			adFreePassOwned: Boolean(state.admob?.adFreePassOwned)
+		},
+		settings: {
+			...fresh.settings,
+			...state.settings || {},
+			language: state.settings?.language || fresh.settings.language
+		},
+		lastSavedAt: nowMs
+	};
+}
+/**
+* Merges preserved account-level fields (SAT, withdrawal history, username,
+* cosmetics, owned offers, HUB history, ad-free pass) from another save
+* without overwriting active v2 gameplay progress.
+*/
+function mergePreservedAccountData(target, other) {
+	const targetName = sanitizeUsername(target.playerName);
+	const otherName = sanitizeUsername(other.playerName);
+	const targetIsDefault = !targetName || targetName === "Lead Miner";
+	const otherIsCustom = otherName.length >= 2 && otherName !== "Lead Miner";
+	const playerName = targetIsDefault && otherIsCustom ? otherName : targetName || otherName || "Lead Miner";
+	const wdMap = /* @__PURE__ */ new Map();
+	for (const w of [...target.withdrawHistory || [], ...other.withdrawHistory || []]) if (w && w.id) wdMap.set(w.id, w);
+	const withdrawHistory = Array.from(wdMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 20);
+	const hubMap = /* @__PURE__ */ new Map();
+	for (const h of [...target.hubHistory || [], ...other.hubHistory || []]) if (h && h.id) hubMap.set(h.id, h);
+	const hubHistory = Array.from(hubMap.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 100);
+	return {
+		...target,
+		playerName,
+		satPoints: Math.min(1e9, Math.max(target.satPoints || 0, other.satPoints || 0)),
+		lifetimeSatEarned: Math.max(target.lifetimeSatEarned || 0, other.lifetimeSatEarned || 0),
+		withdrawHistory,
+		hubPoints: Math.max(target.hubPoints || 0, other.hubPoints || 0),
+		hubHistory,
+		ownedCosmetics: Array.from(/* @__PURE__ */ new Set([
+			"industrial",
+			...target.ownedCosmetics || [],
+			...other.ownedCosmetics || []
+		])),
+		ownedOffers: Array.from(/* @__PURE__ */ new Set([...target.ownedOffers || [], ...other.ownedOffers || []])),
+		admob: {
+			...target.admob,
+			adFreePassOwned: Boolean(target.admob?.adFreePassOwned || other.admob?.adFreePassOwned)
+		}
 	};
 }
 function validateSaveEnvelope(raw) {
@@ -52743,22 +53912,43 @@ function validateSaveEnvelope(raw) {
 		state: null,
 		reason: "Save checksum mismatch"
 	};
+	const rawVersion = Number.isFinite(p.version) ? Math.floor(p.version) : 1;
+	const normalized = mergeAndNormalizeState(p);
+	if (rawVersion < 2) return {
+		valid: true,
+		state: applyUpdateProgressionWipe(normalized, Date.now()),
+		wipedForUpdate: true
+	};
 	return {
 		valid: true,
-		state: mergeAndNormalizeState(p)
+		state: normalized,
+		wipedForUpdate: false
 	};
 }
 /**
 * Safely recovers a Firestore cloud save even if an app update changed the
 * save schema or checksum formula, preventing accidental data loss.
+* Pre-SAVE_VERSION cloud saves run the one-time progression reset while
+* preserving SAT, withdrawal history, username, settings, and cosmetics.
 */
 function recoverCloudState(rawState, checksum) {
 	if (!rawState || typeof rawState !== "object") return null;
 	const p = rawState;
 	if (!Number.isFinite(p.coins) || p.coins < 0 || p.coins > 1e30 || !Number.isFinite(p.lifetimeCoins) || p.lifetimeCoins < 0 || p.lifetimeCoins > 1e30) return null;
+	const rawVersion = Number.isFinite(p.version) ? Math.floor(p.version) : 1;
+	const normalized = mergeAndNormalizeState(p);
+	const checksumOk = Boolean(checksum && computeSaveChecksum(p) === checksum);
+	if (rawVersion < 2) return {
+		state: applyUpdateProgressionWipe(normalized, Date.now()),
+		migrated: true,
+		wipedForUpdate: true,
+		rawVersion
+	};
 	return {
-		state: mergeAndNormalizeState(p),
-		migrated: !Boolean(checksum && computeSaveChecksum(p) === checksum)
+		state: normalized,
+		migrated: !checksumOk,
+		wipedForUpdate: false,
+		rawVersion
 	};
 }
 /**
@@ -52775,6 +53965,10 @@ function computeProgressScore(state) {
 	return prestige * 1e9 + Math.max(0, state.lifetimeSatEarned || 0) * 1e7 + Math.max(0, state.questIndex - 1) * 5e6 + Math.max(0, floorsUnlocked - 1) * 1e6 + researchCount * 5e5 + Math.max(0, state.empireTokens || 0) * 2e5 + Math.log10(Math.max(10, state.lifetimeCoins || 10)) * 5e4 + upgrades * 1e3 + Math.min(5e4, taps * 10) + Math.min(5e4, timePlayed);
 }
 function shouldPreferCloudSave(local, cloud) {
+	const localVersion = Number.isFinite(local.version) ? Math.floor(local.version) : 1;
+	const cloudVersion = Number.isFinite(cloud.version) ? Math.floor(cloud.version) : 1;
+	if (localVersion >= 2 && cloudVersion < 2) return false;
+	if (cloudVersion >= 2 && localVersion < 2) return true;
 	const cloudKeyAhead = cloud.stats.totalPrestigeCount > local.stats.totalPrestigeCount || cloud.lifetimeSatEarned > local.lifetimeSatEarned || cloud.satPoints > local.satPoints || cloud.questIndex > local.questIndex || cloud.lifetimeCoins > local.lifetimeCoins || cloud.empireTokens > local.empireTokens || cloud.completedResearch.length > local.completedResearch.length;
 	const localKeyAhead = local.stats.totalPrestigeCount > cloud.stats.totalPrestigeCount || local.lifetimeSatEarned > cloud.lifetimeSatEarned || local.satPoints > cloud.satPoints || local.questIndex > cloud.questIndex || local.lifetimeCoins > cloud.lifetimeCoins || local.empireTokens > cloud.empireTokens || local.completedResearch.length > cloud.completedResearch.length;
 	if (cloudKeyAhead && !localKeyAhead) return true;
@@ -53079,39 +54273,6 @@ function tickCryptoMarket(state, nowMs = Date.now(), seedOverride) {
 			previousRates,
 			lastTickAt: nowMs
 		}
-	};
-}
-function exchangeCryptoToCoins(state, symbol, fraction = 1) {
-	const balance = state.cryptoBalances[symbol] || 0;
-	const rate = state.market.rates[symbol] || 0;
-	const sold = balance * Math.max(0, Math.min(1, fraction));
-	if (sold <= 1e-4 || rate <= 0) return {
-		state,
-		coinsReceived: 0,
-		cryptoSold: 0
-	};
-	const empireScale = Math.max(1, Math.sqrt(getTotalProductionPerSec(state) + 1) * .45);
-	const coinsReceived = Math.max(1, Math.floor(sold * rate * empireScale));
-	let next = {
-		...state,
-		coins: Math.min(MAX_SAFE_COIN_VALUE, state.coins + coinsReceived),
-		lifetimeCoins: Math.min(MAX_SAFE_COIN_VALUE, state.lifetimeCoins + coinsReceived),
-		runCoinsEarned: Math.min(MAX_SAFE_COIN_VALUE, state.runCoinsEarned + coinsReceived),
-		cryptoBalances: {
-			...state.cryptoBalances,
-			[symbol]: Math.max(0, balance - sold)
-		},
-		stats: {
-			...state.stats,
-			totalCryptoExchanged: state.stats.totalCryptoExchanged + 1,
-			sessionCoinsEarned: state.stats.sessionCoinsEarned + coinsReceived
-		}
-	};
-	next = grantXp(next, 18);
-	return {
-		state: next,
-		coinsReceived,
-		cryptoSold: sold
 	};
 }
 function recruitWorker(state, workerId) {
@@ -53504,18 +54665,6 @@ function getWorkerActionCount(state) {
 	if (!state.workers || typeof state.workers !== "object") return 0;
 	return Object.values(state.workers).reduce((sum, w) => sum + Math.max(1, w?.level || 1), 0);
 }
-function getCryptoExchangePreview(state, symbol, nowMs = Date.now()) {
-	const balance = state.cryptoBalances[symbol] || 0;
-	const rate = state.market.rates[symbol] || 0;
-	const empireScale = Math.max(1, Math.sqrt(getTotalProductionPerSec(state, nowMs) + 1) * .45);
-	const canSell = balance > 1e-4 && rate > 0;
-	return {
-		balance,
-		rate,
-		payout: canSell ? Math.max(1, Math.floor(balance * rate * empireScale)) : 0,
-		canSell
-	};
-}
 function getLabSummary(state) {
 	return {
 		allProductionPct: Math.round((getResearchBonusSum(state, "all_production") + getResearchBonusSum(state, "gpu_boost") + getResearchBonusSum(state, "asic_boost")) * 100),
@@ -53588,15 +54737,15 @@ function getActiveQuest(state) {
 		};
 	}
 	if (slot === 3) {
-		const target = Math.min(6, 1 + Math.floor(diff / 2));
-		const progress = Math.max(0, state.stats.totalCryptoExchanged - (state.questBaseExchanges || 0));
+		const target = Math.max(250, Math.round(250 * Math.pow(2.4, Math.min(diff, 24))));
+		const progress = Math.max(0, Math.floor(state.lifetimeCoins - (state.questBaseCoins || 0)));
 		return {
 			index: idx,
 			stepInCycle,
 			cycleLength: 8,
 			title: `SAT #${idx} (4/8)`,
-			detail: target === 1 ? "Trade Crypto Once" : `Trade Crypto ${target}x`,
-			metric: "exchange",
+			detail: `Coin Rush: ${target.toLocaleString()}`,
+			metric: "coins",
 			progress,
 			target,
 			rewardSat: 2,
@@ -53711,14 +54860,15 @@ function claimActiveQuest(state, doubledByAd = false, nowMs = Date.now()) {
 		cycleCompleted
 	};
 }
-function requestSatWithdrawal(state, method, address, nowMs = Date.now()) {
+function requestSatWithdrawal(state, method, address, nowMs = Date.now(), initialStatus = "pending_review") {
 	const cleanAddr = address.trim();
 	if (state.satPoints < 5e4) return {
 		state,
 		ok: false,
 		message: `Need ${SAT_WITHDRAW_MIN.toLocaleString()} SAT (€5.00) minimum to request withdrawal.`
 	};
-	if (!cleanAddr || cleanAddr.length < 4) return {
+	const minAddrLen = method === "ZBD" ? 2 : 4;
+	if (!cleanAddr || cleanAddr.length < minAddrLen) return {
 		state,
 		ok: false,
 		message: "Enter a valid destination email or address."
@@ -53732,7 +54882,7 @@ function requestSatWithdrawal(state, method, address, nowMs = Date.now()) {
 		amountEur,
 		method,
 		address: cleanAddr,
-		status: "pending_review"
+		status: initialStatus
 	};
 	return {
 		state: {
@@ -53741,7 +54891,7 @@ function requestSatWithdrawal(state, method, address, nowMs = Date.now()) {
 			withdrawHistory: [req, ...state.withdrawHistory].slice(0, 20)
 		},
 		ok: true,
-		message: `Withdrawal queued for review: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`
+		message: initialStatus === "paid" ? `ZBD payout sent: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).` : `Withdrawal queued for review: €${amountEur.toFixed(2)} (${amountSat.toLocaleString()} SAT).`
 	};
 }
 function grantAdMobReward(state, rewardType, nowMs = Date.now()) {
@@ -53839,38 +54989,6 @@ function grantAdMobReward(state, rewardType, nowMs = Date.now()) {
 		summary
 	};
 }
-// src/game/username.ts
-var DEFAULT_PLAYER_NAME = "Lead Miner";
-/**
-* Strips control characters, angle brackets, and excess whitespace from a player username.
-*/
-function sanitizeUsername(raw) {
-	if (!raw) return "";
-	return raw.replace(/[<>]/g, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 24);
-}
-function validateUsername(raw) {
-	const cleaned = sanitizeUsername(raw);
-	if (cleaned.length < 2) return {
-		ok: false,
-		value: cleaned,
-		error: "too_short"
-	};
-	return {
-		ok: true,
-		value: cleaned
-	};
-}
-/**
-* Returns the custom player username when explicitly set (not the default placeholder),
-* otherwise falls back to the Google account display name and finally the default name.
-*/
-function resolveLeaderboardName(playerName, googleDisplayName) {
-	const custom = sanitizeUsername(playerName);
-	if (custom.length >= 2 && custom !== "Lead Miner") return custom;
-	const google = sanitizeUsername(googleDisplayName);
-	if (google.length >= 1) return google;
-	return DEFAULT_PLAYER_NAME;
-}
 // src/game/cloudRepository.ts
 function classifyFirestoreError(error) {
 	const lower = (error instanceof Error ? error.message : String(error || "")).toLowerCase();
@@ -53913,26 +55031,37 @@ async function updateUserProfileDisplayName(uid, displayName) {
 		handleFirestoreError(error, OperationType.WRITE, userPath);
 	}
 }
-async function loadCloudSlot(uid, saveId) {
+async function loadCloudSlotWithMeta(uid, saveId) {
 	const savePath = `users/${uid}/saves/${saveId}`;
 	try {
 		const snap = await getDoc(Ye(db, "users", uid, "saves", saveId));
 		if (!snap.exists()) return null;
 		const data = snap.data();
 		const recovered = recoverCloudState(data.stateData, String(data.checksum || ""));
-		return recovered ? recovered.state : null;
+		if (!recovered) return null;
+		const docVersion = Number.isFinite(Number(data.version)) ? Math.floor(Number(data.version)) : recovered.rawVersion;
+		const rawVersion = Math.min(docVersion, recovered.rawVersion);
+		return {
+			state: recovered.state,
+			rawVersion,
+			wipedForUpdate: recovered.wipedForUpdate || rawVersion < 2
+		};
 	} catch (error) {
 		handleFirestoreError(error, OperationType.GET, savePath);
 	}
 }
-async function loadCloudSave(uid) {
-	const mainState = await loadCloudSlot(uid, "main");
-	if (mainState) return mainState;
+async function loadCloudSaveWithMeta(uid) {
+	const mainMeta = await loadCloudSlotWithMeta(uid, "main");
+	if (mainMeta) return mainMeta;
 	try {
-		return await loadCloudSlot(uid, "backup");
+		return await loadCloudSlotWithMeta(uid, "backup");
 	} catch {
 		return null;
 	}
+}
+async function loadCloudSave(uid) {
+	const meta = await loadCloudSaveWithMeta(uid);
+	return meta ? meta.state : null;
 }
 function stripUndefined(obj) {
 	return JSON.parse(JSON.stringify(obj));
@@ -53972,12 +55101,16 @@ async function saveToCloud(uid, state, options) {
 		}
 		if (saveId === "main" && !allowOverwriteLower) {
 			const existingData = snap.data();
-			const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ""));
-			if (recovered) {
-				if (computeProgressScore(recovered.state) > computeProgressScore(cleanState) + 1e3) return {
-					saved: false,
-					reason: "cloud_newer"
-				};
+			const existingVersion = Number.isFinite(Number(existingData.version)) ? Math.floor(Number(existingData.version)) : 1;
+			const incomingVersion = Math.min(100, Math.max(1, Math.floor(state.version || 1)));
+			if (!(existingVersion < 2 && incomingVersion >= 2)) {
+				const recovered = recoverCloudState(existingData.stateData, String(existingData.checksum || ""));
+				if (recovered) {
+					if (computeProgressScore(recovered.state) > computeProgressScore(cleanState) + 1e3) return {
+						saved: false,
+						reason: "cloud_newer"
+					};
+				}
 			}
 		}
 		await updateDoc(ref, {
@@ -54116,12 +55249,6 @@ function formatRate(value) {
 	if (value < 10) return `${value.toFixed(1)}/s`;
 	return `${formatNumber(value)}/s`;
 }
-function formatCrypto(value) {
-	if (!Number.isFinite(value) || value <= 0) return "0.00";
-	if (value < 1) return value.toFixed(4);
-	if (value < 100) return value.toFixed(2);
-	return formatNumber(value);
-}
 function formatDuration(seconds) {
 	const s = Math.max(0, Math.floor(seconds));
 	if (s < 60) return `${s}s`;
@@ -54130,7 +55257,10 @@ function formatDuration(seconds) {
 	if (m < 60) return rs > 0 ? `${m}m ${rs}s` : `${m}m`;
 	const h = Math.floor(m / 60);
 	const rm = m % 60;
-	return rm > 0 ? `${h}h ${rm}m` : `${h}h`;
+	if (h < 24) return rm > 0 ? `${h}h ${rm}m` : `${h}h`;
+	const d = Math.floor(h / 24);
+	const rh = h % 24;
+	return rh > 0 ? `${d}d ${rh}h` : `${d}d`;
 }
 function formatClock(msRemaining) {
 	const totalSec = Math.max(0, Math.ceil(msRemaining / 1e3));
@@ -54152,7 +55282,10 @@ var LocalGameRepository = class {
 			const raw = window.localStorage.getItem(key);
 			if (!raw) return { state: null };
 			const result = validateSaveEnvelope(JSON.parse(raw));
-			if (result.valid && result.state) return { state: result.state };
+			if (result.valid && result.state) return {
+				state: result.state,
+				wipedForUpdate: Boolean(result.wipedForUpdate)
+			};
 			return {
 				state: null,
 				reason: result.reason
@@ -54166,32 +55299,52 @@ var LocalGameRepository = class {
 	}
 	load() {
 		const primary = this.tryReadKey(STORAGE_KEY);
-		if (primary.state) return {
-			state: primary.state,
-			restoredFromSave: true,
-			tamperWarning: null
-		};
+		if (primary.state) {
+			if (primary.wipedForUpdate) {
+				this.save(primary.state, primary.state.lastSavedAt || Date.now(), true);
+				return {
+					state: primary.state,
+					restoredFromSave: false,
+					tamperWarning: null,
+					wipedForUpdate: true
+				};
+			}
+			return {
+				state: primary.state,
+				restoredFromSave: true,
+				tamperWarning: null,
+				wipedForUpdate: false
+			};
+		}
 		const backup = this.tryReadKey(BACKUP_STORAGE_KEY);
 		if (backup.state) {
-			this.save(backup.state, backup.state.lastSavedAt || Date.now());
+			this.save(backup.state, backup.state.lastSavedAt || Date.now(), Boolean(backup.wipedForUpdate));
+			if (backup.wipedForUpdate) return {
+				state: backup.state,
+				restoredFromSave: false,
+				tamperWarning: null,
+				wipedForUpdate: true
+			};
 			return {
 				state: backup.state,
 				restoredFromSave: true,
-				tamperWarning: "Primary save recovered from backup."
+				tamperWarning: "Primary save recovered from backup.",
+				wipedForUpdate: false
 			};
 		}
 		return {
 			state: createInitialState(),
 			restoredFromSave: false,
-			tamperWarning: primary.reason || null
+			tamperWarning: primary.reason || null,
+			wipedForUpdate: false
 		};
 	}
-	save(state, nowMs = Date.now()) {
+	save(state, nowMs = Date.now(), forceBackup = false) {
 		try {
 			const envelope = wrapSaveEnvelope(state, nowMs);
 			const serialized = JSON.stringify(envelope);
 			window.localStorage.setItem(STORAGE_KEY, serialized);
-			if (state.lifetimeCoins > 10 || state.stats.totalTaps > 0 || state.lifetimeSatEarned > 0) window.localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+			if (forceBackup || state.lifetimeCoins > 10 || state.stats.totalTaps > 0 || state.lifetimeSatEarned > 0) window.localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
 			return true;
 		} catch {
 			return false;
@@ -54320,30 +55473,6 @@ var createLucideIcon = (iconName, iconNode) => {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var ArrowRightLeft = createLucideIcon("arrow-right-left", [
-	["path", {
-		d: "m16 3 4 4-4 4",
-		key: "1x1c3m"
-	}],
-	["path", {
-		d: "M20 7H4",
-		key: "zbl0bi"
-	}],
-	["path", {
-		d: "m8 21-4-4 4-4",
-		key: "h9nckh"
-	}],
-	["path", {
-		d: "M4 17h16",
-		key: "g4d7ey"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var ArrowRight = createLucideIcon("arrow-right", [["path", {
 	d: "M5 12h14",
 	key: "1ays0h"
@@ -54452,6 +55581,34 @@ var Building2 = createLucideIcon("building-2", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Calendar = createLucideIcon("calendar", [
+	["path", {
+		d: "M8 2v4",
+		key: "1cmpym"
+	}],
+	["path", {
+		d: "M16 2v4",
+		key: "4m81vk"
+	}],
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "4",
+		rx: "2",
+		key: "1hopcy"
+	}],
+	["path", {
+		d: "M3 10h18",
+		key: "8toen8"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ChartColumn = createLucideIcon("chart-column", [
 	["path", {
 		d: "M3 3v16a2 2 0 0 0 2 2h16",
@@ -54526,28 +55683,6 @@ var CircleAlert = createLucideIcon("circle-alert", [
 		y1: "16",
 		y2: "16",
 		key: "4dfq90"
-	}]
-]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var CircleArrowUp = createLucideIcon("circle-arrow-up", [
-	["circle", {
-		cx: "12",
-		cy: "12",
-		r: "10",
-		key: "1mglay"
-	}],
-	["path", {
-		d: "m16 12-4-4-4 4",
-		key: "177agl"
-	}],
-	["path", {
-		d: "M12 16V8",
-		key: "1sbj14"
 	}]
 ]);
 /**
@@ -54758,16 +55893,6 @@ var Download = createLucideIcon("download", [
 		key: "brsn70"
 	}]
 ]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Flame = createLucideIcon("flame", [["path", {
-	d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
-	key: "1slcih"
-}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -55079,19 +56204,6 @@ var SquarePlay = createLucideIcon("square-play", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var TrendingDown = createLucideIcon("trending-down", [["path", {
-	d: "M16 17h6v-6",
-	key: "t6n2it"
-}], ["path", {
-	d: "m22 17-8.5-8.5-5 5L2 7",
-	key: "x473p"
-}]]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
 var TrendingUp = createLucideIcon("trending-up", [["path", {
 	d: "M16 7h6v6",
 	key: "box55l"
@@ -55331,7 +56443,7 @@ var TRANSLATIONS = {
 		research_lab: "Research Tree",
 		research_sub: "Branching tech tree · Unlocks reset on Prestige",
 		missions_title: "Quests & SAT Goals",
-		missions_sub: "Follow the 5-step SAT quest cycle and claim bonus rewards",
+		missions_sub: "Follow the 8-step SAT quest cycle and claim bonus rewards",
 		shop_title: "Empire Shop & Boosts",
 		shop_billing_locked: "Dollar & Gem purchases are locked until Google Play Billing is active. Earn Gems free via Quests, Ads & Level-Ups!",
 		billing_soon: "LOCKED · BILLING SOON",
@@ -55410,7 +56522,7 @@ var TRANSLATIONS = {
 		research_lab: "Arbre de Recherche",
 		research_sub: "Arbre technologique · Réinitialisé au Prestige",
 		missions_title: "Quêtes & Objectifs SAT",
-		missions_sub: "Suis le cycle des 5 quêtes SAT et récupère tes récompenses",
+		missions_sub: "Suis le cycle des 8 quêtes SAT et récupère tes récompenses",
 		shop_title: "Boutique & Boosts",
 		shop_billing_locked: "Achats en $ et achats de gemmes désactivés sans paiement Google Play. Gagne des Gemmes via Quêtes, Pubs et Niveaux !",
 		billing_soon: "INDISPONIBLE ($)",
@@ -55489,7 +56601,7 @@ var TRANSLATIONS = {
 		research_lab: "Árbol Tecnológico",
 		research_sub: "Árbol de investigación · Se reinicia con Prestigio",
 		missions_title: "Misiones y Metas SAT",
-		missions_sub: "Completa el ciclo de 5 misiones SAT paso a paso",
+		missions_sub: "Completa el ciclo de 8 misiones SAT paso a paso",
 		shop_title: "Tienda y Mejoras",
 		shop_billing_locked: "Compras con dinero real y paquetes de gemas bloqueados por ahora. ¡Gana Gemas gratis con Misiones y Anuncios!",
 		billing_soon: "BLOQUEADO ($)",
@@ -55568,7 +56680,7 @@ var TRANSLATIONS = {
 		research_lab: "Forschungsbaum",
 		research_sub: "Echter Technologiebaum · Reset bei Prestige",
 		missions_title: "Quests & SAT-Ziele",
-		missions_sub: "Schließe den 5-teiligen SAT-Questzyklus ab",
+		missions_sub: "Schließe den 8-teiligen SAT-Questzyklus ab",
 		shop_title: "Shop & Boosts",
 		shop_billing_locked: "Echtgeld- und Juwelenkäufe sind vorerst deaktiviert. Verdiene Juwelen kostenlos über Quests & Werbung!",
 		billing_soon: "GESPERRT ($)",
@@ -55647,7 +56759,7 @@ var TRANSLATIONS = {
 		research_lab: "Árvore de Pesquisa",
 		research_sub: "Árvore tecnológica real · Reinicia no Prestígio",
 		missions_title: "Missões e Metas SAT",
-		missions_sub: "Complete o ciclo de 5 missões SAT passo a passo",
+		missions_sub: "Complete o ciclo de 8 missões SAT passo a passo",
 		shop_title: "Loja e Bônus",
 		shop_billing_locked: "Compras com dinheiro real e gemas estão bloqueadas por enquanto. Ganhe Gemas grátis em Missões e Anúncios!",
 		billing_soon: "BLOQUEADO ($)",
@@ -55715,11 +56827,6 @@ var ITEMS = [
 		icon: Pickaxe
 	},
 	{
-		id: "upgrades",
-		key: "nav_trade",
-		icon: CircleArrowUp
-	},
-	{
 		id: "research",
 		key: "nav_lab",
 		icon: FlaskConical
@@ -55740,16 +56847,16 @@ var ITEMS = [
 		icon: ShoppingBag
 	}
 ];
-var BottomNavDock = ({ activeTab, onSelectTab, claimableMissionsCount, hasActiveResearch, canStartAnyResearch = false, hasCryptoReadyToSell = false, canPrestige, canRecruitWorker = false, language = "auto" }) => {
+var BottomNavDock = ({ activeTab, onSelectTab, claimableMissionsCount, hasActiveResearch, canStartAnyResearch = false, canPrestige, canRecruitWorker = false, language = "auto" }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("nav", {
-		className: "shrink-0 w-full px-1.5 sm:px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] pixel-bottombar grid grid-cols-6 sm:flex sm:items-center sm:justify-center gap-1 sm:gap-2.5 z-20",
+		className: "shrink-0 w-full px-2 sm:px-4 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] pixel-bottombar grid grid-cols-5 sm:flex sm:items-center sm:justify-center gap-1.5 sm:gap-3 z-20",
 		"aria-label": "Primary navigation",
 		children: ITEMS.map((item) => {
 			const Icon = item.icon;
 			const active = activeTab === item.id;
 			const label = t(language, item.key);
 			const alertCount = item.id === "missions" ? claimableMissionsCount : item.id === "empire" && canPrestige ? 1 : 0;
-			const readyDot = item.id === "upgrades" && hasCryptoReadyToSell || item.id === "research" && canStartAnyResearch && !hasActiveResearch || item.id === "empire" && canRecruitWorker && !canPrestige;
+			const readyDot = item.id === "research" && canStartAnyResearch && !hasActiveResearch || item.id === "empire" && canRecruitWorker && !canPrestige;
 			const showProgressText = item.id === "research" && hasActiveResearch;
 			return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
@@ -55757,11 +56864,11 @@ var BottomNavDock = ({ activeTab, onSelectTab, claimableMissionsCount, hasActive
 				onClick: () => onSelectTab(item.id),
 				"aria-label": label,
 				"aria-current": active ? "page" : void 0,
-				className: `game-btn relative min-w-0 sm:flex-1 sm:max-w-[156px] px-0.5 sm:px-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 font-pixel font-bold whitespace-nowrap ${active ? "btn-nav-active -mt-2 h-[54px] sm:h-[52px] z-10" : "btn-cream h-[46px] sm:h-11"}`,
+				className: `game-btn relative min-w-0 sm:flex-1 sm:max-w-[164px] px-1 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 font-pixel font-bold whitespace-nowrap ${active ? "btn-nav-active -mt-2 h-[56px] sm:h-[52px] z-10" : "btn-cream h-[46px] sm:h-11"}`,
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: `shrink-0 ${active ? "w-[22px] h-[22px] sm:w-5 sm:h-5" : "w-[18px] h-[18px] sm:w-4 sm:h-4"}` }),
+					/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: `shrink-0 ${active ? "w-[22px] h-[22px] sm:w-5 sm:h-5" : "w-[19px] h-[19px] sm:w-4 sm:h-4"}` }),
 					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: `leading-none sm:hidden ${active ? "text-[8px] text-[#FFF9E6] gui-text-outline" : "text-[8px]"}`,
+						className: `leading-none sm:hidden ${active ? "text-[8.5px] text-[#FFF9E6] gui-text-outline" : "text-[8.5px]"}`,
 						children: label
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -55769,7 +56876,7 @@ var BottomNavDock = ({ activeTab, onSelectTab, claimableMissionsCount, hasActive
 						children: label
 					}),
 					alertCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "absolute -top-1.5 -right-1 sm:-top-2 sm:-right-1.5 min-w-[17px] h-[17px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md",
+						className: "absolute -top-1.5 -right-0.5 sm:-top-2 sm:-right-1.5 min-w-[18px] h-[18px] sm:min-w-[19px] sm:h-[19px] px-1 rounded-full bg-[#EF4444] text-white border-2 border-[#1C0B0B] text-[8px] sm:text-[9px] font-pixel font-bold flex items-center justify-center leading-none shadow-md",
 						children: alertCount
 					}),
 					alertCount === 0 && readyDot && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute -top-1 -right-0.5 w-3 h-3 rounded-full bg-[#34D399] border-2 border-[#0B2B1B]" }),
@@ -55796,6 +56903,24 @@ function drawPixelSprite(ctx, sprite, offsetX = 0, offsetY = 0, scale = 1) {
 		}
 	}
 }
+var PORTRAIT_BASE_ROWS = [
+	"................",
+	"....HHHHHHHH....",
+	"...HHHHHHHHHH...",
+	"...HHGGHHGGHH...",
+	"...hBBBBBBBBh...",
+	"...hSSSSSSSSh...",
+	"...hSKeSSKeSh...",
+	"...hSSSSSSSSh...",
+	"....sSSMMSSs....",
+	".....ssssss.....",
+	"...VVCCWWCCVV...",
+	"..VVVCCWWCCCVV..",
+	"..VVVCCVVCCCVV..",
+	"..VVVCCCCCCVVV..",
+	"..ssVVCCCCVVss..",
+	"................"
+];
 var WORKER_PIXEL_SPRITES = {
 	w_marco: {
 		width: 16,
@@ -56112,27 +57237,238 @@ var WORKER_PIXEL_SPRITES = {
 			G: "#2A2520"
 		}
 	},
+	w_leo: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#F59E0B",
+			G: "#FEF08A",
+			h: "#78350F",
+			B: "#3E2723",
+			S: "#EAC09A",
+			s: "#C69069",
+			K: "#1A130D",
+			e: "#1A130D",
+			M: "#FFFFFF",
+			V: "#2563EB",
+			C: "#60A5FA",
+			W: "#EFF6FF"
+		}
+	},
+	w_chloe: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#7C2D12",
+			G: "#FDBA74",
+			h: "#431407",
+			B: "#572D1C",
+			S: "#F6D1B8",
+			s: "#D6A182",
+			K: "#1C1410",
+			e: "#1C1410",
+			M: "#FFFFFF",
+			V: "#0F766E",
+			C: "#5EEAD4",
+			W: "#F0FDFA"
+		}
+	},
+	w_samir: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#1F2937",
+			G: "#93C5FD",
+			h: "#111827",
+			B: "#27272A",
+			S: "#C88D67",
+			s: "#9A6242",
+			K: "#141110",
+			e: "#141110",
+			M: "#FFFFFF",
+			V: "#B45309",
+			C: "#FBBF24",
+			W: "#FFFBEB"
+		}
+	},
+	w_maya: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#4C1D95",
+			G: "#DDD6FE",
+			h: "#2E1065",
+			B: "#3B0764",
+			S: "#D99B72",
+			s: "#B07450",
+			K: "#18121E",
+			e: "#18121E",
+			M: "#FFFFFF",
+			V: "#0284C7",
+			C: "#7DD3FC",
+			W: "#F0F9FF"
+		}
+	},
+	w_julien: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#475569",
+			G: "#E2E8F0",
+			h: "#1E293B",
+			B: "#334155",
+			S: "#F1C29B",
+			s: "#C9966E",
+			K: "#14181F",
+			e: "#14181F",
+			M: "#FFFFFF",
+			V: "#166534",
+			C: "#4ADE80",
+			W: "#F0FDF4"
+		}
+	},
+	w_sofia: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#9F1239",
+			G: "#FECDD3",
+			h: "#4C0519",
+			B: "#4C1D24",
+			S: "#F5CBB0",
+			s: "#D09978",
+			K: "#1C1115",
+			e: "#1C1115",
+			M: "#FFFFFF",
+			V: "#334155",
+			C: "#38BDF8",
+			W: "#F8FAFC"
+		}
+	},
+	w_kenji: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#0F172A",
+			G: "#FDE047",
+			h: "#1E293B",
+			B: "#0F172A",
+			S: "#EFC39E",
+			s: "#C89870",
+			K: "#0D1117",
+			e: "#0D1117",
+			M: "#FFFFFF",
+			V: "#1E3A8A",
+			C: "#60A5FA",
+			W: "#F8FAFC"
+		}
+	},
+	w_amara: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#1C1917",
+			G: "#FCD34D",
+			h: "#292524",
+			B: "#1C1917",
+			S: "#8D5524",
+			s: "#6B3E19",
+			K: "#0F0D0C",
+			e: "#0F0D0C",
+			M: "#FFFFFF",
+			V: "#BE185D",
+			C: "#F472B6",
+			W: "#FDF2F8"
+		}
+	},
+	w_lucas: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#A16207",
+			G: "#FEF3C7",
+			h: "#713F12",
+			B: "#422006",
+			S: "#F2C9A5",
+			s: "#CD9B73",
+			K: "#1C150D",
+			e: "#1C150D",
+			M: "#FFFFFF",
+			V: "#065F46",
+			C: "#34D399",
+			W: "#ECFDF5"
+		}
+	},
+	w_zoe: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#312E81",
+			G: "#A5B4FC",
+			h: "#1E1B4B",
+			B: "#312E81",
+			S: "#EBC0A2",
+			s: "#C59272",
+			K: "#141326",
+			e: "#141326",
+			M: "#FFFFFF",
+			V: "#9333EA",
+			C: "#E879F9",
+			W: "#FAF5FF"
+		}
+	},
+	w_omar: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#18181B",
+			G: "#FBBF24",
+			h: "#27272A",
+			B: "#18181B",
+			S: "#B87A50",
+			s: "#8E5A38",
+			K: "#0E0E10",
+			e: "#0E0E10",
+			M: "#FFFFFF",
+			V: "#9A3412",
+			C: "#FB923C",
+			W: "#FFF7ED"
+		}
+	},
+	w_nova: {
+		width: 16,
+		height: 16,
+		rows: PORTRAIT_BASE_ROWS,
+		palette: {
+			H: "#E2E8F0",
+			G: "#38BDF8",
+			h: "#94A3B8",
+			B: "#0EA5E9",
+			S: "#F6D5BE",
+			s: "#D1A489",
+			K: "#0F172A",
+			e: "#0284C7",
+			M: "#FFFFFF",
+			V: "#0C4A6E",
+			C: "#22D3EE",
+			W: "#ECFEFF"
+		}
+	},
 	default: {
 		width: 16,
 		height: 16,
-		rows: [
-			"................",
-			"....HHHHHHHH....",
-			"...HHHHHHHHHH...",
-			"...HHGGHHGGHH...",
-			"...hBBBBBBBBh...",
-			"...hSSSSSSSSh...",
-			"...hSKeSSKeSh...",
-			"...hSSSSSSSSh...",
-			"....sSSMMSSs....",
-			".....ssssss.....",
-			"...VVCCWWCCVV...",
-			"..VVVCCWWCCCVV..",
-			"..VVVCCVVCCCVV..",
-			"..VVVCCCCCCVVV..",
-			"..ssVVCCCCVVss..",
-			"................"
-		],
+		rows: PORTRAIT_BASE_ROWS,
 		palette: {
 			H: "#F2B632",
 			G: "#FFE066",
@@ -56387,17 +57723,200 @@ function SatCoinIcon({ className = "w-5 h-5" }) {
 		]
 	});
 }
-function CryptoBadgeGlyph({ symbol, color, size = 32 }) {
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		style: {
-			width: size,
-			height: size,
-			borderColor: color,
-			color
+function CryptoCoinImage({ symbol, size = 24, className = "" }) {
+	const sym = symbol.toUpperCase();
+	const palette = {
+		BTC: {
+			bg: "#F7931A",
+			ring: "#B45309",
+			fg: "#FFFBEB"
 		},
-		className: "shrink-0 bg-[#1B222C] border-2 flex items-center justify-center font-display text-[8px] leading-none shadow-[inset_2px_2px_0_rgba(255,255,255,0.2),inset_-2px_-2px_0_rgba(0,0,0,0.45)]",
-		"aria-hidden": "true",
-		children: symbol.slice(0, 3)
+		DOGE: {
+			bg: "#D4A843",
+			ring: "#854D0E",
+			fg: "#FEF9C3"
+		},
+		ETH: {
+			bg: "#627EEA",
+			ring: "#312E81",
+			fg: "#EEF2FF"
+		},
+		LTC: {
+			bg: "#94A3B8",
+			ring: "#334155",
+			fg: "#F8FAFC"
+		},
+		VOLT: {
+			bg: "#10B981",
+			ring: "#065F46",
+			fg: "#ECFDF5"
+		},
+		QBIT: {
+			bg: "#0EA5E9",
+			ring: "#075985",
+			fg: "#F0F9FF"
+		},
+		NEXO: {
+			bg: "#14B8A6",
+			ring: "#115E59",
+			fg: "#F0FDFA"
+		},
+		AURA: {
+			bg: "#EC4899",
+			ring: "#831843",
+			fg: "#FDF2F8"
+		}
+	};
+	const c = palette[sym] || palette.BTC;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+		width: size,
+		height: size,
+		viewBox: "0 0 24 24",
+		className: `shrink-0 drop-shadow-[0_1.5px_0_rgba(0,0,0,0.65)] ${className}`,
+		role: "img",
+		"aria-label": `${sym} icon`,
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "12",
+				cy: "12",
+				r: "11",
+				fill: c.ring,
+				stroke: "#140C05",
+				strokeWidth: "1.5"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+				cx: "12",
+				cy: "11.5",
+				r: "9.2",
+				fill: c.bg
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+				d: "M5 8.5A8 8 0 0 1 19 8.5",
+				fill: "none",
+				stroke: "rgba(255,255,255,0.45)",
+				strokeWidth: "1.6",
+				strokeLinecap: "round"
+			}),
+			sym === "BTC" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				fill: c.fg,
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+						x: "9.5",
+						y: "5.5",
+						width: "1.8",
+						height: "13",
+						rx: "0.6"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+						x: "12.7",
+						y: "5.5",
+						width: "1.8",
+						height: "13",
+						rx: "0.6"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", { d: "M8.5 7.4h5.3a2.6 2.6 0 0 1 0 5.2H8.5V7.4zm0 4.4h5.9a2.7 2.7 0 0 1 0 5.4H8.5v-5.4z" }),
+					/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+						x: "10.2",
+						y: "9",
+						width: "3.2",
+						height: "2",
+						rx: "0.5",
+						fill: c.bg
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+						x: "10.2",
+						y: "13.4",
+						width: "3.7",
+						height: "2",
+						rx: "0.5",
+						fill: c.bg
+					})
+				]
+			}),
+			sym === "DOGE" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", { children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+					d: "M7.5 8.5L9.5 6l2 2.4h1L14.5 6l2 2.5v5.2a4.5 4.5 0 0 1-9 0V8.5z",
+					fill: c.fg
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "10.2",
+					cy: "11.4",
+					r: "1",
+					fill: "#422006"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "13.8",
+					cy: "11.4",
+					r: "1",
+					fill: "#422006"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+					cx: "12",
+					cy: "13.6",
+					rx: "1.6",
+					ry: "1.1",
+					fill: "#78350F"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+					cx: "12",
+					cy: "13.2",
+					r: "0.6",
+					fill: "#1C1917"
+				})
+			] }),
+			sym === "ETH" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				fill: c.fg,
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("polygon", { points: "12,4.5 16.8,12 12,14.8 7.2,12" }), /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+					points: "12,15.8 16.8,13 12,19.3 7.2,13",
+					opacity: "0.88"
+				})]
+			}),
+			sym === "LTC" && /* @__PURE__ */ import_jsx_runtime.jsx("g", {
+				fill: c.fg,
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("path", { d: "M10.4 6.2h2.8l-1.4 6.2 2.4-1-.4 2-2.5 1-.7 2.8H16l-.5 2H7.6l1.1-4.3-1.6.6.4-2 1.7-.7 1.2-6.6z" })
+			}),
+			sym === "VOLT" && /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+				points: "13.4,4.5 7,13 11.4,13 10.4,19.5 17,10.8 12.6,10.8",
+				fill: c.fg
+			}),
+			sym === "QBIT" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				fill: "none",
+				stroke: c.fg,
+				strokeWidth: "1.5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+						cx: "12",
+						cy: "12",
+						rx: "6.5",
+						ry: "2.8",
+						transform: "rotate(-35 12 12)"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("ellipse", {
+						cx: "12",
+						cy: "12",
+						rx: "6.5",
+						ry: "2.8",
+						transform: "rotate(35 12 12)"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "12",
+						cy: "12",
+						r: "1.8",
+						fill: c.fg
+					})
+				]
+			}),
+			sym === "NEXO" && /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+				points: "12,5 17.5,8.3 17.5,14.9 12,18.2 6.5,14.9 6.5,8.3",
+				fill: "none",
+				stroke: c.fg,
+				strokeWidth: "2.1"
+			}),
+			sym === "AURA" && /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+				points: "12,4.8 13.8,9.6 18.8,11.6 13.8,13.6 12,18.4 10.2,13.6 5.2,11.6 10.2,9.6",
+				fill: c.fg
+			})
+		]
 	});
 }
 function EmpireLogoEmblem({ className = "w-80" }) {
@@ -56492,132 +58011,160 @@ var EmpireView = ({ state, initialSubTab = "workers", userEmail = null, cloudSta
 						}, id))
 					})]
 				}),
-				subTab === "workers" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5",
-					children: WORKERS.map((w) => {
-						const owned = state.workers[w.id];
-						const canHire = !owned && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems;
-						const lvlCost = owned ? getWorkerLevelCost(w.id, owned.level) : 0;
-						const promoteCost = owned ? getWorkerPromoteGemCost(owned.promotion) : 0;
-						const effBonus = owned ? Math.round(getWorkerEffectiveBonus(state, w.id) * 100) : 0;
-						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: `p-3.5 flex flex-col gap-3 ${owned ? "pixel-panel-gold" : "pixel-panel"}`,
+				subTab === "workers" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between text-xs font-sans text-[#CFC4B2] px-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Hired: ", /* @__PURE__ */ import_jsx_runtime.jsxs("strong", {
+							className: "text-[#FFF9E6] font-mono-num",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-start gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "w-16 h-16 bg-[#120E0B] border-2 border-[#0A0705] shadow-[inset_2px_2px_0_#3A3229,inset_-2px_-2px_0_#0D0A08] flex items-center justify-center shrink-0",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(PixelSprite, {
-											sprite: WORKER_PIXEL_SPRITES[w.id] || WORKER_PIXEL_SPRITES.default,
-											size: 56,
-											label: `${w.name} pixel portrait`
-										})
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "min-w-0 flex-1",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "flex items-center gap-1.5",
-												children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-xs font-pixel font-bold text-[#F4EBD9] truncate",
-													children: w.name
+								Object.keys(state.workers).length,
+								" / ",
+								WORKERS.length
+							]
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							"Available now:",
+							" ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "text-[#8BF03B] font-mono-num",
+								children: WORKERS.filter((w) => !state.workers[w.id] && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems).length
+							})
+						] })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+						children: [...WORKERS].sort((a, b) => {
+							const aOwned = state.workers[a.id] ? 0 : 1;
+							const bOwned = state.workers[b.id] ? 0 : 1;
+							if (aOwned !== bOwned) return aOwned - bOwned;
+							const aAfford = !state.workers[a.id] && state.coins >= a.hireCostCoins && state.gems >= a.hireCostGems ? 0 : 1;
+							const bAfford = !state.workers[b.id] && state.coins >= b.hireCostCoins && state.gems >= b.hireCostGems ? 0 : 1;
+							if (aAfford !== bAfford) return aAfford - bAfford;
+							if (a.hireCostGems > 0 !== b.hireCostGems > 0) return a.hireCostGems > 0 ? 1 : -1;
+							return a.hireCostCoins - b.hireCostCoins || a.hireCostGems - b.hireCostGems;
+						}).map((w) => {
+							const owned = state.workers[w.id];
+							const canHire = !owned && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems;
+							const lvlCost = owned ? getWorkerLevelCost(w.id, owned.level) : 0;
+							const promoteCost = owned ? getWorkerPromoteGemCost(owned.promotion) : 0;
+							const effBonus = owned ? Math.round(getWorkerEffectiveBonus(state, w.id) * 100) : 0;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: `rounded-2xl p-4 border-2 flex flex-col gap-3 transition-all ${owned ? "bg-[#2B2010]/95 border-[#F59E0B]" : canHire ? "bg-[#14301A]/95 border-[#70E338]" : "bg-[#1E1A16]/95 border-[#463A2E]"}`,
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-start gap-3",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "w-16 h-16 rounded-xl bg-[#120E0B] border-2 border-[#0A0705] shadow-[inset_1px_1px_0_#3A3229] flex items-center justify-center shrink-0 overflow-hidden",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(PixelSprite, {
+												sprite: WORKER_PIXEL_SPRITES[w.id] || WORKER_PIXEL_SPRITES.default,
+												size: 56,
+												label: `${w.name} pixel portrait`
+											})
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0 flex-1",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center justify-between gap-1.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "font-sans text-sm font-extrabold text-[#FFF9E6] truncate",
+														children: w.name
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[10px] font-sans font-bold uppercase shrink-0",
+														style: { color: RARITY_COLOR[w.rarity] },
+														children: w.rarity
+													})]
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "font-sans text-xs text-[#CFC4B2] truncate mt-0.5",
+													children: w.title
+												}),
+												owned && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "mt-1 font-mono-num text-sm font-bold text-[#8BF03B] leading-none",
+													children: [
+														"Lv.",
+														owned.level,
+														" · T",
+														owned.promotion + 1,
+														" · +",
+														effBonus,
+														"%"
+													]
 												})
+											]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "font-sans text-xs text-[#D8CDBE] leading-snug",
+										children: w.skillDescription
+									}),
+									!owned ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"data-testid": `hire-${w.id}`,
+										disabled: !canHire,
+										onClick: () => onRecruitWorker(w.id),
+										className: `game-btn mt-auto h-10 px-3 text-xs font-sans font-extrabold flex items-center justify-center gap-1.5 ${canHire ? "btn-lime" : "bg-[#302923] text-[#9E9283]"}`,
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Recruit" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
 											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-[10px] font-pixel text-[#A89D8E] truncate mt-0.5",
-												children: w.title
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-[10px] font-pixel mt-0.5",
-												style: { color: RARITY_COLOR[w.rarity] },
-												children: w.rarity.toUpperCase()
-											}),
-											owned && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "mt-1 font-mono-num text-base font-bold text-[#34D399] leading-none",
-												children: [
-													"Lv.",
-													owned.level,
-													" · T",
-													owned.promotion + 1,
-													" · +",
-													effBonus,
-													"%"
-												]
+											w.hireCostGems > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "flex items-center gap-1 font-mono-num",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5" }), w.hireCostGems]
+											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "flex items-center gap-1 font-mono-num",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5" }), formatNumber(w.hireCostCoins)]
 											})
 										]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[11px] text-[#C7BCAA] leading-snug",
-									children: w.skillDescription
-								}),
-								!owned ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									"data-testid": `hire-${w.id}`,
-									disabled: !canHire,
-									onClick: () => onRecruitWorker(w.id),
-									className: `game-btn mt-auto h-9 px-3 rounded text-xs font-semibold flex items-center justify-center gap-1.5 ${canHire ? "bg-[#F5A623] hover:bg-[#FFB83D] text-[#1C140A]" : "bg-[#302923] text-[#9E9283] border border-[#3E362E]"}`,
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Recruit" }),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										w.hireCostGems > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "flex items-center gap-1 font-mono-num",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5" }), w.hireCostGems]
-										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "flex items-center gap-1 font-mono-num",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5" }), formatNumber(w.hireCostCoins)]
-										})
-									]
-								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "mt-auto space-y-2",
-									children: [w.bonusScope === "floor" && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "flex items-center justify-between gap-2 text-xs text-[#B4A796]",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Assigned Bay" }), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											value: owned.assignedFloorId ?? "",
-											onChange: (e) => onAssignWorker(w.id, e.target.value ? Number(e.target.value) : null),
-											className: "bg-[#161310] border border-[#443B32] rounded px-2 py-1 text-xs text-[#F5F0E6]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "",
-												children: "Unassigned"
-											}), unlockedFloors.map((f) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
-												value: f.id,
-												children: [
-													"Floor ",
-													f.id,
-													": ",
-													f.name
-												]
-											}, f.id))]
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											disabled: state.coins < lvlCost,
-											onClick: () => onLevelWorker(w.id),
-											className: `game-btn flex-1 h-8 rounded text-xs font-semibold flex items-center justify-center gap-1 ${state.coins >= lvlCost ? "bg-[#F5A623] hover:bg-[#FFB83D] text-[#1C140A]" : "bg-[#302923] text-[#9E9283]"}`,
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Lv+1" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "font-mono-num",
-												children: [
-													"(",
-													formatNumber(lvlCost),
-													")"
-												]
+									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "mt-auto space-y-2",
+										children: [w.bonusScope === "floor" && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+											className: "flex items-center justify-between gap-2 text-xs font-sans text-[#CFC4B2]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Assigned Bay" }), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+												value: owned.assignedFloorId ?? "",
+												onChange: (e) => onAssignWorker(w.id, e.target.value ? Number(e.target.value) : null),
+												className: "bg-[#161310] border border-[#443B32] rounded-lg px-2 py-1 text-xs text-[#F5F0E6]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													value: "",
+													children: "Unassigned"
+												}), unlockedFloors.map((f) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+													value: f.id,
+													children: [
+														"Floor ",
+														f.id,
+														": ",
+														f.name
+													]
+												}, f.id))]
 											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											disabled: owned.promotion >= 3 || state.gems < promoteCost,
-											onClick: () => onPromoteWorker(w.id),
-											className: `game-btn px-2.5 h-8 rounded text-xs font-semibold flex items-center gap-1 ${owned.promotion < 3 && state.gems >= promoteCost ? "bg-[#38BDF8] hover:bg-[#7DD3FC] text-[#082538]" : "bg-[#302923] text-[#9E9283]"}`,
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingUp, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: owned.promotion >= 3 ? "Max" : `${promoteCost}g` })]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: state.coins < lvlCost,
+												onClick: () => onLevelWorker(w.id),
+												className: `game-btn flex-1 h-9 text-xs font-sans font-extrabold flex items-center justify-center gap-1 ${state.coins >= lvlCost ? "btn-gold" : "bg-[#302923] text-[#9E9283]"}`,
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Lv+1" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "font-mono-num",
+													children: [
+														"(",
+														formatNumber(lvlCost),
+														")"
+													]
+												})]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: owned.promotion >= 3 || state.gems < promoteCost,
+												onClick: () => onPromoteWorker(w.id),
+												className: `game-btn px-3 h-9 text-xs font-sans font-extrabold flex items-center gap-1 ${owned.promotion < 3 && state.gems >= promoteCost ? "btn-sky" : "bg-[#302923] text-[#9E9283]"}`,
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingUp, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: owned.promotion >= 3 ? "Max" : `${promoteCost}g` })]
+											})]
 										})]
-									})]
-								})
-							]
-						}, w.id);
-					})
+									})
+								]
+							}, w.id);
+						})
+					})]
 				}),
 				subTab === "prestige" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-5",
@@ -58723,7 +60270,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 			className: "flex-1 overflow-y-auto mine-scroll bg-[#6B4728]",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative w-full min-h-[148px] sm:min-h-[168px] overflow-hidden border-b-4 border-[#3D2512] flex flex-col justify-between gap-2 p-2 sm:p-3",
+					className: "relative w-full min-h-[154px] sm:min-h-[176px] overflow-hidden border-b-4 border-[#3D2512] flex flex-col justify-between gap-3 p-3 sm:p-4",
 					children: [
 						!skyError ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: PIXEL_ART_ASSETS.surfaceSky,
@@ -58735,7 +60282,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 							className: "absolute inset-0",
 							style: { background: "linear-gradient(180deg, #4CC3FF 0%, #8AE856 72%, #754E2A 100%)" }
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-b from-black/22 via-transparent to-black/28" }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "pointer-events-none absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-black/26" }),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "relative z-10 flex items-start justify-between gap-3",
 							children: [
@@ -58826,21 +60373,16 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 														formatNumber(quest.target)
 													]
 												})]
-											}), (quest.metric === "exchange" || quest.metric === "research" || quest.metric === "workers" || quest.metric === "ads") && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											}), (quest.metric === "research" || quest.metric === "workers" || quest.metric === "ads") && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												onClick: () => {
-													if (quest.metric === "exchange") onNavigateTab("upgrades");
-													else if (quest.metric === "research") onNavigateTab("research");
+													if (quest.metric === "research") onNavigateTab("research");
 													else if (quest.metric === "workers") onNavigateTab("empire");
 													else onNavigateTab("shop");
 												},
 												className: "game-btn btn-gold h-6 px-2 text-[8px] sm:text-[9px] font-pixel font-bold flex items-center gap-0.5 whitespace-nowrap shrink-0",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "go_btn") }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-2.5 h-2.5" })]
 											})]
-										}),
-										quest.metric === "taps" && !questDone && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[8px] sm:text-[9px] font-pixel text-[#B8FF7A] leading-none pt-0.5",
-											children: t(lang, "tap_bay_prompt")
 										})
 									]
 								}),
@@ -58851,30 +60393,49 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 							]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "relative z-10 flex items-center justify-between gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap",
+							className: "relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									"data-tutorial": "ad-boosts",
-									onClick: () => onWatchRewardedAd("double_production"),
-									className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap",
-									title: "Watch rewarded video for 15 minutes of 2x income",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]",
-										children: "AD"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[#FFF9E6] gui-text-outline",
-										children: doubleLeft > 0 ? `2X · ${formatClock(doubleLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "sm:hidden",
-											children: "x2 SPEED"
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "order-2 sm:order-1 grid grid-cols-2 sm:flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										"data-tutorial": "ad-boosts",
+										onClick: () => onWatchRewardedAd("double_production"),
+										className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap",
+										title: "Watch rewarded video for 15 minutes of 2x income",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]",
+											children: "AD"
 										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "hidden sm:inline",
-											children: "x2 SPEED · +15m"
-										})] })
+											className: "text-[#FFF9E6] gui-text-outline",
+											children: doubleLeft > 0 ? `2X · ${formatClock(doubleLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "sm:hidden",
+												children: "x2 SPEED"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "hidden sm:inline",
+												children: "x2 SPEED · +15m"
+											})] })
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onWatchRewardedAd("overdrive"),
+										className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center justify-center gap-1.5 whitespace-nowrap sm:hidden",
+										title: "Watch rewarded video for 5 minutes of 3x overdrive",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "px-1 py-0.5 rounded bg-[#FFF9E6] border border-[#102405] text-[7px] leading-none text-[#166534]",
+												children: "AD"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0 text-[#FFF9E6] drop-shadow-[1px_1px_0_#0F2B04]" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[#FFF9E6] gui-text-outline",
+												children: overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : "SURGE 3X"
+											})
+										]
 									})]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex items-center gap-0.5 p-1 rounded-xl bg-[#1A1109]/92 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] shrink-0",
+									className: "order-1 sm:order-2 self-center flex items-center gap-0.5 p-1 rounded-xl bg-[#1A1109]/92 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] shrink-0",
 									children: [
 										1,
 										10,
@@ -58885,7 +60446,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 										return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => onChangeBuyAmount(amt),
-											className: `px-2 sm:px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${active ? "bg-gradient-to-b from-[#FFE675] to-[#F59E0B] text-[#241504] shadow-sm" : "text-[#F5E8CE] hover:text-[#FFE066]"}`,
+											className: `px-2.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-pixel font-bold whitespace-nowrap transition-colors ${active ? "bg-gradient-to-b from-[#FFE675] to-[#F59E0B] text-[#241504] shadow-sm" : "text-[#F5E8CE] hover:text-[#FFE066]"}`,
 											children: amt === "max" ? "MAX" : `x${amt}`
 										}, String(amt));
 									})
@@ -58893,7 +60454,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onWatchRewardedAd("overdrive"),
-									className: "game-btn btn-lime relative px-2.5 sm:px-3.5 h-9 text-[9px] sm:text-[10px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap",
+									className: "order-3 hidden sm:flex game-btn btn-lime relative px-3.5 h-9 text-[10px] font-pixel font-bold items-center justify-center gap-1.5 whitespace-nowrap",
 									title: "Watch rewarded video for 5 minutes of 3x overdrive",
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -58903,13 +60464,7 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 										/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0 text-[#FFF9E6] drop-shadow-[1px_1px_0_#0F2B04]" }),
 										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "text-[#FFF9E6] gui-text-outline",
-											children: overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "sm:hidden",
-												children: "SURGE 3X"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "hidden sm:inline",
-												children: "POWER SURGE 3X"
-											})] })
+											children: overdriveLeft > 0 ? `3X · ${formatClock(overdriveLeft)}` : "POWER SURGE 3X"
 										})
 									]
 								})
@@ -58949,78 +60504,48 @@ var MineView = ({ state, nowMs, pulseCounters, onTapFloor, onUpgradeFloor, onUnl
 									pulseCounter: pulseCounters[floor.id] || 0,
 									onMineTap: (cx, cy) => handleFloorCanvasTap(floor.id, cx, cy)
 								}), unlocked ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "pointer-events-none absolute top-2 left-8 sm:left-16 flex flex-wrap items-center gap-1.5 sm:gap-2",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "gui-lvl-pill px-2.5 sm:px-3 py-1 flex flex-col leading-none min-w-[68px] sm:min-w-[82px]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6] gui-text-outline text-center",
-												children: ["LVL ", level]
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "w-full h-1.5 mt-0.5 rounded-full bg-[#3A1D06] border border-[#140A02] overflow-hidden",
-												children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "h-full rounded-full bg-gradient-to-r from-[#A3FF52] to-[#34D399]",
-													style: { width: `${milestoneProg === 0 && level > 0 ? 100 : Math.max(8, milestoneProg)}%` }
-												})
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "pixel-plaque px-2.5 sm:px-3 py-1 sm:py-1.5 flex items-center gap-1.5 leading-none",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "font-mono-num text-base sm:text-lg font-bold text-[#8BF03B] gui-text-outline",
-												children: formatRate(prod)
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "hidden sm:inline px-2.5 py-0.5 rounded-lg bg-[#16100B]/88 border-2 border-[#C98A1C] text-[10px] font-pixel font-bold text-[#FFF9E6]",
-											children: [
-												"F",
-												floor.id,
-												" · ",
-												floor.name
-											]
-										}),
-										floor.id === 1 && (state.stats.totalTaps < 6 || quest.metric === "taps" && !questDone) && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "px-2.5 py-0.5 rounded-lg bg-[#1A3314]/95 border-2 border-[#A3FF52] text-[9px] sm:text-[10px] font-pixel font-bold text-[#D9FFB3] animate-pulse shadow-lg",
-											children: ["👆 ", t(lang, "tap_bay_prompt")]
-										})
-									]
-								}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "hidden sm:flex pointer-events-none absolute top-2.5 left-16 items-center gap-2",
+									className: "pointer-events-none absolute top-2.5 left-3 sm:left-6 flex items-center gap-2",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "pixel-plaque px-3 py-1.5 text-[10px] font-pixel font-bold text-[#FFF9E6]",
-										children: [
-											"F",
-											floor.id,
-											" LOCKED"
-										]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "pixel-plaque px-3 py-1.5 text-[10px] font-pixel font-bold text-[#FFE899]",
-										children: floor.name
+										className: "gui-lvl-pill px-2.5 sm:px-3 py-1 flex flex-col leading-none min-w-[66px] sm:min-w-[78px]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[9px] sm:text-[10px] font-pixel font-bold text-[#FFF9E6] gui-text-outline text-center",
+											children: ["LVL ", level]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "w-full h-1.5 mt-0.5 rounded-full bg-[#3A1D06] border border-[#140A02] overflow-hidden",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "h-full rounded-full bg-gradient-to-r from-[#A3FF52] to-[#34D399]",
+												style: { width: `${milestoneProg === 0 && level > 0 ? 100 : Math.max(8, milestoneProg)}%` }
+											})
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "pixel-plaque px-2.5 sm:px-3 py-1 flex items-center gap-1.5 leading-none",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "font-mono-num text-base sm:text-lg font-bold text-[#8BF03B] gui-text-outline",
+											children: formatRate(prod)
+										})]
 									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "pointer-events-none absolute inset-0 flex items-center justify-center",
 									children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "pixel-plaque flex items-center gap-2 px-3 py-1.5 text-[10px] sm:text-[11px] font-pixel text-[#FFF9E6]",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFE066]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: prevUnlocked ? `F${floor.id} · EXCAVATE ${formatNumber(floor.unlockCost)}` : `F${floor.id} · CLEAR F${floor.id - 1}` })]
+										className: "pixel-plaque flex items-center gap-2 px-3.5 py-2 text-[10px] sm:text-[11px] font-pixel text-[#FFF9E6]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFE066]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: prevUnlocked ? `${formatNumber(floor.unlockCost)}` : `F${floor.id}` })]
 									})
-								})] })]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "mine-control-bay px-3 py-2.5 border-t-2 md:border-t-0 md:border-l-4 border-[#2B1B0E] flex flex-col justify-between gap-2",
+								className: "mine-control-bay px-3.5 py-3 border-t-2 md:border-t-0 md:border-l-4 border-[#2B1B0E] flex flex-col justify-between gap-2.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center justify-between gap-2",
+									className: "flex items-center justify-between gap-2.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "min-w-0",
+										className: "flex items-center gap-2.5 min-w-0",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[11px] font-pixel font-bold text-[#FFF9E6] truncate drop-shadow-[1px_1px_0_#1B1108]",
+											className: "shrink-0 w-9 h-9 rounded-xl bg-[#1A1109]/85 border-2 border-[#C98A1C]/70 flex items-center justify-center shadow-inner",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(CryptoCoinImage, {
+												symbol: floor.coinSymbol,
+												size: 24
+											})
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[11px] sm:text-xs font-pixel font-bold text-[#FFF9E6] truncate drop-shadow-[1px_1px_0_#1B1108]",
 											children: floor.machineName
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "text-[9px] font-pixel text-[#FFE29A] truncate",
-											children: [
-												floor.coinSymbol,
-												" · ",
-												floor.subtitle
-											]
 										})]
 									}), unlocked ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
@@ -59099,7 +60624,7 @@ var SAT_STEPS = [
 	{
 		step: 1,
 		reward: "+1",
-		en: "Tap Bay",
+		en: "Tap",
 		fr: "Taper",
 		es: "Tocar",
 		de: "Tippen",
@@ -59129,17 +60654,17 @@ var SAT_STEPS = [
 	{
 		step: 4,
 		reward: "+2",
-		en: "Trade",
-		fr: "Échange",
-		es: "Cambio",
-		de: "Handel",
-		pt: "Troca",
-		tab: "upgrades"
+		en: "Rush",
+		fr: "Rush",
+		es: "Rush",
+		de: "Rush",
+		pt: "Rush",
+		tab: "mine"
 	},
 	{
 		step: 5,
 		reward: "+2",
-		en: "Lab Tech",
+		en: "Lab",
 		fr: "Labo",
 		es: "Labo",
 		de: "Labor",
@@ -59159,17 +60684,17 @@ var SAT_STEPS = [
 	{
 		step: 7,
 		reward: "+2",
-		en: "1 Ad",
-		fr: "1 Pub",
-		es: "1 Anuncio",
-		de: "1 Werb.",
-		pt: "1 Anún.",
+		en: "Ad",
+		fr: "Pub",
+		es: "Anuncio",
+		de: "Werb.",
+		pt: "Anún.",
 		tab: "shop"
 	},
 	{
 		step: 8,
 		reward: "+2",
-		en: "Boss Tap",
+		en: "Sprint",
 		fr: "Sprint",
 		es: "Sprint",
 		de: "Sprint",
@@ -59181,106 +60706,91 @@ function getQuestGuide(metric, langPref) {
 	const lang = resolveLanguage(langPref);
 	if (metric === "taps") return {
 		howTo: {
-			en: "Go to Mine and tap directly inside the Floor 1 mining bay (on the miner & machines).",
-			fr: "Va dans Mine et tape directement sur l’image souterraine de l’Étage 1 (le mineur et les machines).",
-			es: "Ve a Mina y toca directamente dentro de la bahía del Piso 1.",
-			de: "Gehe zu Mine und tippe direkt in das Abteil von Ebene 1.",
-			pt: "Vá para Mina e toque diretamente dentro do Piso 1."
+			en: "Tap directly inside Floor 1 in Mine.",
+			fr: "Tape directement dans l’Étage 1 de la Mine.",
+			es: "Toca dentro del Piso 1 en Mina.",
+			de: "Tippe direkt in Ebene 1 in der Mine.",
+			pt: "Toque dentro do Piso 1 na Mina."
 		}[lang],
 		targetTab: "mine"
 	};
 	if (metric === "coins") return {
 		howTo: {
-			en: "Your rigs earn Coins every second automatically — tap Floor 1 to finish even faster.",
-			fr: "Tes étages gagnent des pièces chaque seconde — tape sur l’Étage 1 pour aller plus vite.",
-			es: "Tus pisos producen monedas cada segundo — toca el Piso 1 para acelerar.",
-			de: "Deine Ebenen sammeln automatisch Münzen — tippe Ebene 1 für extra Tempo.",
-			pt: "Seus pisos geram moedas por segundo — toque no Piso 1 para acelerar."
+			en: "Earn Coins passively or tap bays to finish faster.",
+			fr: "Gagne des pièces automatiquement ou tape les étages.",
+			es: "Gana monedas automáticamente o toca los pisos.",
+			de: "Sammle automatisch Münzen oder tippe Ebenen.",
+			pt: "Ganhe moedas automaticamente ou toque nos pisos."
 		}[lang],
 		targetTab: "mine"
 	};
 	if (metric === "upgrades") return {
 		howTo: {
-			en: "Open Mine and press the green UPGRADE button beside any mining bay to boost CPS.",
-			fr: "Va dans Mine et appuie sur le bouton vert AMÉLIORER à côté d’un étage.",
-			es: "Abre Mina y pulsa el botón verde MEJORAR junto a cualquier piso.",
-			de: "Öffne Mine und tippe auf den grünen AUSBAUEN-Button neben einer Ebene.",
-			pt: "Abra Mina e clique no botão verde MELHORAR ao lado de qualquer piso."
+			en: "Press UPGRADE on any floor in Mine.",
+			fr: "Appuie sur AMÉLIORER sur un étage de la Mine.",
+			es: "Pulsa MEJORAR en cualquier piso de la Mina.",
+			de: "Drücke AUSBAUEN auf einer Ebene in der Mine.",
+			pt: "Toque em MELHORAR em qualquer piso na Mina."
 		}[lang],
 		targetTab: "mine"
 	};
-	if (metric === "exchange") return {
-		howTo: {
-			en: "Open Trade and press the green SELL ALL CRYPTO button to convert mined crypto into bonus Coins!",
-			fr: "Ouvre Échange et clique sur TOUT VENDRE pour convertir ta crypto minée en pièces bonus !",
-			es: "Abre Cambio y pulsa VENDER TODO para convertir tu cripto en monedas.",
-			de: "Öffne Handel und tippe auf ALLES VERKAUFEN, um Krypto in Münzen zu tauschen.",
-			pt: "Abra Troca e clique em VENDER TUDO para trocar sua cripto por moedas."
-		}[lang],
-		targetTab: "upgrades"
-	};
 	if (metric === "research") return {
 		howTo: {
-			en: "Open Lab and buy any glowing green node on the Tech Tree for permanent +% production boosts!",
-			fr: "Ouvre Labo et lance une recherche verte dans l’arbre pour obtenir un boost +% permanent !",
-			es: "Abre Lab y activa cualquier nodo verde en el árbol para ganar bonos +% permanentes.",
-			de: "Öffne Labor und starte eine grüne Technologie für dauerhafte +%-Boni!",
-			pt: "Abra Lab e inicie qualquer pesquisa verde para bônus +% permanentes!"
+			en: "Start any upgrade in Lab.",
+			fr: "Lance une recherche dans le Labo.",
+			es: "Inicia una mejora en el Labo.",
+			de: "Starte eine Forschung im Labor.",
+			pt: "Inicie uma pesquisa no Labo."
 		}[lang],
 		targetTab: "research"
 	};
 	if (metric === "workers") return {
 		howTo: {
-			en: "Open Crew and recruit a worker (or level up an existing worker) to multiply bay output.",
-			fr: "Ouvre Équipe et recrute un mineur (ou monte son niveau) pour multiplier ta production.",
-			es: "Abre Equipo y contrata o mejora un trabajador para multiplicar la producción.",
-			de: "Öffne Crew und stelle einen Arbeiter ein (oder levele ihn auf).",
-			pt: "Abra Equipe e contrate ou evolua um trabalhador para multiplicar os ganhos."
+			en: "Hire or level up a crew member in Crew.",
+			fr: "Recrute ou monte le niveau d’un membre dans Équipe.",
+			es: "Contrata o sube de nivel un miembro en Equipo.",
+			de: "Stelle ein Teammitglied ein oder levele es auf.",
+			pt: "Contrate ou evolua um membro em Equipe."
 		}[lang],
 		targetTab: "empire"
 	};
 	return {
 		howTo: {
-			en: "Tap AD 2X / AD 3X in Mine or watch any Free Reward Ad in Shop for +2 SAT AND multiplied Coins!",
-			fr: "Lance AD 2X / AD 3X dans Mine ou une pub gratuite dans Boutique (+2 SAT + bonus Coins !).",
-			es: "Mira 1 anuncio AD 2X / AD 3X en Mina o en la Tienda (+2 SAT y monedas extra).",
-			de: "Schaue 1 Belohnungs-Werbung in Mine oder Shop (+2 SAT und Boost!).",
-			pt: "Assista 1 anúncio AD 2X / AD 3X na Mina ou na Loja (+2 SAT e bônus)."
+			en: "Watch a free rewarded ad in Mine or Shop.",
+			fr: "Regarde une pub gratuite dans Mine ou Boutique.",
+			es: "Mira un anuncio gratis en Mina o Tienda.",
+			de: "Schau eine kostenlose Werbung in Mine oder Shop.",
+			pt: "Assista um anúncio grátis na Mina ou Loja."
 		}[lang],
 		targetTab: "shop"
 	};
 }
 function getMissionActionTarget(metric) {
 	switch (metric) {
-		case "manual_taps": return {
-			tab: "mine",
-			hint: "Open Mine → Tap inside Floor 1 bay"
-		};
+		case "manual_taps":
 		case "upgrades_bought":
-		case "floors_unlocked": return {
+		case "floors_unlocked":
+		case "coins_earned_session":
+		case "lifetime_coins": return {
 			tab: "mine",
-			hint: "Open Mine → Press green UPGRADE / UNLOCK BAY"
+			label: "Mine"
 		};
 		case "workers_recruited":
 		case "prestige_count": return {
 			tab: "empire",
-			hint: "Open Crew → Hire Crew or Prestige"
+			label: "Crew"
 		};
 		case "research_completed": return {
 			tab: "research",
-			hint: "Open Lab → Buy a glowing Tech Tree node"
-		};
-		case "crypto_exchanged": return {
-			tab: "upgrades",
-			hint: "Open Trade → Press SELL ALL CRYPTO"
+			label: "Lab"
 		};
 		case "ads_watched": return {
 			tab: "shop",
-			hint: "Open Shop or Mine → Watch 1 Rewarded Ad"
+			label: "Shop"
 		};
 		default: return {
 			tab: "mine",
-			hint: "Keep mining & upgrading bays in Mine"
+			label: "Mine"
 		};
 	}
 }
@@ -59288,28 +60798,34 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 	const [filter, setFilter] = import_react$1.useState("daily");
 	const lang = state.settings.language;
 	const resolvedLang = resolveLanguage(lang);
-	const filtered = MISSIONS.filter((m) => m.kind === filter);
+	const filtered = [...MISSIONS.filter((m) => m.kind === filter)].sort((a, b) => {
+		const aClaimed = state.claimedMissions.includes(a.id) ? 1 : 0;
+		const bClaimed = state.claimedMissions.includes(b.id) ? 1 : 0;
+		if (aClaimed !== bClaimed) return aClaimed - bClaimed;
+		return (getMissionProgress(state, a) >= a.target && !aClaimed ? 0 : 1) - (getMissionProgress(state, b) >= b.target && !bClaimed ? 0 : 1);
+	});
 	const activeQuest = getActiveQuest(state);
 	const currentStep = activeQuest.stepInCycle ?? (activeQuest.index - 1) % 8 + 1;
 	const questDone = activeQuest.progress >= activeQuest.target;
 	const questPct = Math.min(100, Math.round(activeQuest.progress / Math.max(1, activeQuest.target) * 100));
 	const questGuide = getQuestGuide(activeQuest.metric, lang);
+	const countByKind = (kind) => MISSIONS.filter((m) => m.kind === kind).length;
 	const countClaimable = (kind) => MISSIONS.filter((m) => m.kind === kind && !state.claimedMissions.includes(m.id) && getMissionProgress(state, m) >= m.target).length;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-5xl mx-auto space-y-5 pb-4",
+			className: "max-w-5xl mx-auto space-y-5 pb-8",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3",
+					className: "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "font-display font-bold text-base sm:text-xl tracking-wide text-[#F5F0E6]",
+						className: "font-sans font-extrabold text-xl sm:text-2xl text-[#FFF9E6] leading-tight",
 						children: t(lang, "missions_title")
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-[11px] sm:text-xs text-[#E2D7C3] mt-1",
+						className: "font-sans text-xs sm:text-sm text-[#CFC4B2] mt-0.5",
 						children: t(lang, "missions_sub")
 					})] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-[#241F1B] border-2 border-[#140E08] w-full sm:w-auto",
+						className: "grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#1A140F]/95 border-2 border-[#0D0906] shadow-[inset_0_0_0_1px_#6B5228] w-full sm:w-auto",
 						children: [
 							"daily",
 							"weekly",
@@ -59317,56 +60833,61 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 						].map((kind) => {
 							const active = filter === kind;
 							const ready = countClaimable(kind);
-							const label = kind === "daily" ? t(lang, "daily") : kind === "weekly" ? t(lang, "weekly") : t(lang, "achievements");
-							const shortLabel = kind === "daily" ? t(lang, "daily") : kind === "weekly" ? t(lang, "weekly") : t(lang, "goals_short");
+							const total = countByKind(kind);
+							const label = kind === "daily" ? t(lang, "daily") : kind === "weekly" ? t(lang, "weekly") : t(lang, "goals_short");
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => setFilter(kind),
-								className: `px-1.5 sm:px-3 py-2 sm:py-1.5 text-[10px] sm:text-xs font-pixel font-bold whitespace-nowrap transition-colors ${active ? "bg-[#FFE066] text-[#1C140A]" : ready > 0 ? "text-[#8BF03B]" : "text-[#E0D4BE] hover:text-[#FFF9E6]"}`,
+								className: `px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-sans font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all ${active ? "bg-[#FFE066] text-[#1F1406] shadow-sm" : "text-[#E5DAC8] hover:text-[#FFF9E6]"}`,
 								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(kind === "daily" ? Zap : kind === "weekly" ? Calendar : Trophy, { className: "w-3.5 h-3.5 shrink-0 hidden sm:block" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label }),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "sm:hidden",
-										children: shortLabel
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "hidden sm:inline",
-										children: label
-									}),
-									ready > 0 ? ` (${ready})` : ""
+										className: `px-1.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold leading-none ${ready > 0 ? "bg-[#EF4444] text-white" : active ? "bg-black/15 text-[#1F1406]" : "bg-white/10 text-[#CFC4B2]"}`,
+										children: ready > 0 ? ready : total
+									})
 								]
 							}, kind);
 						})
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "pixel-panel-gold p-4 space-y-3.5 shadow-lg",
+					className: "rounded-2xl bg-[#271C0F]/95 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] p-4 sm:p-5 space-y-4",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap items-center justify-between gap-2",
+							className: "flex flex-wrap items-center justify-between gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-6 h-6 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-[10px] font-pixel uppercase tracking-wider text-[#FFE29A]",
-									children: [t(lang, "quest_cycle_title"), " (+14 SAT / cycle)"]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-									className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6]",
-									children: [
-										activeQuest.title,
-										": ",
-										activeQuest.detail
-									]
-								})] })]
+								className: "flex items-center gap-3 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-7 h-7 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] font-sans font-bold uppercase tracking-wide text-[#F7D774]",
+										children: [
+											t(lang, "quest_cycle_title"),
+											" · ",
+											currentStep,
+											"/8"
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+										className: "font-sans font-extrabold text-base sm:text-lg text-[#FFF9E6] leading-tight truncate",
+										children: [
+											activeQuest.title,
+											": ",
+											activeQuest.detail
+										]
+									})]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2",
+								className: "flex items-center gap-2 shrink-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "px-2.5 py-1 bg-[#1A130C] border border-[#8A6424] font-mono-num text-base font-bold text-[#A3FF52]",
+									className: "px-3 py-1 rounded-xl bg-[#142912] border border-[#70E338]/70 font-mono-num text-sm font-bold text-[#A3FF52]",
 									children: [
 										"+",
 										activeQuest.rewardSat,
 										" SAT"
 									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "px-2.5 py-1 bg-[#1A130C] border border-[#8A6424] font-mono-num text-base font-bold text-[#FFE899]",
+									className: "px-3 py-1 rounded-xl bg-[#1A130C] border border-[#8A6424] font-mono-num text-sm font-bold text-[#FFE899]",
 									children: ["+", formatNumber(activeQuest.rewardCoins)]
 								})]
 							})]
@@ -59380,37 +60901,26 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onNavigateTab(s.tab),
-									className: `p-1.5 border-2 text-center flex flex-col items-center justify-between gap-0.5 transition-transform hover:brightness-110 ${done ? "bg-[#1D4722] border-[#70E338] text-[#D7FFBF]" : isCurrent ? "bg-[#5A3F13] border-[#FFE066] text-[#FFF9E6] ring-2 ring-[#FFE066]" : "bg-[#211912] border-[#4A3A28] text-[#9E9283]"}`,
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "text-[8px] font-pixel font-bold leading-none",
-											children: [
-												s.step,
-												" ",
-												done ? "✓" : ""
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[9px] font-pixel leading-tight truncate w-full",
-											children: label
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "text-[8px] font-mono-num text-[#FB923C] leading-none",
-											children: [s.reward, " SAT"]
-										})
-									]
+									className: `rounded-xl p-1.5 border text-center flex flex-col items-center gap-0.5 transition-all hover:brightness-110 ${done ? "bg-[#173B1C] border-[#70E338] text-[#D7FFBF]" : isCurrent ? "bg-[#5A3F13] border-[#FFE066] text-[#FFF9E6] ring-2 ring-[#FFE066]" : "bg-[#1C150F] border-[#4A3A28] text-[#A89B8B]"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-[10px] font-sans font-extrabold leading-none",
+										children: [s.step, done ? " ✓" : ""]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] font-sans font-semibold leading-tight truncate w-full",
+										children: label
+									})]
 								}, s.step);
 							})
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-2",
+							className: "space-y-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "relative w-full h-6 bg-[#140D07] border-2 border-[#8A6424] overflow-hidden",
+								className: "relative w-full h-6 rounded-full bg-[#140D07] border border-[#8A6424] overflow-hidden",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: `h-full transition-[width] duration-200 ${questDone ? "bg-[#34D399]" : "bg-gradient-to-r from-[#D97706] to-[#FACC15]"}`,
-									style: { width: `${questPct}%` }
+									className: `h-full rounded-full transition-[width] duration-200 ${questDone ? "bg-[#34D399]" : "bg-gradient-to-r from-[#D97706] to-[#FACC15]"}`,
+									style: { width: `${Math.max(questPct > 0 ? 4 : 0, questPct)}%` }
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "absolute inset-0 flex items-center justify-center font-mono-num text-sm font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]",
+									className: "absolute inset-0 flex items-center justify-center font-mono-num text-xs font-bold text-[#FFF9E6] drop-shadow-[1px_1px_0_#140D07]",
 									children: [
 										formatNumber(Math.min(activeQuest.progress, activeQuest.target)),
 										" / ",
@@ -59421,16 +60931,16 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 									]
 								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "p-2.5 bg-[#1D150E] border border-[#6E5120] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+								className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-start gap-2 text-xs text-[#FFF3D6] leading-snug",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, { className: "w-4 h-4 text-[#FFE066] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: questGuide.howTo })]
+									className: "flex items-center gap-2 font-sans text-xs sm:text-sm text-[#EFE5D1]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, { className: "w-4 h-4 text-[#FFE066] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: questGuide.howTo })]
 								}), questDone ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-2 shrink-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => onClaimQuest(false),
-										className: "game-btn btn-lime h-9 px-3.5 text-xs font-pixel font-bold whitespace-nowrap flex items-center gap-1",
+										className: "game-btn btn-lime h-9 px-4 text-xs font-sans font-extrabold whitespace-nowrap flex items-center gap-1.5",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
 											t(lang, "quest_claim"),
 											" +",
@@ -59440,18 +60950,13 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => onClaimQuest(true),
-										className: "game-btn btn-sky h-9 px-3 text-xs font-pixel font-bold whitespace-nowrap flex items-center gap-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-											t(lang, "quest_double_ad"),
-											" (+",
-											activeQuest.rewardSat * 2,
-											")"
-										] })]
+										className: "game-btn btn-sky h-9 px-3.5 text-xs font-sans font-extrabold whitespace-nowrap flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", activeQuest.rewardSat * 2] })]
 									})]
 								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => onNavigateTab(questGuide.targetTab),
-									className: "game-btn btn-gold h-9 px-3.5 text-xs font-pixel font-bold whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0",
+									className: "game-btn btn-gold h-9 px-4 text-xs font-sans font-extrabold whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "quest_go_action") }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3.5 h-3.5" })]
 								})]
 							})]
@@ -59459,7 +60964,7 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 					]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "space-y-2.5",
+					className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
 					children: filtered.map((m) => {
 						const rawProgress = getMissionProgress(state, m);
 						const progress = Math.min(m.target, rawProgress);
@@ -59468,47 +60973,45 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 						const complete = rawProgress >= m.target;
 						const actionTarget = getMissionActionTarget(m.metric);
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: `p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${claimed ? "pixel-panel-dark opacity-70" : complete ? "pixel-panel-green" : "pixel-panel"}`,
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex-1 min-w-0 space-y-1.5",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2",
+							className: `rounded-2xl p-4 border-2 flex flex-col justify-between gap-3 transition-all ${claimed ? "bg-[#171411]/85 border-[#2E2720] opacity-65" : complete ? "bg-[#14331B]/95 border-[#34D399]" : "bg-[#1E1A16]/95 border-[#463A2E]"}`,
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-start justify-between gap-2",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-											className: "text-sm font-semibold text-[#F5F0E6]",
+											className: "font-sans font-extrabold text-sm sm:text-base text-[#FFF9E6] leading-snug",
 											children: m.title
-										}), claimed && /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-[#34D399]" })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-[#E2D7C3]",
+										}), claimed && /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-[#34D399] shrink-0" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "font-sans text-xs text-[#CFC4B2] leading-snug",
 										children: m.description
-									}),
-									!claimed && !complete && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-[11px] text-[#FFE29A]/90 font-pixel",
-										children: ["→ ", actionTarget.hint]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2.5 pt-0.5",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "flex-1 h-2.5 bg-[#14110F] border border-[#3B332B] overflow-hidden",
-											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: `h-full ${complete ? "bg-[#34D399]" : "bg-[#F5A623]"}`,
-												style: { width: `${pct}%` }
-											})
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "font-mono-num text-xs text-[#FFF3D6] shrink-0",
-											children: [
-												formatNumber(progress),
-												" / ",
-												formatNumber(m.target)
-											]
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex flex-wrap items-center gap-3 text-xs pt-0.5",
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex-1 h-2.5 rounded-full bg-[#120E0B] border border-[#3B332B] overflow-hidden",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: `h-full rounded-full transition-[width] duration-200 ${complete ? "bg-[#34D399]" : "bg-[#F5A623]"}`,
+											style: { width: `${Math.max(pct > 0 ? 4 : 0, pct)}%` }
+										})
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-xs font-bold text-[#FFF3D6] shrink-0",
+										children: [
+											formatNumber(progress),
+											" / ",
+											formatNumber(m.target)
+										]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2 pt-1 border-t border-white/10",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2.5 text-xs font-mono-num font-bold",
 										children: [
 											m.rewardCoins > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "flex items-center gap-1 font-mono-num text-[#FFE29A]",
+												className: "flex items-center gap-1 text-[#FFE29A]",
 												children: [
 													/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5" }),
 													"+",
@@ -59516,7 +61019,7 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 												]
 											}),
 											m.rewardGems > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "flex items-center gap-1 font-mono-num text-[#7DD3FC]",
+												className: "flex items-center gap-1 text-[#7DD3FC]",
 												children: [
 													/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5" }),
 													"+",
@@ -59524,48 +61027,39 @@ var MissionsView = ({ state, onClaimMission, onClaimMissionDoubledWithAd, onClai
 												]
 											}),
 											m.rewardHub > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "flex items-center gap-1 font-mono-num text-[#6EE7B7]",
+												className: "flex items-center gap-1 text-[#6EE7B7]",
 												children: [
 													/* @__PURE__ */ import_jsx_runtime.jsx(HubIcon, { className: "w-3.5 h-3.5" }),
 													"+",
-													m.rewardHub,
-													" HUB"
-												]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[#D4C8B4]",
-												children: [
-													"+",
-													m.rewardXp,
-													" XP"
+													m.rewardHub
 												]
 											})
 										]
-									})
-								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex items-center gap-2 shrink-0",
-								children: claimed ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-xs font-semibold text-[#34D399] px-3",
-									children: "Claimed"
-								}) : complete ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									"data-testid": `claim-mission-${m.id}`,
-									onClick: () => onClaimMission(m.id),
-									className: "game-btn btn-lime px-4 h-9 text-xs font-bold whitespace-nowrap",
-									children: t(lang, "quest_claim")
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => onClaimMissionDoubledWithAd(m.id),
-									className: "game-btn btn-sky px-3 h-9 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "quest_double_ad") })]
-								})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => onNavigateTab(actionTarget.tab),
-									className: "game-btn btn-cream px-3 h-8 text-[10px] font-pixel font-bold flex items-center gap-1 whitespace-nowrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "quest_go_action") }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3 h-3" })]
+									}), claimed ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-sans text-xs font-bold text-[#34D399]",
+										children: "Claimed"
+									}) : complete ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5 shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											"data-testid": `claim-mission-${m.id}`,
+											onClick: () => onClaimMission(m.id),
+											className: "game-btn btn-lime px-3.5 h-8 text-xs font-sans font-extrabold whitespace-nowrap",
+											children: t(lang, "quest_claim")
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onClaimMissionDoubledWithAd(m.id),
+											className: "game-btn btn-sky px-2.5 h-8 text-xs font-sans font-extrabold flex items-center gap-1 whitespace-nowrap",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(SquarePlay, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "x2" })]
+										})]
+									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onNavigateTab(actionTarget.tab),
+										className: "game-btn btn-cream px-3 h-8 text-xs font-sans font-bold flex items-center gap-1 whitespace-nowrap shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: actionTarget.label }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3 h-3" })]
+									})]
 								})
-							})]
+							]
 						}, m.id);
 					})
 				})
@@ -59704,6 +61198,84 @@ function getLocalizedChangelog(langPref) {
 		title: entry.title[key],
 		items: entry.items[key]
 	}));
+}
+// src/game/zbd.ts
+var GAMERTAG_RE = /^[a-zA-Z0-9_.-]{2,32}$/;
+var LN_ADDRESS_RE = /^[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,24}$/;
+var DISALLOWED_DOUBLE_DOT_RE = /\.\./;
+/**
+* Strips leading whitespace, control characters, and an optional leading '@'
+* when the user enters a bare ZBD Gamertag (e.g. "@alexis" -> "alexis").
+*/
+function normalizeZbdDestination(raw) {
+	const cleaned = String(raw || "").replace(/[\u0000-\u001F\u007F]/g, "").trim();
+	if (!cleaned) return "";
+	if (cleaned.startsWith("@")) return cleaned.slice(1).trim().toLowerCase();
+	return cleaned.toLowerCase();
+}
+/**
+* Detects and validates either a ZBD Gamertag (e.g. "alexis", "@alexis")
+* or a Lightning Address (e.g. "alexis@zbd.gg", "user@getalby.com").
+*/
+function validateZbdDestination(raw) {
+	const normalized = normalizeZbdDestination(raw);
+	if (!normalized) return {
+		valid: false,
+		kind: null,
+		normalized: "",
+		hint: ""
+	};
+	if (normalized.length > 120) return {
+		valid: false,
+		kind: null,
+		normalized: "",
+		hint: "ZBD destination is too long (max 120 chars)."
+	};
+	if (normalized.includes("@")) {
+		const parts = normalized.split("@");
+		const valid = parts.length === 2 && !DISALLOWED_DOUBLE_DOT_RE.test(parts[1]) && !parts[1].startsWith(".") && !parts[1].endsWith(".") && LN_ADDRESS_RE.test(normalized);
+		return {
+			valid,
+			kind: valid ? "ln_address" : null,
+			normalized: valid ? normalized : "",
+			hint: valid ? `Valid Lightning Address (${normalized})` : "Enter a valid Lightning Address (e.g. name@zbd.gg)"
+		};
+	}
+	const valid = GAMERTAG_RE.test(normalized) && !DISALLOWED_DOUBLE_DOT_RE.test(normalized) && !normalized.startsWith(".") && !normalized.endsWith(".");
+	return {
+		valid,
+		kind: valid ? "gamertag" : null,
+		normalized: valid ? normalized : "",
+		hint: valid ? `Valid ZBD Gamertag (@${normalized})` : "Enter a ZBD Gamertag (2-32 chars) or Lightning Address (name@zbd.gg)"
+	};
+}
+/**
+* Converts in-game SAT points into real BTC satoshis and millisatoshis (msats).
+* Defaults to whole-satoshi multiples of 1000 msats so Lightning routes never reject
+* sub-satoshi dust, and enforces a strict per-payout cap.
+*/
+function computeZbdMsats(amountSat, msatsPerInGameSat, maxRealSats = 5e3) {
+	const safeInGameSat = Number.isFinite(amountSat) && amountSat > 0 ? Math.floor(amountSat) : 0;
+	const safeRate = Number.isFinite(msatsPerInGameSat) && msatsPerInGameSat > 0 ? msatsPerInGameSat : 0;
+	const safeMaxRealSats = Number.isFinite(maxRealSats) && maxRealSats > 0 ? Math.floor(maxRealSats) : 0;
+	const rawRealSats = Math.floor(safeInGameSat * safeRate / 1e3);
+	const capped = safeMaxRealSats > 0 && rawRealSats > safeMaxRealSats;
+	const realSats = safeMaxRealSats > 0 ? Math.min(rawRealSats, safeMaxRealSats) : rawRealSats;
+	return {
+		amountSat: safeInGameSat,
+		realSats,
+		amountMsats: String(realSats * 1e3),
+		capped
+	};
+}
+/**
+* Masks a ZBD destination lightly for display in compact ledger rows while keeping it recognizable.
+*/
+function formatZbdDestinationLabel(destination) {
+	const clean = normalizeZbdDestination(destination);
+	if (!clean) return "";
+	if (clean.includes("@")) return clean;
+	return `@${clean}`;
 }
 // src/hooks/usePWAInstall.ts
 function usePWAInstall() {
@@ -60343,6 +61915,15 @@ function validateDestination(method, raw) {
 		normalized: "",
 		hint: ""
 	};
+	if (method === "ZBD") {
+		const res = validateZbdDestination(trimmed);
+		return {
+			valid: res.valid,
+			normalized: res.normalized,
+			hint: res.hint,
+			zbdKind: res.kind
+		};
+	}
 	if (method === "PayPal") {
 		const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
 		return {
@@ -60368,8 +61949,9 @@ function validateDestination(method, raw) {
 	};
 }
 var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig, onSignIn, onClose, onWatchSatAd, onRequestWithdraw }) => {
-	const [method, setMethod] = import_react$1.useState("SEPA EUR");
+	const [method, setMethod] = import_react$1.useState("ZBD");
 	const [address, setAddress] = import_react$1.useState("");
+	const [submitting, setSubmitting] = import_react$1.useState(false);
 	const lang = state.settings.language || "auto";
 	const minSat = runtimeConfig?.minWithdrawSat ?? 5e4;
 	const satUnitEur = runtimeConfig?.satValueEur ?? 1e-4;
@@ -60379,20 +61961,25 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 	const pct = Math.min(100, state.satPoints / minSat * 100);
 	const hasMinBalance = state.satPoints >= minSat;
 	const validation = validateDestination(method, address);
-	const canSubmit = hasMinBalance && validation.valid;
+	const canSubmit = hasMinBalance && validation.valid && !submitting;
 	const satCdLeft = Math.max(0, state.boosts.satDropCooldownUntil - nowMs);
 	const payoutsLive = Boolean(runtimeConfig?.payoutsLive);
+	const zbdLive = Boolean(runtimeConfig?.zbdLive);
+	const zbdMsatsPerSat = runtimeConfig?.zbdMsatsPerSat ?? 1;
+	const zbdMaxRealSats = runtimeConfig?.zbdMaxRealSats ?? 5e3;
+	const zbdPreview = computeZbdMsats(Math.max(0, Math.floor(state.satPoints)), zbdMsatsPerSat, zbdMaxRealSats);
+	const zbdNeedsSignIn = method === "ZBD" && zbdLive && !isSignedIn;
 	const historyRows = isSignedIn ? cloudWithdrawals.map((r) => ({
 		id: r.id,
 		method: r.method,
-		address: r.destination,
+		address: r.method === "ZBD" ? formatZbdDestinationLabel(r.destination) : r.destination,
 		amountEur: r.amountEur,
 		status: r.status,
 		date: r.createdAtMs ? new Date(r.createdAtMs).toLocaleDateString() : "Cloud"
 	})) : state.withdrawHistory.map((r) => ({
 		id: r.id,
 		method: r.method,
-		address: r.address,
+		address: r.method === "ZBD" ? formatZbdDestinationLabel(r.address) : r.address,
 		amountEur: r.amountEur,
 		status: r.status,
 		date: new Date(r.timestamp).toLocaleDateString()
@@ -60455,15 +62042,18 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 									})
 								] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: `px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1 shrink-0 ${payoutsLive ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-amber-500/15 text-amber-300 border border-amber-500/30"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: payoutsLive ? "Live Gateway" : "Manual Review Queue" })]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: zbdLive ? "ZBD Instant Live" : payoutsLive ? "Live Gateway" : "Manual Review Queue" })]
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1.5 pt-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center justify-between text-xs text-slate-300",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "cashout_min_label") }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										className: "font-medium tabular-nums",
+									className: "flex items-center justify-between gap-2 text-xs text-slate-300",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "truncate",
+										children: t(lang, "cashout_min_label")
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-medium tabular-nums shrink-0",
 										children: [
 											"€",
 											satValEur.toFixed(2),
@@ -60512,20 +62102,31 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-lg bg-slate-900/90 border border-slate-800 p-3 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-sky-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: payoutsLive ? /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Automated SEPA, PayPal, and BTC transfers are active. Settled payouts appear with an immutable reference ID in your ledger below." }) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-							"Requests require KYC/account verification and are recorded in your encrypted ledger as ",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 text-sky-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: zbdLive ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							"ZBD (Zebedee) Bitcoin Lightning payouts are active for verified Google accounts. Transfers are capped at ",
+							zbdMaxRealSats.toLocaleString(),
+							" real BTC sats per request (",
+							zbdMsatsPerSat,
+							" msat / in-game SAT)."
+						] }) : payoutsLive ? /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Automated payouts are active. Settled transfers appear with an immutable reference ID in your ledger below." }) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							"ZBD Lightning, SEPA, PayPal, and BTC requests are recorded in your ledger as ",
 							/* @__PURE__ */ import_jsx_runtime.jsx("code", {
 								className: "text-amber-300",
 								children: "pending_review"
 							}),
-							". Live bank/PayPal settlement turns on once server payout credentials are linked."
+							". Instant ZBD payouts activate once ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("code", {
+								className: "text-sky-300",
+								children: "ZBD_API_KEY"
+							}),
+							" is added to server secrets."
 						] }) })]
 					}),
 					!isSignedIn && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onSignIn,
-						className: "w-full h-10 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cloud, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Verify & Link Google Account for Cloud Ledger" })]
+						className: "w-full min-h-10 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center justify-center gap-2 text-center leading-tight transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cloud, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Verify & Link Google Account for Cloud Ledger" })]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl bg-[#0F172A] border border-[#1E293B] p-4 space-y-3",
@@ -60534,37 +62135,64 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 								className: "flex items-center justify-between",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "text-xs font-semibold text-slate-200 flex items-center gap-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "cashout_method") })]
+									children: [method === "ZBD" ? /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "cashout_method") })]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-slate-400",
-									children: "1–3 business days"
+									children: method === "ZBD" ? "Lightning · Instant" : "1–3 business days"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "grid grid-cols-3 gap-2",
+								className: "grid grid-cols-2 sm:grid-cols-4 gap-2",
 								children: [
+									"ZBD",
 									"SEPA EUR",
 									"PayPal",
 									"Bitcoin"
-								].map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								].map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
-									onClick: () => setMethod(m),
-									className: `h-9 rounded-lg text-xs font-semibold border transition-colors ${method === m ? "bg-emerald-500/20 border-emerald-400 text-emerald-300" : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"}`,
-									children: m
+									onClick: () => {
+										setMethod(m);
+										setAddress("");
+									},
+									className: `h-9 rounded-lg text-xs font-semibold border flex items-center justify-center gap-1 transition-colors ${method === m ? m === "ZBD" ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-emerald-500/20 border-emerald-400 text-emerald-300" : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"}`,
+									children: [m === "ZBD" && /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: m })]
 								}, m))
+							}),
+							method === "ZBD" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-amber-200 font-medium flex items-center gap-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["ZBD Lightning · ", zbdLive ? "Live API" : "Pending Review Mode"] })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-amber-100 tabular-nums",
+									children: [
+										"Est. payout: ",
+										/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: zbdPreview.realSats.toLocaleString() }),
+										" real sats",
+										zbdPreview.capped ? " (cap)" : ""
+									]
+								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1.5",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										className: "block text-[11px] font-medium text-slate-400",
-										children: method === "Bitcoin" ? "Destination BTC Address (Mainnet)" : method === "SEPA EUR" ? "Recipient IBAN (SEPA Zone)" : "PayPal Account Email"
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+											className: "block text-[11px] font-medium text-slate-400",
+											children: method === "ZBD" ? "ZBD Gamertag or Lightning Address" : method === "Bitcoin" ? "Destination BTC Address (Mainnet)" : method === "SEPA EUR" ? "Recipient IBAN (SEPA Zone)" : "PayPal Account Email"
+										}), method === "ZBD" && validation.zbdKind && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/30",
+											children: validation.zbdKind === "gamertag" ? "Gamertag" : "LN Address"
+										})]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "text",
 										value: address,
 										onChange: (e) => setAddress(e.target.value),
-										placeholder: method === "Bitcoin" ? "bc1q..." : method === "SEPA EUR" ? "FR76 3000 6000 0112 3456 7890 189" : "payout@example.com",
+										placeholder: method === "ZBD" ? "@alexis or alexis@zbd.gg" : method === "Bitcoin" ? "bc1q..." : method === "SEPA EUR" ? "FR76 3000 6000 0112 3456 7890 189" : "payout@example.com",
+										autoComplete: "off",
+										spellCheck: false,
 										className: "w-full h-10 px-3 rounded-lg bg-[#080D17] border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 tabular-nums"
 									}),
 									validation.hint && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -60575,13 +62203,20 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								disabled: !canSubmit,
+								disabled: !canSubmit || zbdNeedsSignIn,
 								onClick: () => {
-									onRequestWithdraw(method, validation.normalized);
-									setAddress("");
+									if (submitting) return;
+									(async () => {
+										setSubmitting(true);
+										try {
+											if (await onRequestWithdraw(method, validation.normalized) !== false) setAddress("");
+										} finally {
+											setSubmitting(false);
+										}
+									})();
 								},
-								className: `w-full h-10 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${canSubmit ? "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700"}`,
-								children: [hasMinBalance ? /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: !hasMinBalance ? t(lang, "cashout_locked") : !validation.valid ? `Enter valid ${method} destination` : `${t(lang, "cashout_submit")} (€${netEur.toFixed(2)})` })]
+								className: `w-full h-10 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${canSubmit && !zbdNeedsSignIn ? method === "ZBD" ? "bg-amber-400 hover:bg-amber-300 text-slate-950" : "bg-emerald-500 hover:bg-emerald-400 text-slate-950" : "bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700"}`,
+								children: [hasMinBalance && !zbdNeedsSignIn ? method === "ZBD" ? /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: submitting ? "Sending payout..." : zbdNeedsSignIn ? "Sign in with Google for live ZBD payout" : !hasMinBalance ? t(lang, "cashout_locked") : !validation.valid ? method === "ZBD" ? "Enter valid ZBD Gamertag or LN Address" : `Enter valid ${method} destination` : method === "ZBD" && zbdLive ? `Send via ZBD (€${netEur.toFixed(2)})` : `${t(lang, "cashout_submit")} (€${netEur.toFixed(2)})` })]
 							})
 						]
 					}),
@@ -60626,7 +62261,7 @@ var CashOutModal = ({ state, nowMs, isSignedIn, cloudWithdrawals, runtimeConfig,
 										className: "font-semibold text-white tabular-nums",
 										children: ["€", req.amountEur.toFixed(2)]
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300",
+										className: `inline-block px-2 py-0.5 rounded-full text-[10px] font-medium ${req.status === "paid" ? "bg-emerald-500/15 text-emerald-300" : req.status === "rejected" ? "bg-rose-500/15 text-rose-300" : "bg-amber-500/15 text-amber-300"}`,
 										children: req.status.replace("_", " ")
 									})]
 								})]
@@ -60800,41 +62435,359 @@ var ChangelogModal = ({ language = "auto", appVersion, onClose }) => {
 	});
 };
 // src/components/ResearchView.tsx
-var TREE_COLS = 3;
-var TREE_ROWS = 6;
-function nodeCenterPct(node) {
-	return {
-		x: (node.treePos.col + .5) / TREE_COLS * 100,
-		y: (node.treePos.row + .5) / TREE_ROWS * 100
-	};
-}
+var CORE_NODE_IDS = [
+	"r_pickaxe_sync",
+	"r_gpu_undervolt",
+	"r_power_bus",
+	"r_auto_conveyor",
+	"r_shift_protocols",
+	"r_backup_batteries",
+	"r_crypto_routing",
+	"r_asic_airflow",
+	"r_sleep_mining",
+	"r_lab_automation",
+	"r_cryo_quantum",
+	"r_empire_grid"
+];
+var BRANCH_CHAINS = {
+	mine: {
+		label: "Drills & Core",
+		parentHintId: "r_pickaxe_sync",
+		parentHintLabel: "Shaft Telemetry",
+		accent: "#F59E0B",
+		ids: [
+			"r_m_drill_1",
+			"r_m_drill_2",
+			"r_m_drill_3",
+			"r_m_drill_4",
+			"r_m_drill_5",
+			"r_m_drill_6",
+			"r_m_drill_7",
+			"r_m_drill_8"
+		]
+	},
+	asic: {
+		label: "ASIC Blades",
+		parentHintId: "r_m_drill_2",
+		parentHintLabel: "Seismic Sensors",
+		accent: "#FB923C",
+		ids: [
+			"r_a_chip_1",
+			"r_a_rack_2",
+			"r_a_imm_3",
+			"r_a_fab_4",
+			"r_a_bus_5",
+			"r_a_core_6"
+		]
+	},
+	gpu: {
+		label: "GPU Cooling",
+		parentHintId: "r_gpu_undervolt",
+		parentHintLabel: "GPU Undervolting",
+		accent: "#38BDF8",
+		ids: [
+			"r_g_fan_1",
+			"r_g_paste_2",
+			"r_g_bios_3",
+			"r_g_water_4",
+			"r_g_vapor_5",
+			"r_g_imm_6"
+		]
+	},
+	power: {
+		label: "Power Grid",
+		parentHintId: "r_power_bus",
+		parentHintLabel: "Copper Busbars",
+		accent: "#A3E635",
+		ids: [
+			"r_e_wire_1",
+			"r_e_solar_2",
+			"r_e_sub_3",
+			"r_e_wind_4",
+			"r_e_nuc_5",
+			"r_e_zero_6"
+		]
+	},
+	tap: {
+		label: "Tap Gear",
+		parentHintId: "r_pickaxe_sync",
+		parentHintLabel: "Shaft Telemetry",
+		accent: "#FACC15",
+		ids: [
+			"r_t_pick_1",
+			"r_t_servo_2",
+			"r_t_laser_3",
+			"r_t_drone_4"
+		]
+	},
+	lab: {
+		label: "Lab Speed",
+		parentHintId: "r_auto_conveyor",
+		parentHintLabel: "Auto-Belt Sorters",
+		accent: "#60A5FA",
+		ids: [
+			"r_l_fast_1",
+			"r_l_fast_2",
+			"r_l_fast_3",
+			"r_l_fast_4"
+		]
+	},
+	crew: {
+		label: "Crew Ops",
+		parentHintId: "r_shift_protocols",
+		parentHintLabel: "Shift Playbooks",
+		accent: "#F472B6",
+		ids: [
+			"r_w_boots_1",
+			"r_w_radio_2",
+			"r_w_cafe_3",
+			"r_w_acad_4",
+			"r_w_exec_5",
+			"r_w_syn_6"
+		]
+	},
+	offline: {
+		label: "Offline Vaults",
+		parentHintId: "r_backup_batteries",
+		parentHintLabel: "Reserve Banks",
+		accent: "#C084FC",
+		ids: [
+			"r_o_cap_1",
+			"r_o_cap_2",
+			"r_o_cap_3",
+			"r_o_rate_4",
+			"r_o_rate_5"
+		]
+	},
+	quantum: {
+		label: "Quantum Core",
+		parentHintId: "r_cryo_quantum",
+		parentHintLabel: "Cryo Stabilization",
+		accent: "#2DD4BF",
+		ids: [
+			"r_q_cryo_1",
+			"r_q_opt_2",
+			"r_q_coil_3",
+			"r_q_lat_4",
+			"r_q_dys_5"
+		]
+	}
+};
+var BRANCH_CHIPS = [
+	{
+		id: "all",
+		label: "All",
+		count: RESEARCH_NODES.length
+	},
+	{
+		id: "core",
+		label: "Core",
+		count: CORE_NODE_IDS.length
+	},
+	{
+		id: "mine",
+		label: "Mine",
+		count: BRANCH_CHAINS.mine.ids.length
+	},
+	{
+		id: "asic",
+		label: "ASIC",
+		count: BRANCH_CHAINS.asic.ids.length
+	},
+	{
+		id: "gpu",
+		label: "GPU",
+		count: BRANCH_CHAINS.gpu.ids.length
+	},
+	{
+		id: "power",
+		label: "Power",
+		count: BRANCH_CHAINS.power.ids.length
+	},
+	{
+		id: "tap",
+		label: "Tap",
+		count: BRANCH_CHAINS.tap.ids.length
+	},
+	{
+		id: "lab",
+		label: "Lab",
+		count: BRANCH_CHAINS.lab.ids.length
+	},
+	{
+		id: "crew",
+		label: "Crew",
+		count: BRANCH_CHAINS.crew.ids.length
+	},
+	{
+		id: "offline",
+		label: "Offline",
+		count: BRANCH_CHAINS.offline.ids.length
+	},
+	{
+		id: "quantum",
+		label: "Quantum",
+		count: BRANCH_CHAINS.quantum.ids.length
+	}
+];
 function getShortBonusLabel(node) {
 	const pct = Math.round(node.bonusValue * 100);
 	switch (node.bonusType) {
-		case "all_production": return `+${pct}% ALL CPS`;
-		case "gpu_boost": return `+${pct}% GPU CPS`;
-		case "asic_boost": return `+${pct}% ASIC CPS`;
-		case "quantum_boost": return `+${pct}% QUANTUM`;
+		case "all_production": return `+${pct}% CPS`;
+		case "gpu_boost": return `+${pct}% GPU`;
+		case "asic_boost": return `+${pct}% ASIC`;
+		case "quantum_boost": return `+${pct}% QNT`;
 		case "tap_power": return `+${pct}% TAP`;
-		case "crypto_rate": return `+${pct}% CRYPTO`;
+		case "crypto_rate": return `+${pct}% CRPT`;
 		case "worker_boost": return `+${pct}% CREW`;
-		case "offline_rate": return `+${pct}% OFFLINE`;
-		case "offline_cap_hours": return `+${node.bonusValue}h OFFLINE`;
-		case "research_speed": return `+${pct}% LAB SPD`;
+		case "offline_rate": return `+${pct}% OFF`;
+		case "offline_cap_hours": return `+${node.bonusValue}h OFF`;
+		case "research_speed": return `+${pct}% SPD`;
 		case "energy_discount": return `-${pct}% COST`;
-		default: return `+${pct}% BOOST`;
+		default: return `+${pct}%`;
 	}
 }
+var CORE_COLS = 3;
+var CORE_ROWS = 6;
+function coreNodeCenterPct(node) {
+	return {
+		x: (node.treePos.col + .5) / CORE_COLS * 100,
+		y: (node.treePos.row + .5) / CORE_ROWS * 100
+	};
+}
+var TreeNodeCard = ({ node, completed, isActive, prereqsMet, startable, isSelected, activeRemainingSec, compact = false, onSelect }) => {
+	const shortBonus = getShortBonusLabel(node);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+		type: "button",
+		id: `tech-node-${node.id}`,
+		onClick: () => onSelect(node.id),
+		className: `w-full text-left rounded-xl border-2 flex flex-col justify-between transition-all min-w-0 ${compact ? "p-1.5 sm:p-2 gap-1" : "p-2 sm:p-2.5 gap-1.5"} ${isSelected ? "ring-2 ring-[#FFE066] shadow-[0_0_12px_rgba(255,224,102,0.5)] scale-[1.02] z-10" : ""} ${completed ? "bg-[#12301C] border-[#34D399]" : isActive ? "bg-[#0F2C44] border-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.45)]" : startable ? "bg-[#33240E] border-[#F59E0B] hover:brightness-110" : prereqsMet ? "bg-[#201B16] border-[#66543D] hover:border-[#C98A1C]" : "bg-[#161310] border-[#332B23] opacity-70"}`,
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-start justify-between gap-1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: `font-sans font-bold text-[#FFF9E6] leading-tight line-clamp-2 ${compact ? "text-[9.5px] sm:text-[10.5px]" : "text-[10.5px] sm:text-[11.5px]"}`,
+					children: node.name
+				}), completed ? /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#34D399] shrink-0" }) : isActive ? /* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#38BDF8] shrink-0 animate-pulse" }) : !prereqsMet ? /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#9E9283] shrink-0 mt-0.5" }) : null]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: `self-start px-1.5 py-0.5 rounded bg-black/45 font-mono-num font-bold text-[#8BF03B] leading-none truncate max-w-full ${compact ? "text-[9.5px] sm:text-[10.5px]" : "text-[10.5px] sm:text-[11px]"}`,
+				children: shortBonus
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: `flex items-center justify-between gap-1 font-mono-num pt-0.5 border-t border-white/10 leading-none ${compact ? "text-[9.5px] sm:text-[10.5px]" : "text-[10.5px] sm:text-[11px]"}`,
+				children: completed ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-[#8BF03B] font-sans font-bold text-[9.5px]",
+					children: "Done"
+				}) : isActive ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-[#7DD3FC] font-sans font-bold text-[9.5px]",
+					children: formatDuration(activeRemainingSec)
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+					className: "flex items-center gap-0.5 text-[#FFE899] truncate",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" }), formatNumber(node.costCoins)]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-[#9BD5F7] shrink-0",
+					children: formatDuration(node.durationSec)
+				})] })
+			})
+		]
+	});
+};
+var BranchSpine = ({ branchKey, state, nodeMap, selectedId, activeRemainingSec, onSelect }) => {
+	const cfg = BRANCH_CHAINS[branchKey];
+	const nodes = cfg.ids.map((id) => nodeMap.get(id)).filter((n) => Boolean(n));
+	const doneCount = nodes.filter((n) => state.completedResearch.includes(n.id)).length;
+	const parentDone = state.completedResearch.includes(cfg.parentHintId);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "rounded-2xl bg-[#141A22]/92 border-2 border-[#0B1016] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] p-2.5 sm:p-3 flex flex-col gap-0 min-w-0",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "flex items-center justify-between gap-1.5 mb-2",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "w-2 h-2 rounded-full shrink-0",
+						style: { backgroundColor: cfg.accent }
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "font-sans font-extrabold text-xs text-[#FFF9E6] truncate",
+						children: cfg.label
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => onSelect(cfg.parentHintId),
+					className: "text-[10px] font-sans text-[#9AB5CC] hover:text-[#FFE066] truncate block text-left",
+					children: [
+						parentDone ? "✓ " : "↳ ",
+						"From ",
+						cfg.parentHintLabel
+					]
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+				className: "px-1.5 py-0.5 rounded-lg bg-black/40 border border-white/10 font-mono-num text-[10px] font-bold text-[#FFE066] shrink-0",
+				children: [
+					doneCount,
+					"/",
+					nodes.length
+				]
+			})]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "flex flex-col items-center",
+			children: nodes.map((node, i) => {
+				const completed = state.completedResearch.includes(node.id);
+				const isActive = state.activeResearch?.id === node.id;
+				const prereqsMet = node.prerequisites.every((p) => state.completedResearch.includes(p));
+				const startable = canStartResearch(state, node.id);
+				const isSelected = selectedId === node.id;
+				const prevDone = i === 0 ? parentDone : state.completedResearch.includes(nodes[i - 1].id);
+				const lineColor = completed && prevDone ? "#34D399" : isActive ? "#38BDF8" : prevDone ? "#F59E0B" : "#4A433B";
+				const dashed = !prevDone && !isActive;
+				return /* @__PURE__ */ import_jsx_runtime.jsxs(import_react$1.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-col items-center h-5 w-full relative",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+						className: "w-6 h-5 overflow-visible",
+						viewBox: "0 0 24 20",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+							x1: "12",
+							y1: "0",
+							x2: "12",
+							y2: "16",
+							stroke: lineColor,
+							strokeWidth: prevDone || isActive ? "2.5" : "2",
+							strokeDasharray: dashed ? "3 3" : void 0
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("polygon", {
+							points: "8,14 16,14 12,20",
+							fill: lineColor
+						})]
+					})
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(TreeNodeCard, {
+					node,
+					completed,
+					isActive,
+					prereqsMet,
+					startable,
+					isSelected,
+					activeRemainingSec,
+					compact: true,
+					onSelect
+				})] }, node.id);
+			})
+		})]
+	});
+};
 var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 	const lang = state.settings.language;
 	const defaultSelected = state.activeResearch?.id || RESEARCH_NODES.find((n) => canStartResearch(state, n.id))?.id || RESEARCH_NODES[0].id;
 	const [selectedId, setSelectedId] = import_react$1.useState(defaultSelected);
+	const [branch, setBranch] = import_react$1.useState("all");
+	const nodeMap = import_react$1.useMemo(() => new Map(RESEARCH_NODES.map((n) => [n.id, n])), []);
 	const labSummary = getLabSummary(state);
 	const currentCps = getTotalProductionPerSec(state, nowMs);
-	const activeDef = state.activeResearch ? RESEARCH_NODES.find((r) => r.id === state.activeResearch?.id) : void 0;
+	const activeDef = state.activeResearch ? nodeMap.get(state.activeResearch.id) : void 0;
 	const activePct = state.activeResearch ? Math.min(100, Math.max(0, (nowMs - state.activeResearch.startedAt) / Math.max(1, state.activeResearch.endsAt - state.activeResearch.startedAt) * 100)) : 0;
 	const activeRemainingSec = state.activeResearch ? Math.max(0, (state.activeResearch.endsAt - nowMs) / 1e3) : 0;
-	const selectedNode = import_react$1.useMemo(() => RESEARCH_NODES.find((n) => n.id === selectedId) || RESEARCH_NODES[0], [selectedId]);
+	const selectedNode = import_react$1.useMemo(() => nodeMap.get(selectedId) || RESEARCH_NODES[0], [nodeMap, selectedId]);
 	const previewCpsAfter = import_react$1.useMemo(() => {
 		if (state.completedResearch.includes(selectedNode.id)) return currentCps;
 		return getTotalProductionPerSec({
@@ -60847,14 +62800,15 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 		currentCps,
 		nowMs
 	]);
-	const edges = import_react$1.useMemo(() => {
+	const coreNodes = import_react$1.useMemo(() => CORE_NODE_IDS.map((id) => nodeMap.get(id)).filter((n) => Boolean(n)), [nodeMap]);
+	const coreEdges = import_react$1.useMemo(() => {
 		const list = [];
-		for (const child of RESEARCH_NODES) {
-			const cPos = nodeCenterPct(child);
+		for (const child of coreNodes) {
+			const cPos = coreNodeCenterPct(child);
 			for (const pId of child.prerequisites) {
-				const parent = RESEARCH_NODES.find((n) => n.id === pId);
+				const parent = coreNodes.find((n) => n.id === pId);
 				if (!parent) continue;
-				const pPos = nodeCenterPct(parent);
+				const pPos = coreNodeCenterPct(parent);
 				list.push({
 					id: `${parent.id}->${child.id}`,
 					x1: pPos.x,
@@ -60868,7 +62822,28 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 			}
 		}
 		return list;
-	}, [state.completedResearch, state.activeResearch]);
+	}, [
+		coreNodes,
+		state.completedResearch,
+		state.activeResearch?.id
+	]);
+	const handleSelectAndScroll = (id) => {
+		setSelectedId(id);
+		if (branch !== "all") {
+			const isCore = CORE_NODE_IDS.includes(id);
+			if (isCore && branch !== "core") setBranch("core");
+			else if (!isCore) {
+				const ownerBranch = Object.keys(BRANCH_CHAINS).find((k) => BRANCH_CHAINS[k].ids.includes(id));
+				if (ownerBranch && ownerBranch !== branch) setBranch(ownerBranch);
+			}
+		}
+		window.setTimeout(() => {
+			document.getElementById(`tech-node-${id}`)?.scrollIntoView({
+				behavior: "smooth",
+				block: "center"
+			});
+		}, 60);
+	};
 	const selCompleted = state.completedResearch.includes(selectedNode.id);
 	const selActive = state.activeResearch?.id === selectedNode.id;
 	const selPrereqsMet = selectedNode.prerequisites.every((p) => state.completedResearch.includes(p));
@@ -60877,39 +62852,46 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-6xl mx-auto space-y-4 pb-4",
+			className: "max-w-6xl mx-auto space-y-4 pb-8",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "pixel-panel-blue p-3.5 sm:p-4 space-y-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex flex-wrap items-center justify-between gap-2",
-						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-start gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(GitBranch, { className: "w-5 h-5 text-[#7DD3FC] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-								className: "font-display font-bold text-sm sm:text-lg text-[#FFF9E6]",
-								children: [
-									t(lang, "research_lab"),
-									" (",
-									state.completedResearch.length,
-									"/",
-									RESEARCH_NODES.length,
-									")"
-								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[#CBE9FF] mt-0.5 leading-snug",
-								children: t(lang, "lab_explain")
-							})] })]
-						})
+					className: "rounded-2xl bg-[#10263A]/95 border-2 border-[#0B1622] shadow-[inset_0_0_0_1.5px_#38BDF8] p-3.5 sm:p-4 space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2.5 min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-9 h-9 rounded-xl bg-[#0D1E2E] border border-[#38BDF8]/60 flex items-center justify-center shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(FlaskConical, { className: "w-5 h-5 text-[#7DD3FC]" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "font-sans font-extrabold text-base sm:text-lg text-[#FFF9E6] leading-tight truncate",
+									children: t(lang, "research_lab")
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-[#9BD5F7] font-sans",
+									children: [
+										state.completedResearch.length,
+										" / ",
+										RESEARCH_NODES.length,
+										" unlocked"
+									]
+								})]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "px-2.5 py-1 rounded-xl bg-[#0B1926] border border-[#2A4E6C] text-xs font-mono-num font-bold text-[#FFE066] shrink-0",
+							children: [Math.round(state.completedResearch.length / Math.max(1, RESEARCH_NODES.length) * 100), "%"]
+						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1",
+						className: "grid grid-cols-4 gap-1.5 sm:gap-2.5",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[9px] font-pixel text-[#9EC7E8]",
-									children: "COINS/s"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono-num text-base font-bold text-[#8BF03B]",
+								className: "px-2 py-1.5 rounded-xl bg-[#0C1A28] border border-[#23435E] text-center",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[10px] font-sans font-semibold text-[#8EC5E8]",
+									children: "CPS"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-sm sm:text-base font-bold text-[#8BF03B] leading-tight",
 									children: [
 										"+",
 										labSummary.allProductionPct,
@@ -60918,12 +62900,12 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[9px] font-pixel text-[#9EC7E8]",
-									children: "TAP PWR"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono-num text-base font-bold text-[#FFE066]",
+								className: "px-2 py-1.5 rounded-xl bg-[#0C1A28] border border-[#23435E] text-center",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[10px] font-sans font-semibold text-[#8EC5E8]",
+									children: "TAP"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-sm sm:text-base font-bold text-[#FFE066] leading-tight",
 									children: [
 										"+",
 										labSummary.tapPowerPct,
@@ -60932,12 +62914,12 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[9px] font-pixel text-[#9EC7E8]",
+								className: "px-2 py-1.5 rounded-xl bg-[#0C1A28] border border-[#23435E] text-center",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[10px] font-sans font-semibold text-[#8EC5E8]",
 									children: "CRYPTO"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono-num text-base font-bold text-[#7DD3FC]",
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-sm sm:text-base font-bold text-[#7DD3FC] leading-tight",
 									children: [
 										"+",
 										labSummary.cryptoRatePct,
@@ -60946,18 +62928,16 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-2.5 py-1.5 bg-[#0D1A26] border border-[#2B4E6E] flex items-center justify-between",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[9px] font-pixel text-[#9EC7E8]",
-									children: "OFFLINE"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono-num text-base font-bold text-[#FDBA74]",
+								className: "px-2 py-1.5 rounded-xl bg-[#0C1A28] border border-[#23435E] text-center",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[10px] font-sans font-semibold text-[#8EC5E8]",
+									children: "OFF"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-sm sm:text-base font-bold text-[#FDBA74] leading-tight",
 									children: [
 										"+",
 										labSummary.offlineCapBonusHours,
-										"h / +",
-										labSummary.offlineRatePct,
-										"%"
+										"h"
 									]
 								})]
 							})
@@ -60965,42 +62945,39 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 					})]
 				}),
 				activeDef && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "p-3.5 pixel-panel-gold flex flex-wrap items-center justify-between gap-4",
+					className: "rounded-2xl bg-[#2A1F10]/95 border-2 border-[#0D0804] shadow-[inset_0_0_0_1.5px_#F2B738] p-3.5 flex flex-wrap items-center justify-between gap-3",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex-1 min-w-[200px]",
+						className: "flex-1 min-w-[180px] space-y-1.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center justify-between text-xs sm:text-sm font-semibold text-[#FFF9E6]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-								"Researching: ",
-								activeDef.name,
-								" ",
-								/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-[#8BF03B]",
-									children: [
-										"(",
-										getShortBonusLabel(activeDef),
-										")"
-									]
-								})
-							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "font-mono-num text-sm text-[#FFE066]",
-								children: [formatDuration(activeRemainingSec), " left"]
+							className: "flex items-center justify-between gap-2 font-sans text-xs sm:text-sm font-bold text-[#FFF9E6]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "truncate",
+								children: [
+									activeDef.name,
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#8BF03B]",
+										children: getShortBonusLabel(activeDef)
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-mono-num text-sm text-[#FFE066] shrink-0",
+								children: formatDuration(activeRemainingSec)
 							})]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "mt-2 h-2.5 w-full bg-[#140D07] border border-[#8A6424] overflow-hidden",
+							className: "h-2.5 w-full rounded-full bg-[#140D07] border border-[#8A6424] overflow-hidden",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "h-full bg-[#38BDF8] transition-[width] duration-200",
-								style: { width: `${activePct}%` }
+								className: "h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#8BF03B] transition-[width] duration-200",
+								style: { width: `${Math.max(4, activePct)}%` }
 							})
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						disabled: state.gems < activeDef.costGemsInstant,
 						onClick: onInstantFinish,
-						className: "game-btn btn-sky px-4 h-9 text-xs font-bold flex items-center gap-1.5 whitespace-nowrap",
+						className: "game-btn btn-sky px-3.5 h-9 text-xs font-sans font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5" }),
-							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Finish Now" }),
 							/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5" }),
 							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "font-mono-num",
@@ -61010,238 +62987,342 @@ var ResearchView = ({ state, nowMs, onStartResearch, onInstantFinish }) => {
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-4 items-start",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "pixel-panel-dark p-3 sm:p-4 overflow-x-auto mine-scroll",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-[10px] font-pixel text-[#FFE29A] mb-2 flex items-center justify-between gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "TAP A NODE TO SEE BEFORE → AFTER" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "flex items-center gap-2 shrink-0 text-[9px]",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[#34D399]",
-										children: "■ Done"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[#FFE066]",
-										children: "■ Ready"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-[#9E9283]",
-										children: "■ Locked"
-									})
-								]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "relative min-w-[520px] h-[680px] sm:h-[710px]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("svg", {
-								className: "pointer-events-none absolute inset-0 w-full h-full",
-								viewBox: "0 0 100 100",
-								preserveAspectRatio: "none",
-								"aria-hidden": "true",
-								children: edges.map((e) => {
-									const midY = (e.y1 + e.y2) / 2;
-									const stroke = e.parentDone && e.childDone ? "#34D399" : e.parentDone || e.childActive ? "#FFE066" : "#585046";
-									const dash = e.parentDone ? void 0 : "1.4 1.2";
-									return /* @__PURE__ */ import_jsx_runtime.jsx("path", {
-										d: `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`,
-										fill: "none",
-										stroke,
-										strokeWidth: e.parentDone ? .75 : .45,
-										strokeDasharray: dash
-									}, e.id);
-								})
-							}), RESEARCH_NODES.map((node) => {
-								const completed = state.completedResearch.includes(node.id);
-								const isActive = state.activeResearch?.id === node.id;
-								const prereqsMet = node.prerequisites.every((p) => state.completedResearch.includes(p));
-								const startable = canStartResearch(state, node.id);
-								const isSelected = selectedId === node.id;
-								const pos = nodeCenterPct(node);
-								const shortBonus = getShortBonusLabel(node);
-								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									style: {
-										left: `${pos.x}%`,
-										top: `${pos.y}%`
-									},
-									className: "absolute -translate-x-1/2 -translate-y-1/2 w-[31%] max-w-[180px]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => setSelectedId(node.id),
-										className: `w-full text-left p-2 transition-transform ${isSelected ? "scale-[1.03] ring-2 ring-[#FFE066]" : ""} ${completed ? "pixel-panel-green" : isActive ? "pixel-panel-blue" : prereqsMet ? "pixel-panel-gold" : "pixel-panel-dark opacity-70"}`,
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-												className: "flex items-start justify-between gap-1",
-												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-[10px] font-pixel font-bold text-[#FFF9E6] leading-tight line-clamp-1",
-													children: node.name
-												}), completed ? /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5 text-[#34D399] shrink-0" }) : !prereqsMet ? /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3 h-3 text-[#9E9283] shrink-0" }) : null]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "mt-1 px-1.5 py-0.5 bg-black/45 border border-white/15 text-[9px] font-mono-num font-bold text-[#8BF03B] text-center truncate",
-												children: shortBonus
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "mt-1 flex items-center justify-between text-[9px] font-mono-num",
-												children: completed ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-[#8BF03B] font-pixel",
-													children: "ACTIVE"
-												}) : isActive ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "text-[#7DD3FC] font-pixel",
-													children: "RUNNING..."
-												}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "flex items-center gap-0.5 text-[#FFE899]",
-													children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3 h-3" }), formatNumber(node.costCoins)]
-												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: startable ? "text-[#8BF03B]" : "text-[#A89D8E]",
-													children: formatDuration(node.durationSec)
-												})] })
-											})
-										]
-									}), !completed && !isActive && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										"data-testid": `research-start-${node.id}`,
-										disabled: !startable,
-										onClick: () => {
-											setSelectedId(node.id);
-											onStartResearch(node.id);
-										},
-										className: `game-btn w-full mt-1 h-6 text-[9px] font-pixel font-bold flex items-center justify-center gap-1 ${startable ? "btn-lime animate-pulse" : "bg-[#2C251F] text-[#8E8272] border-[#1A140F]"}`,
-										children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: startable ? "BUY BOOST" : prereqsMet ? "NEED COINS" : "LOCKED" })
-									})]
-								}, node.id);
-							})]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
-						className: "pixel-panel p-4 space-y-3.5 lg:sticky lg:top-2",
+					className: "grid grid-cols-1 lg:grid-cols-[1.65fr_1fr] gap-4 items-start",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("aside", {
+						className: "order-1 lg:order-2 lg:sticky lg:top-2 rounded-2xl bg-[#1C1814]/95 border-2 border-[#0D0906] shadow-[inset_0_0_0_1.5px_#C98A1C] p-3.5 sm:p-4 space-y-3",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-start justify-between gap-2",
+								className: "flex items-start justify-between gap-2.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
+									className: "flex items-center gap-2.5 min-w-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "w-9 h-9 bg-[#1A222D] border-2 border-[#0E131A] flex items-center justify-center shrink-0",
+										className: "w-10 h-10 rounded-xl bg-[#0F2436] border border-[#38BDF8]/50 flex items-center justify-center shrink-0",
 										children: /* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-5 h-5 text-[#7DD3FC]" })
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-[10px] font-pixel text-[#FFE29A]",
-										children: [
-											"TIER ",
-											selectedNode.tier,
-											" · ",
-											RESEARCH_CATEGORY_LABELS[selectedNode.category]
-										]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-										className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6]",
-										children: selectedNode.name
-									})] })]
-								}), selCompleted && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-5 h-5 text-[#34D399] shrink-0" })]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[10px] font-sans font-semibold text-[#F7D774] uppercase tracking-wide truncate",
+											children: [
+												"Tier ",
+												selectedNode.tier,
+												" · ",
+												RESEARCH_CATEGORY_LABELS[selectedNode.category]
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "font-sans font-extrabold text-sm sm:text-base text-[#FFF9E6] leading-tight truncate",
+											children: selectedNode.name
+										})]
+									})]
+								}), selCompleted ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "shrink-0 w-7 h-7 rounded-full bg-[#1D4722] border border-[#34D399] flex items-center justify-center",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4 text-[#8BF03B]" })
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "shrink-0 px-2.5 py-1 rounded-xl bg-[#102E1C] border border-[#34D399]/70 font-mono-num text-xs font-bold text-[#8BF03B]",
+									children: selShortBonus
+								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "p-3 bg-[#10261A] border-2 border-[#34D399] space-y-1",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-[9px] font-pixel text-[#A7F3D0] flex items-center gap-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "lab_effect_preview") })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "font-mono-num text-xl font-bold text-[#8BF03B]",
-										children: selShortBonus
-									}),
-									previewCpsAfter > currentCps && !selCompleted && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-xs font-mono-num text-[#FFF9E6]",
-										children: [
-											"Mine Output: ",
-											formatRate(currentCps),
-											" →",
-											" ",
-											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "text-[#FFE066] font-bold",
-												children: formatRate(previewCpsAfter)
-											})
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-[#D7FBE2] pt-0.5 leading-snug",
-										children: selectedNode.description
-									})
-								]
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "font-sans text-xs text-[#DFD5C5] leading-relaxed",
+								children: selectedNode.description
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[10px] font-pixel text-[#B4A796] uppercase",
-									children: "Prerequisites"
-								}), selectedNode.prerequisites.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-xs text-[#8BF03B]",
-									children: "Starter Node — Available immediately"
-								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex flex-wrap gap-1.5",
-									children: selectedNode.prerequisites.map((pId) => {
-										const p = RESEARCH_NODES.find((r) => r.id === pId);
-										const pDone = state.completedResearch.includes(pId);
-										return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => setSelectedId(pId),
-											className: `px-2 py-1 text-[10px] font-pixel border ${pDone ? "bg-[#1D4722] border-[#34D399] text-[#D7FFBF]" : "bg-[#2B2018] border-[#6B5028] text-[#FFE29A]"}`,
-											children: [pDone ? "✓ " : "🔒 ", p?.name || pId]
-										}, pId);
-									})
+							previewCpsAfter > currentCps && !selCompleted && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "px-3 py-1.5 rounded-xl bg-[#10261A] border border-[#34D399]/60 flex items-center justify-between gap-2 text-xs font-sans",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "flex items-center gap-1 text-[#A7F3D0] font-semibold",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }), "CPS"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono-num font-bold text-[#FFF9E6]",
+									children: [
+										formatRate(currentCps),
+										" →",
+										" ",
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[#8BF03B]",
+											children: formatRate(previewCpsAfter)
+										})
+									]
+								})]
+							}),
+							selectedNode.prerequisites.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10px] font-sans font-semibold text-[#A99C8A] uppercase",
+									children: "Req:"
+								}), selectedNode.prerequisites.map((pId) => {
+									const p = nodeMap.get(pId);
+									const pDone = state.completedResearch.includes(pId);
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => handleSelectAndScroll(pId),
+										className: `px-2 py-0.5 rounded-lg text-[10.5px] font-sans font-semibold border transition-colors hover:brightness-110 ${pDone ? "bg-[#1D4722] border-[#34D399] text-[#D7FFBF]" : "bg-[#2B2018] border-[#6B5028] text-[#FFE29A]"}`,
+										children: [pDone ? "✓ " : "🔒 ", p?.name || pId]
+									}, pId);
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-3 gap-2 text-xs",
+								className: "grid grid-cols-3 gap-2",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "p-2 bg-[#1A212B] border border-[#0E131A]",
+										className: "p-2 rounded-xl bg-[#12100E] border border-[#3A3026] text-center",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[9px] text-[#9E9283]",
+											className: "text-[10px] font-sans text-[#A99C8A]",
 											children: "Cost"
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-sm font-bold text-[#FFE899] flex items-center gap-1 mt-0.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5" }), formatNumber(selectedNode.costCoins)]
+											className: "font-mono-num text-sm font-bold text-[#FFE899] flex items-center justify-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 shrink-0" }), formatNumber(selectedNode.costCoins)]
 										})]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "p-2 bg-[#1A212B] border border-[#0E131A]",
+										className: "p-2 rounded-xl bg-[#12100E] border border-[#3A3026] text-center",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[9px] text-[#9E9283]",
+											className: "text-[10px] font-sans text-[#A99C8A]",
 											children: "Time"
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-sm font-bold text-[#E2D7C3] flex items-center gap-1 mt-0.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5" }), formatDuration(selectedNode.durationSec)]
+											className: "font-mono-num text-sm font-bold text-[#7DD3FC] flex items-center justify-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5 shrink-0" }), formatDuration(selectedNode.durationSec)]
 										})]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "p-2 bg-[#1A212B] border border-[#0E131A]",
+										className: "p-2 rounded-xl bg-[#12100E] border border-[#3A3026] text-center",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[9px] text-[#9E9283]",
-											children: "Skip Cost"
+											className: "text-[10px] font-sans text-[#A99C8A]",
+											children: "Skip"
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-sm font-bold text-[#7DD3FC] flex items-center gap-1 mt-0.5",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5" }), selectedNode.costGemsInstant]
+											className: "font-mono-num text-sm font-bold text-[#C4B5FD] flex items-center justify-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-3.5 h-3.5 shrink-0" }), selectedNode.costGemsInstant]
 										})]
 									})
 								]
 							}),
 							selCompleted ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "p-2.5 bg-[#1D4722] border border-[#34D399] text-center text-xs font-pixel font-bold text-[#D7FFBF]",
-								children: "✓ RESEARCH COMPLETED & ACTIVE"
+								className: "py-2.5 rounded-xl bg-[#1D4722] border border-[#34D399] text-center text-xs font-sans font-extrabold text-[#D7FFBF]",
+								children: "✓ ACTIVE"
 							}) : selActive ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								disabled: state.gems < selectedNode.costGemsInstant,
 								onClick: onInstantFinish,
-								className: "game-btn btn-sky w-full h-10 text-xs font-pixel font-bold flex items-center justify-center gap-1.5",
+								className: "game-btn btn-sky w-full h-10 text-xs font-sans font-extrabold flex items-center justify-center gap-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"INSTANT FINISH (",
+									"Finish Now (",
 									selectedNode.costGemsInstant,
-									" GEMS)"
+									" Gems)"
 								] })]
 							}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
+								"data-testid": `research-start-${selectedNode.id}`,
 								disabled: !selStartable,
 								onClick: () => onStartResearch(selectedNode.id),
-								className: `game-btn w-full h-10 text-xs font-pixel font-bold flex items-center justify-center gap-2 ${selStartable ? "btn-lime" : "bg-[#302923] text-[#9E9283]"}`,
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: !selPrereqsMet ? "UNLOCK PREREQUISITE FIRST" : state.activeResearch ? "LAB BUSY" : state.coins < selectedNode.costCoins ? `NEED ${formatNumber(selectedNode.costCoins)} COINS` : `START RESEARCH (${formatNumber(selectedNode.costCoins)})` })
+								className: `game-btn w-full h-10 text-xs font-sans font-extrabold flex items-center justify-center gap-2 ${selStartable ? "btn-lime" : "bg-[#342C24] text-[#9E9283]"}`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: !selPrereqsMet ? "Unlock Parent First" : state.activeResearch ? "Lab Busy" : state.coins < selectedNode.costCoins ? `Need ${formatNumber(selectedNode.costCoins)}` : `Start · ${formatDuration(selectedNode.durationSec)}` })
+							})
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "order-2 lg:order-1 space-y-4 min-w-0",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap gap-1.5",
+								children: BRANCH_CHIPS.map((chip) => {
+									const active = branch === chip.id;
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => setBranch(chip.id),
+										className: `px-2.5 py-1.5 rounded-xl text-[11px] font-sans font-bold border transition-all whitespace-nowrap ${active ? "bg-[#FFE066] border-[#B45309] text-[#1F1406] shadow-sm" : "bg-[#1D1813]/90 border-[#4A3B28] text-[#E5DAC8] hover:border-[#C98A1C]"}`,
+										children: [
+											chip.label,
+											" ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "opacity-70 font-mono-num",
+												children: chip.count
+											})
+										]
+									}, chip.id);
+								})
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 px-1 text-[10.5px] font-sans text-[#CFC4B2]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "flex items-center gap-1.5 font-semibold text-[#FFE066]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(GitBranch, { className: "w-3.5 h-3.5" }), "Connected Tech Tree"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "flex items-center gap-2.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "flex items-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2.5 h-2.5 rounded-sm bg-[#34D399]" }), " Done"]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "flex items-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" }), " Ready"]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "flex items-center gap-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2.5 h-2.5 rounded-sm bg-[#585046]" }), " Locked"]
+										})
+									]
+								})]
+							}),
+							(branch === "all" || branch === "core") && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+								className: "rounded-2xl bg-[#101821]/95 border-2 border-[#0A0F15] shadow-[inset_0_0_0_1.5px_#2E4B68] p-2.5 sm:p-4",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2 mb-2 px-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(GitBranch, { className: "w-4 h-4 text-[#7DD3FC]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+											className: "font-sans font-extrabold text-xs sm:text-sm text-[#FFF9E6]",
+											children: "Core Trunk"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "px-2 py-0.5 rounded-lg bg-black/40 border border-white/10 font-mono-num text-[10px] font-bold text-[#FFE066]",
+										children: [
+											coreNodes.filter((n) => state.completedResearch.includes(n.id)).length,
+											"/",
+											coreNodes.length
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "relative w-full h-[540px] sm:h-[580px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("svg", {
+										className: "pointer-events-none absolute inset-0 w-full h-full",
+										viewBox: "0 0 100 100",
+										preserveAspectRatio: "none",
+										"aria-hidden": "true",
+										children: coreEdges.map((e) => {
+											const midY = (e.y1 + e.y2) / 2;
+											const stroke = e.parentDone && e.childDone ? "#34D399" : e.childActive ? "#38BDF8" : e.parentDone ? "#FACC15" : "#585046";
+											return /* @__PURE__ */ import_jsx_runtime.jsx("path", {
+												d: `M ${e.x1} ${e.y1} L ${e.x1} ${midY} L ${e.x2} ${midY} L ${e.x2} ${e.y2}`,
+												fill: "none",
+												stroke,
+												strokeWidth: e.parentDone || e.childActive ? .9 : .55,
+												strokeDasharray: e.parentDone || e.childActive ? void 0 : "1.4 1.3"
+											}, e.id);
+										})
+									}), coreNodes.map((node) => {
+										const pos = coreNodeCenterPct(node);
+										const completed = state.completedResearch.includes(node.id);
+										const isActive = state.activeResearch?.id === node.id;
+										const prereqsMet = node.prerequisites.every((p) => state.completedResearch.includes(p));
+										const startable = canStartResearch(state, node.id);
+										const isSelected = selectedId === node.id;
+										return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											style: {
+												left: `${pos.x}%`,
+												top: `${pos.y}%`
+											},
+											className: "absolute -translate-x-1/2 -translate-y-1/2 w-[31.5%]",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(TreeNodeCard, {
+												node,
+												completed,
+												isActive,
+												prereqsMet,
+												startable,
+												isSelected,
+												activeRemainingSec,
+												compact: true,
+												onSelect: setSelectedId
+											})
+										}, node.id);
+									})]
+								})]
+							}),
+							branch === "all" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-4",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-2 gap-2.5 sm:gap-3.5 items-start",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "mine",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										}), /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "asic",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-2 gap-2.5 sm:gap-3.5 items-start",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "gpu",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										}), /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "power",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-2 gap-2.5 sm:gap-3.5 items-start",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "tap",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										}), /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "lab",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-2 gap-2.5 sm:gap-3.5 items-start",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "crew",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										}), /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "offline",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "max-w-sm mx-auto w-full",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+											branchKey: "quantum",
+											state,
+											nodeMap,
+											selectedId,
+											activeRemainingSec,
+											onSelect: setSelectedId
+										})
+									})
+								]
+							}),
+							branch !== "all" && branch !== "core" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "max-w-md mx-auto w-full",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(BranchSpine, {
+									branchKey: branch,
+									state,
+									nodeMap,
+									selectedId,
+									activeRemainingSec,
+									onSelect: setSelectedId
+								})
 							})
 						]
 					})]
@@ -61366,12 +63447,12 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 	const showOffers = tab !== "ads";
 	const lang = state.settings.language;
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 gui-shop-bg",
+		className: "w-full h-full overflow-y-auto mine-scroll p-4 sm:p-6 gui-shop-bg",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-6xl mx-auto space-y-5 pb-6",
+			className: "max-w-6xl mx-auto space-y-8 pb-10",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col md:flex-row md:items-center md:justify-between gap-3",
+					className: "flex flex-col md:flex-row md:items-center md:justify-between gap-4",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
@@ -61441,10 +63522,10 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 					}, id))
 				}),
 				showAds && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "space-y-4",
+					className: "space-y-5",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "gui-shop-ribbon px-4 py-2 flex items-center justify-between gap-2",
+							className: "gui-shop-ribbon px-4 py-2.5 flex items-center justify-between gap-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 								className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide",
 								children: "Popular · Free Rewards"
@@ -61454,7 +63535,7 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-2",
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 pt-3",
 							children: adCards.map((card) => {
 								const isMega = card.id === "overdrive";
 								const isSky = card.id === "double_production" || card.id === "gem_drop";
@@ -61479,7 +63560,7 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 											})
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "p-3 sm:p-3.5 flex flex-col flex-1 gap-2.5",
+											className: "p-4 sm:p-5 flex flex-col flex-1 gap-3.5",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "text-center",
 												children: [
@@ -61529,21 +63610,21 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 					]
 				}),
 				showOffers && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "space-y-4",
+					className: "space-y-5 pt-2",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "gui-shop-ribbon px-4 py-2",
+							className: "gui-shop-ribbon px-4 py-2.5",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 								className: "text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide",
 								children: "Store Packages"
 							})
 						}),
 						!runtimeConfig?.billingLive && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "p-3 rounded-xl bg-[#1A0D2E]/92 border-2 border-[#F59E0B] text-xs text-[#FFE29A] flex items-start gap-2 leading-snug",
+							className: "p-3.5 rounded-xl bg-[#1A0D2E]/92 border-2 border-[#F59E0B] text-xs text-[#FFE29A] flex items-start gap-2.5 leading-snug",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-[#FB923C] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: t(lang, "shop_billing_locked") })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5",
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7",
 							children: filteredOffers.map((offer) => {
 								const ownedCosmetic = Boolean(offer.cosmeticId && state.ownedCosmetics.includes(offer.cosmeticId));
 								const equipped = offer.cosmeticId && state.settings.activeTheme === offer.cosmeticId;
@@ -61596,7 +63677,7 @@ var ShopView = ({ state, nowMs, sessionInterstitials, runtimeConfig, onWatchRewa
 											className: "h-28 sm:h-32"
 										})
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "p-3.5 flex flex-col flex-1 gap-2",
+										className: "p-4 sm:p-5 flex flex-col flex-1 gap-3.5",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 											className: "text-xs sm:text-sm font-pixel font-bold text-[#FFF9E6] gui-text-outline",
 											children: offer.title
@@ -61706,64 +63787,58 @@ var TopResourceBar = ({ state, nowMs, onOpenSettings, onOpenStats, onToggleMute,
 	const activeBoostLeft = Math.max(doubleLeft, overdriveLeft);
 	const lang = state.settings.language;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-		className: "shrink-0 w-full min-h-[58px] sm:min-h-[64px] pt-[max(4px,env(safe-area-inset-top))] pb-1 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20 overflow-hidden",
+		className: "shrink-0 w-full min-h-[54px] sm:min-h-[64px] pt-[max(4px,env(safe-area-inset-top))] pb-1 px-1.5 sm:px-4 pixel-topbar flex items-center justify-between gap-1 sm:gap-2 z-20",
 		"aria-label": "Resource bar",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1",
+			className: "flex items-center gap-1 sm:gap-2.5 min-w-0 flex-1 overflow-hidden",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "pixel-plaque px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-2 shrink-0 min-w-[68px] sm:min-w-[120px]",
+					className: "pixel-plaque px-1.5 sm:px-3 py-1 sm:py-1 flex items-center gap-1 sm:gap-2 shrink min-w-0 sm:shrink-0 sm:min-w-[116px]",
 					title: "Coins Balance",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-4 h-4 sm:w-6 sm:h-6 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "leading-none",
+						className: "leading-none min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[7px] sm:text-[8px] font-pixel text-[#F7D774] tracking-wider",
+							className: "hidden sm:block text-[8px] font-pixel text-[#F7D774] tracking-wider",
 							children: t(lang, "coins")
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							"data-testid": "hud-coins",
-							className: "font-mono-num text-base sm:text-2xl leading-none font-bold text-[#FFF9E6]",
+							className: "font-mono-num text-[14px] sm:text-2xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap",
 							children: formatNumber(state.coins, state.settings.compactNumbers)
 						})]
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "pixel-plaque flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 shrink-0",
+					className: "pixel-plaque flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 shrink min-w-0 sm:shrink-0",
 					title: "Premium Gems",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(GemIcon, { className: "w-4 h-4 sm:w-5 sm:h-5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "leading-none",
+						className: "leading-none min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[7px] sm:text-[8px] font-pixel text-[#7DD3FC] tracking-wider",
+							className: "hidden sm:block text-[8px] font-pixel text-[#7DD3FC] tracking-wider",
 							children: t(lang, "gems")
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							"data-testid": "hud-gems",
-							className: "font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]",
+							className: "font-mono-num text-[14px] sm:text-xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap",
 							children: formatNumber(state.gems)
 						})]
 					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "relative flex flex-col items-center shrink-0",
+					className: "relative flex flex-col items-center shrink min-w-0 sm:shrink-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						"data-testid": "hud-sat-button",
 						"data-tutorial": "cash-out",
 						onClick: onOpenCashOut,
-						className: "pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 shrink-0 hover:brightness-110 transition-all text-left",
+						className: "pixel-plaque-cash px-1.5 sm:px-3 py-1 flex items-center gap-1 sm:gap-1.5 hover:brightness-110 transition-all text-left",
 						title: "SAT Reward Balance (€0.0001 each · Cash Out at €5.00)",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(SatCoinIcon, { className: "w-4 h-4 sm:w-5 sm:h-5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "leading-none",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[7px] sm:text-[8px] font-pixel text-[#A3FF52] tracking-wider",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "sm:hidden",
-									children: t(lang, "cash")
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "hidden sm:inline",
-									children: t(lang, "sat_cash")
-								})]
+							className: "leading-none min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "hidden sm:block text-[8px] font-pixel text-[#A3FF52] tracking-wider",
+								children: t(lang, "sat_cash")
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								"data-testid": "hud-sat",
-								className: "font-mono-num text-base sm:text-xl leading-none font-bold text-[#FFF9E6]",
+								className: "font-mono-num text-[14px] sm:text-xl leading-none font-bold text-[#FFF9E6] whitespace-nowrap",
 								children: formatNumber(state.satPoints)
 							})]
 						})]
@@ -61772,20 +63847,20 @@ var TopResourceBar = ({ state, nowMs, onOpenSettings, onOpenStats, onToggleMute,
 						children: "CASH OUT!"
 					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "pixel-plaque px-1.5 sm:px-3 py-1 flex items-center shrink-0",
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "pixel-plaque px-1.5 sm:px-3 py-1 flex items-center gap-1 shrink min-w-0 sm:shrink-0",
 					title: "Production per second",
-					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "leading-none",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3 h-3 text-[#8BF03B] shrink-0 sm:hidden" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "leading-none min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-[7px] sm:text-[8px] font-pixel text-[#8BF03B] tracking-wider",
+							className: "hidden sm:block text-[8px] font-pixel text-[#8BF03B] tracking-wider",
 							children: t(lang, "rate")
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							"data-testid": "hud-cps",
-							className: "font-mono-num text-base sm:text-xl leading-none font-bold text-[#B8FF7A]",
+							className: "font-mono-num text-[13px] sm:text-xl leading-none font-bold text-[#B8FF7A] whitespace-nowrap",
 							children: formatRate(cps)
 						})]
-					})
+					})]
 				}),
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "pixel-plaque hidden lg:flex items-center gap-1.5 px-2.5 py-1 shrink-0",
@@ -61896,7 +63971,7 @@ var STEPS_BY_LANG = {
 		{
 			id: "sat_quest",
 			title: "2. Follow the 8-Step SAT Quest",
-			body: "This top bar tracks your active SAT Quest (8 varied steps: Tap, Coins, Upgrade, Trade, Lab, Crew, Ad, Boss). Use GO → to jump straight there!",
+			body: "This top bar tracks your active SAT Quest (Tap, Coins, Upgrade, Coin Rush, Lab, Crew, Ad, Boss). Use GO → to jump straight there!",
 			hint: "Clear all 8 steps for +14 SAT (+28 SAT with AD x2).",
 			targetSelector: "[data-tutorial=\"quest-card\"]",
 			preferredPosition: "bottom",
@@ -61914,20 +63989,10 @@ var STEPS_BY_LANG = {
 			icon: ArrowRight
 		},
 		{
-			id: "trade_tab",
-			title: "4. Trade = Sell Crypto for Coins",
-			body: "Your rigs mine BTC/ETH/DOGE in the background. Open Trade to SELL them for a big Coin burst (green dot = ready to sell!).",
-			hint: "One tap on SELL ALL turns all mined crypto into Coins.",
-			targetSelector: "[data-tutorial=\"nav-upgrades\"]",
-			preferredPosition: "top",
-			tab: "mine",
-			icon: Flame
-		},
-		{
 			id: "lab_tab",
-			title: "5. Lab = Permanent +% Power",
-			body: "Open Lab to unlock Tech Tree nodes that permanently boost Coins/s, Tap Power, Crypto rate & Offline earnings. Every node shows its exact +% effect!",
-			hint: "Green dot on Lab = a research boost is ready to buy.",
+			title: "4. Lab = Permanent +% Power",
+			body: "Open Lab to start long-term research upgrades that permanently boost Coins/s, Tap Power, Crypto & Offline earnings.",
+			hint: "Green dot on Lab = a research upgrade is ready.",
 			targetSelector: "[data-tutorial=\"nav-research\"]",
 			preferredPosition: "top",
 			tab: "mine",
@@ -61935,7 +64000,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "crew_tab",
-			title: "6. Crew = Hire Managers",
+			title: "5. Crew = Hire Managers",
 			body: "Open Crew to recruit workers and assign them to floors for huge multipliers, plus Prestige resets once you reach 1.25M lifetime Coins.",
 			hint: "Workers stay forever even after Prestige!",
 			targetSelector: "[data-tutorial=\"nav-empire\"]",
@@ -61945,8 +64010,8 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "goals_tab",
-			title: "7. Goals = Full 8-Step Roadmap",
-			body: "Open Goals anytime to view all 8 SAT Quest steps, tap any step to jump directly to its tab, and claim bonus Missions for Gems.",
+			title: "6. Goals = Quests & Rewards",
+			body: "Open Goals anytime to view all 8 SAT Quest steps, daily/weekly quests, and claim bonus Gems.",
 			hint: "Red badge shows Missions ready to claim right now!",
 			targetSelector: "[data-tutorial=\"nav-missions\"]",
 			preferredPosition: "top",
@@ -61955,7 +64020,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "cash_out",
-			title: "8. Withdraw Real SAT",
+			title: "7. Withdraw Real SAT",
 			body: "Tap SAT · CASH at the top to see your EUR balance and withdraw from €5.00 (50,000 SAT). Enjoy the music & happy mining!",
 			hint: "Tap PLAY! to start building your Crypto Empire.",
 			targetSelector: "[data-tutorial=\"cash-out\"]",
@@ -61978,7 +64043,7 @@ var STEPS_BY_LANG = {
 		{
 			id: "sat_quest",
 			title: "2. Cycle des 8 Quêtes SAT",
-			body: "Cette barre suit ta Quête SAT active (8 étapes : Tap, Pièces, Améliorer, Échange, Labo, Équipe, Pub, Sprint). Clique GO → pour y aller !",
+			body: "Cette barre suit ta Quête SAT active (Tap, Pièces, Améliorer, Rush, Labo, Équipe, Pub, Sprint). Clique GO → pour y aller !",
 			hint: "Un cycle complet rapporte +14 SAT (+28 SAT avec PUB x2).",
 			targetSelector: "[data-tutorial=\"quest-card\"]",
 			preferredPosition: "bottom",
@@ -61996,19 +64061,9 @@ var STEPS_BY_LANG = {
 			icon: ArrowRight
 		},
 		{
-			id: "trade_tab",
-			title: "4. Échange = Vendre ta Crypto",
-			body: "Tes machines minent de la crypto (BTC, ETH…) en continu. L’onglet Échange la convertit en GROS bonus de Pièces (point vert = prêt !).",
-			hint: "Le bouton TOUT VENDRE encaisse tout en un seul tap.",
-			targetSelector: "[data-tutorial=\"nav-upgrades\"]",
-			preferredPosition: "top",
-			tab: "mine",
-			icon: Flame
-		},
-		{
 			id: "lab_tab",
-			title: "5. Labo = Bonus +% Permanents",
-			body: "Le Labo est un arbre de technologies qui booste définitivement tes Pièces/s, tes Taps, ta Crypto et tes gains hors-ligne. Chaque case affiche son bonus !",
+			title: "4. Labo = Bonus +% Permanents",
+			body: "Le Labo propose 62 recherches de longue durée qui boostent définitivement tes Pièces/s, tes Taps, ta Crypto et tes gains hors-ligne.",
 			hint: "Point vert sur Labo = une recherche prête à lancer.",
 			targetSelector: "[data-tutorial=\"nav-research\"]",
 			preferredPosition: "top",
@@ -62017,7 +64072,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "crew_tab",
-			title: "6. Équipe = Recruter des Managers",
+			title: "5. Équipe = Recruter des Managers",
 			body: "Recrute des ouvriers dans Équipe et assigne-les aux étages pour multiplier leur production. Ils restent même après Prestige !",
 			hint: "Utile aussi pour valider la quête Équipe du cycle SAT.",
 			targetSelector: "[data-tutorial=\"nav-empire\"]",
@@ -62027,8 +64082,8 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "goals_tab",
-			title: "7. Quêtes = Plan des 8 Étapes",
-			body: "Ouvre Quêtes pour voir les 8 étapes SAT, cliquer sur n’importe quelle étape pour y aller directement, et réclamer des Gemmes.",
+			title: "6. Quêtes = Objectifs & Gemmes",
+			body: "Ouvre Quêtes pour voir les 8 étapes SAT, les quêtes jour/semaine et réclamer des Gemmes.",
 			hint: "Le badge rouge indique des récompenses prêtes !",
 			targetSelector: "[data-tutorial=\"nav-missions\"]",
 			preferredPosition: "top",
@@ -62037,7 +64092,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "cash_out",
-			title: "8. Retirer tes SAT Réels",
+			title: "7. Retirer tes SAT Réels",
 			body: "Appuie sur SAT · RETRAIT en haut pour voir ton solde en € et retirer dès 5,00 € (50 000 SAT). Bon jeu !",
 			hint: "Appuie sur JOUER pour lancer ton empire.",
 			targetSelector: "[data-tutorial=\"cash-out\"]",
@@ -62060,7 +64115,7 @@ var STEPS_BY_LANG = {
 		{
 			id: "sat_quest",
 			title: "2. Ciclo de 8 Misiones SAT",
-			body: "Esta barra muestra tu misión SAT activa (Tap, Monedas, Mejorar, Cambio, Labo, Equipo, Anuncio, Sprint). ¡Pulsa GO → para ir directo!",
+			body: "Esta barra muestra tu misión SAT activa (Tap, Monedas, Mejorar, Rush, Labo, Equipo, Anuncio, Sprint). ¡Pulsa GO → para ir directo!",
 			hint: "Completa las 8 etapas para +14 SAT (+28 SAT con AD x2).",
 			targetSelector: "[data-tutorial=\"quest-card\"]",
 			preferredPosition: "bottom",
@@ -62078,19 +64133,9 @@ var STEPS_BY_LANG = {
 			icon: ArrowRight
 		},
 		{
-			id: "trade_tab",
-			title: "4. Cambio = Vender Cripto",
-			body: "Tus equipos minan cripto en segundo plano. En Cambio la conviertes en Monedas (punto verde = listo para vender).",
-			hint: "Pulsa VENDER TODO para cobrar al instante.",
-			targetSelector: "[data-tutorial=\"nav-upgrades\"]",
-			preferredPosition: "top",
-			tab: "mine",
-			icon: Flame
-		},
-		{
 			id: "lab_tab",
-			title: "5. Labo = Bonus +% Permanentes",
-			body: "Desbloquea nodos del árbol tecnológico para subir Monedas/s, Tap, Cripto y ganancias offline. ¡Cada nodo muestra su efecto!",
+			title: "4. Labo = Bonus +% Permanentes",
+			body: "Desbloquea investigaciones de larga duración para subir Monedas/s, Tap, Cripto y ganancias offline.",
 			hint: "Punto verde = mejora disponible ahora.",
 			targetSelector: "[data-tutorial=\"nav-research\"]",
 			preferredPosition: "top",
@@ -62099,7 +64144,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "crew_tab",
-			title: "6. Equipo = Contratar Personal",
+			title: "5. Equipo = Contratar Personal",
 			body: "Contrata trabajadores en Equipo y asígnalos a tus pisos para multiplicar ingresos. ¡No se pierden con Prestige!",
 			hint: "También avanza la misión de Equipo del ciclo SAT.",
 			targetSelector: "[data-tutorial=\"nav-empire\"]",
@@ -62109,8 +64154,8 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "goals_tab",
-			title: "7. Metas = Mapa de 8 Pasos",
-			body: "Abre Metas para ver las 8 misiones SAT, tocar cualquiera para ir directo y reclamar Gemas.",
+			title: "6. Metas = Misiones y Gemas",
+			body: "Abre Metas para ver las 8 misiones SAT, retos diarios/semanales y reclamar Gemas.",
 			hint: "El número rojo indica premios listos.",
 			targetSelector: "[data-tutorial=\"nav-missions\"]",
 			preferredPosition: "top",
@@ -62119,7 +64164,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "cash_out",
-			title: "8. Retirar SAT Reales",
+			title: "7. Retirar SAT Reales",
 			body: "Toca SAT · RETIRO arriba para ver tu saldo en EUR y retirar desde €5.00 (50,000 SAT).",
 			hint: "¡Pulsa JUGAR para empezar!",
 			targetSelector: "[data-tutorial=\"cash-out\"]",
@@ -62142,7 +64187,7 @@ var STEPS_BY_LANG = {
 		{
 			id: "sat_quest",
 			title: "2. 8-Schritte-SAT-Zyklus",
-			body: "Die obere Leiste zeigt deine aktive SAT-Quest (Tipp, Münzen, Ausbau, Handel, Labor, Team, Werbung, Sprint). Nutze GO → zum direkten Sprung!",
+			body: "Die obere Leiste zeigt deine aktive SAT-Quest (Tipp, Münzen, Ausbau, Rush, Labor, Team, Werbung, Sprint). Nutze GO → zum direkten Sprung!",
 			hint: "8 Schritte geben +14 SAT (+28 SAT mit AD x2).",
 			targetSelector: "[data-tutorial=\"quest-card\"]",
 			preferredPosition: "bottom",
@@ -62160,19 +64205,9 @@ var STEPS_BY_LANG = {
 			icon: ArrowRight
 		},
 		{
-			id: "trade_tab",
-			title: "4. Handel = Krypto verkaufen",
-			body: "Deine Rigs schürfen Krypto. Im Handel tauschst du sie gegen viele Münzen (grüner Punkt = bereit!).",
-			hint: "Mit ALLES VERKAUFEN casht du sofort alles aus.",
-			targetSelector: "[data-tutorial=\"nav-upgrades\"]",
-			preferredPosition: "top",
-			tab: "mine",
-			icon: Flame
-		},
-		{
 			id: "lab_tab",
-			title: "5. Labor = Dauerhafte +% Boni",
-			body: "Der Forschungsbaum steigert Münzen/s, Tippkraft, Krypto & Offline-Gewinne dauerhaft. Jeder Knoten zeigt seinen exakten Effekt!",
+			title: "4. Labor = Dauerhafte +% Boni",
+			body: "Starte Langzeit-Forschungen für dauerhafte Boni auf Münzen/s, Tippkraft, Krypto & Offline-Gewinne.",
 			hint: "Grüner Punkt = Forschung startbereit.",
 			targetSelector: "[data-tutorial=\"nav-research\"]",
 			preferredPosition: "top",
@@ -62181,7 +64216,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "crew_tab",
-			title: "6. Team = Manager einstellen",
+			title: "5. Team = Manager einstellen",
 			body: "Stelle im Team Arbeiter ein und weise sie Ebenen zu für starke Multiplikatoren.",
 			hint: "Arbeiter bleiben sogar nach Prestige erhalten!",
 			targetSelector: "[data-tutorial=\"nav-empire\"]",
@@ -62191,8 +64226,8 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "goals_tab",
-			title: "7. Quests = 8-Schritte-Plan",
-			body: "Öffne Quests für alle 8 SAT-Schritte, tippe eine Stufe an zum Springen und hole dir Edelsteine.",
+			title: "6. Quests = Ziele & Edelsteine",
+			body: "Öffne Quests für alle 8 SAT-Schritte, Tages-/Wochenziele und Edelsteine.",
 			hint: "Rote Zahl = Belohnungen abholbereit!",
 			targetSelector: "[data-tutorial=\"nav-missions\"]",
 			preferredPosition: "top",
@@ -62201,7 +64236,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "cash_out",
-			title: "8. Echte SAT auszahlen",
+			title: "7. Echte SAT auszahlen",
 			body: "Tippe oben auf SAT · AUSZAHLEN für das Auszahlungsportal ab 5,00 € (50.000 SAT).",
 			hint: "Viel Spaß beim Mining!",
 			targetSelector: "[data-tutorial=\"cash-out\"]",
@@ -62224,7 +64259,7 @@ var STEPS_BY_LANG = {
 		{
 			id: "sat_quest",
 			title: "2. Ciclo de 8 Missões SAT",
-			body: "A barra superior mostra sua Missão SAT atual (Toque, Moedas, Melhoria, Troca, Lab, Equipe, Anúncio, Sprint). Use GO → para ir direto!",
+			body: "A barra superior mostra sua Missão SAT atual (Toque, Moedas, Melhoria, Rush, Lab, Equipe, Anúncio, Sprint). Use GO → para ir direto!",
 			hint: "Complete as 8 etapas para +14 SAT (+28 SAT com AD x2).",
 			targetSelector: "[data-tutorial=\"quest-card\"]",
 			preferredPosition: "bottom",
@@ -62242,19 +64277,9 @@ var STEPS_BY_LANG = {
 			icon: ArrowRight
 		},
 		{
-			id: "trade_tab",
-			title: "4. Troca = Vender Cripto",
-			body: "Suas máquinas mineram cripto automaticamente. Em Troca você vende tudo por Moedas (ponto verde = pronto!).",
-			hint: "Use VENDER TUDO para receber tudo de uma vez.",
-			targetSelector: "[data-tutorial=\"nav-upgrades\"]",
-			preferredPosition: "top",
-			tab: "mine",
-			icon: Flame
-		},
-		{
 			id: "lab_tab",
-			title: "5. Lab = Bônus +% Permanentes",
-			body: "Desbloqueie tecnologias para aumentar Moedas/s, Toques, Cripto e ganhos offline para sempre. Cada item mostra seu efeito!",
+			title: "4. Lab = Bônus +% Permanentes",
+			body: "Desbloqueie pesquisas longas para aumentar Moedas/s, Toques, Cripto e ganhos offline para sempre.",
 			hint: "Ponto verde = pesquisa pronta para iniciar.",
 			targetSelector: "[data-tutorial=\"nav-research\"]",
 			preferredPosition: "top",
@@ -62263,7 +64288,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "crew_tab",
-			title: "6. Equipe = Contratar Gerentes",
+			title: "5. Equipe = Contratar Gerentes",
 			body: "Contrate trabalhadores em Equipe e coloque-os nos pisos para multiplicar os ganhos.",
 			hint: "Eles continuam com você mesmo após Prestige!",
 			targetSelector: "[data-tutorial=\"nav-empire\"]",
@@ -62273,8 +64298,8 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "goals_tab",
-			title: "7. Metas = Mapa de 8 Etapas",
-			body: "Abra Metas para ver todas as 8 Missões SAT, tocar em qualquer uma para ir direto e resgatar Gemas.",
+			title: "6. Metas = Missões e Gemas",
+			body: "Abra Metas para ver todas as 8 Missões SAT, metas diárias/semanais e resgatar Gemas.",
 			hint: "O selo vermelho indica prêmios prontos!",
 			targetSelector: "[data-tutorial=\"nav-missions\"]",
 			preferredPosition: "top",
@@ -62283,7 +64308,7 @@ var STEPS_BY_LANG = {
 		},
 		{
 			id: "cash_out",
-			title: "8. Sacar SAT Reais",
+			title: "7. Sacar SAT Reais",
 			body: "Toque em SAT · SAQUE no topo para retirar a partir de €5,00 (50.000 SAT).",
 			hint: "Bom jogo e boa mineração!",
 			targetSelector: "[data-tutorial=\"cash-out\"]",
@@ -62437,217 +64462,6 @@ var TutorialOverlay = ({ stepIndex, totalTaps, totalUpgrades, questIndex, langua
 				]
 			})
 		]
-	});
-};
-// src/components/UpgradesExchangeView.tsx
-var UpgradesExchangeView = ({ state, nowMs, onUpgradeFloor, onExchangeCrypto, onExchangeAllCrypto }) => {
-	const lang = state.settings.language;
-	const unlockedCount = getUnlockedFloorCount(state);
-	const unlockedFloors = FLOORS.filter((f) => state.floors[f.id]?.unlocked);
-	const cryptoPreviews = CRYPTO_CURRENCIES.map((c) => {
-		return {
-			def: c,
-			unlocked: unlockedCount >= c.unlockFloor,
-			...getCryptoExchangePreview(state, c.id, nowMs)
-		};
-	});
-	const totalSellableCoins = cryptoPreviews.reduce((sum, item) => sum + (item.unlocked && item.canSell ? item.payout : 0), 0);
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 pixel-stone-bg",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "max-w-6xl mx-auto space-y-4 pb-4",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "pixel-panel-gold p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-start gap-2.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRightLeft, { className: "w-5 h-5 text-[#FFE066] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
-						className: "font-display font-bold text-sm sm:text-lg text-[#FFF9E6]",
-						children: [t(lang, "nav_trade"), " · Crypto → Coins"]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs text-[#FFE29A] mt-0.5 leading-snug",
-						children: t(lang, "trade_explain")
-					})] })]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					disabled: totalSellableCoins <= 0,
-					onClick: onExchangeAllCrypto,
-					className: `game-btn h-10 px-4 text-xs font-pixel font-bold flex items-center justify-center gap-2 whitespace-nowrap shrink-0 ${totalSellableCoins > 0 ? "btn-lime" : "bg-[#4D4238] text-[#BFB3A2]"}`,
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: totalSellableCoins > 0 ? `${t(lang, "trade_all_btn")} (+${formatNumber(totalSellableCoins)})` : t(lang, "trade_all_btn") })]
-				})]
-			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "grid grid-cols-1 lg:grid-cols-2 gap-5",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "order-1",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-2.5 flex items-baseline justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "font-display text-sm sm:text-base text-[#F4EBD9]",
-							children: "CRYPTO → COINS"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[10px] font-pixel text-[#8BF03B]",
-							children: totalSellableCoins > 0 ? `${t(lang, "ready_badge")}: +${formatNumber(totalSellableCoins)}` : "MINING LIVE..."
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "divide-y-2 divide-[#0C0907] pixel-panel overflow-hidden",
-						children: cryptoPreviews.map(({ def: c, unlocked, balance, rate, payout, canSell }) => {
-							const prev = state.market.previousRates[c.id] ?? rate;
-							const deltaPct = prev > 0 ? (rate - prev) / prev * 100 : 0;
-							const isUp = deltaPct >= 0;
-							const mineRate = getCryptoProductionPerSec(state, c.id, nowMs);
-							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: `px-3.5 sm:px-4 py-3 flex items-center justify-between gap-3 ${unlocked ? canSell ? "bg-[#173022]/45" : "" : "opacity-50"}`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-3 min-w-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CryptoBadgeGlyph, {
-										symbol: c.symbol,
-										color: c.accentColor,
-										size: 34
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "min-w-0",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-1.5 text-sm font-semibold text-[#F5F0E6]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "truncate",
-												children: c.name
-											}), unlocked && canSell && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "px-1.5 py-0.5 bg-[#1B4B2A] border border-[#34D399] text-[8px] font-pixel text-[#A7F3D0]",
-												children: t(lang, "ready_badge")
-											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#C7BCAA]",
-											children: unlocked ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-												/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "font-mono-num text-[#FFF9E6]",
-													children: [
-														formatCrypto(balance),
-														" ",
-														c.symbol
-													]
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: "font-mono-num text-[#8BF03B]",
-													children: [
-														"(+",
-														mineRate.toFixed(4),
-														"/s)"
-													]
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-													className: `inline-flex items-center gap-0.5 text-[11px] font-mono-num ${isUp ? "text-[#34D399]" : "text-[#F87171]"}`,
-													children: [
-														isUp ? /* @__PURE__ */ import_jsx_runtime.jsx(TrendingUp, { className: "w-3 h-3" }) : /* @__PURE__ */ import_jsx_runtime.jsx(TrendingDown, { className: "w-3 h-3" }),
-														rate.toFixed(0),
-														"x (",
-														isUp ? "+" : "",
-														deltaPct.toFixed(1),
-														"%)"
-													]
-												})
-											] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Unlocks at Floor ", c.unlockFloor] })
-										})]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									"data-testid": `exchange-${c.id}`,
-									disabled: !unlocked || !canSell,
-									onClick: () => onExchangeCrypto(c.id),
-									className: `game-btn px-3 h-10 rounded text-xs font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 ${unlocked && canSell ? "btn-lime" : "bg-[#332C26] text-[#9E9283] border border-[#443B32]"}`,
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "font-mono-num text-base leading-none",
-										children: canSell ? `+${formatNumber(payout)}` : "0"
-									})]
-								})]
-							}, c.id);
-						})
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-					className: "order-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-2.5 flex items-baseline justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "font-display text-sm sm:text-base text-[#F4EBD9]",
-							children: "BAY UPGRADES (BEFORE → AFTER)"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-[10px] font-pixel text-[#E2D7C3]",
-							children: ["Buy: ", state.settings.buyAmount === "max" ? "MAX" : `x${state.settings.buyAmount}`]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "divide-y-2 divide-[#0C0907] pixel-panel overflow-hidden",
-						children: unlockedFloors.map((floor) => {
-							const fState = state.floors[floor.id];
-							const buy = getResolvedBuyQuantity(state, floor.id);
-							const prodNow = getFloorProductionPerSec(state, floor.id, nowMs);
-							const prodAfter = getFloorProductionPerSec({
-								...state,
-								floors: {
-									...state.floors,
-									[floor.id]: {
-										...fState,
-										level: fState.level + buy.quantity
-									}
-								}
-							}, floor.id, nowMs);
-							const deltaCps = Math.max(0, prodAfter - prodNow);
-							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-3.5 sm:px-4 py-3 flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "text-xs font-pixel font-bold text-[#F4EBD9] truncate",
-											children: [
-												"F",
-												floor.id,
-												" · ",
-												floor.machineName
-											]
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-											className: "font-mono-num text-sm text-[#F7C348]",
-											children: [
-												"Lv.",
-												fState.level,
-												"→",
-												fState.level + buy.quantity
-											]
-										})]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-xs font-mono-num text-[#8BF03B] mt-0.5",
-										children: [
-											formatRate(prodNow),
-											" → ",
-											formatRate(prodAfter),
-											" ",
-											/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[#FFE29A]",
-												children: [
-													"(+",
-													formatRate(deltaCps),
-													")"
-												]
-											})
-										]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									disabled: !buy.canAfford,
-									onClick: () => onUpgradeFloor(floor.id),
-									className: `game-btn px-3.5 h-10 text-[11px] font-pixel font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 ${buy.canAfford ? "btn-lime" : "bg-[#5A4E43] text-[#DDD3C5]"}`,
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["+", buy.quantity] }),
-										/* @__PURE__ */ import_jsx_runtime.jsx(CoinIcon, { className: "w-3.5 h-3.5" }),
-										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "font-mono-num text-base leading-none",
-											children: formatNumber(buy.cost)
-										})
-									]
-								})]
-							}, floor.id);
-						})
-					})]
-				})]
-			})]
-		})
 	});
 };
 // src/game/updater.ts
@@ -62932,7 +64746,7 @@ function App() {
 	const [pendingAd, setPendingAd] = import_react$1.useState(null);
 	const [sessionInterstitials, setSessionInterstitials] = import_react$1.useState(0);
 	const [nativeBannerHeight, setNativeBannerHeight] = import_react$1.useState(0);
-	const [toast, setToast] = import_react$1.useState(initialLoad.tamperWarning ? initialLoad.tamperWarning : null);
+	const [toast, setToast] = import_react$1.useState(initialLoad.wipedForUpdate ? "Mise à jour : progression réinitialisée (SAT & pseudo conservés)" : initialLoad.tamperWarning ? initialLoad.tamperWarning : null);
 	const stateRef = import_react$1.useRef(state);
 	stateRef.current = state;
 	const userRef = import_react$1.useRef(null);
@@ -62944,6 +64758,11 @@ function App() {
 		if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
 		toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
 	}, []);
+	import_react$1.useEffect(() => {
+		if (!initialLoad.wipedForUpdate) return;
+		const t = window.setTimeout(() => setToast(null), 5e3);
+		return () => window.clearTimeout(t);
+	}, [initialLoad.wipedForUpdate]);
 	const adOverlayBlockedRef = import_react$1.useRef(false);
 	adOverlayBlockedRef.current = showTutorial || Boolean(pendingAd) || Boolean(offlineReport) || showCashOut || showSettings || showChangelog || showStats || showLeaderboard;
 	const sessionInterstitialsRef = import_react$1.useRef(sessionInterstitials);
@@ -62999,13 +64818,24 @@ function App() {
 			setCloudStatus("SYNCING...");
 			try {
 				await ensureUserProfile(u, resolveLeaderboardName(stateRef.current.playerName, u.displayName));
-				const cloudState = await loadCloudSave(u.uid);
+				const cloudMeta = await loadCloudSaveWithMeta(u.uid);
+				const cloudState = cloudMeta?.state || null;
 				const local = stateRef.current;
-				const cloudIsAhead = Boolean(cloudState && shouldPreferCloudSave(local, cloudState));
-				const activeState = cloudIsAhead && cloudState ? cloudState : local;
-				if (cloudIsAhead && cloudState) {
-					setState(cloudState);
-					gameRepository.save(cloudState, Date.now());
+				let activeState = local;
+				if (cloudMeta && cloudState && cloudMeta.rawVersion < 2) {
+					const merged = mergePreservedAccountData(local, cloudState);
+					activeState = merged;
+					stateRef.current = merged;
+					setState(merged);
+					gameRepository.save(merged, Date.now(), true);
+					await saveToCloud(u.uid, merged, { allowOverwriteLower: true });
+					await backupCloudSave(u.uid, merged);
+					showToast("Mise à jour Cloud : progression réinitialisée (SAT & pseudo conservés)");
+				} else if (Boolean(cloudState && shouldPreferCloudSave(local, cloudState)) && cloudState) {
+					const merged = mergePreservedAccountData(cloudState, local);
+					activeState = merged;
+					setState(merged);
+					gameRepository.save(merged, Date.now());
 					showToast("Sauvegarde Firebase restaurée !");
 				} else await saveToCloud(u.uid, local);
 				await syncLeaderboardEntry(u.uid, resolveLeaderboardName(activeState.playerName, u.displayName), activeState);
@@ -63368,42 +65198,6 @@ function App() {
 			}
 		}));
 	}, []);
-	const handleExchangeCrypto = import_react$1.useCallback((symbol) => {
-		setState((prev) => {
-			const res = exchangeCryptoToCoins(prev, symbol, 1);
-			if (res.coinsReceived > 0) {
-				soundEngine.playClaim();
-				showToast(`Exchanged ${symbol} for +${formatNumber(res.coinsReceived)} coins`);
-				gameRepository.save(res.state, Date.now());
-				scheduleCloudSync();
-			}
-			return res.state;
-		});
-	}, [scheduleCloudSync, showToast]);
-	const handleExchangeAllCrypto = import_react$1.useCallback(() => {
-		const now = Date.now();
-		let next = stateRef.current;
-		const unlockedCount = getUnlockedFloorCount(next);
-		let totalCoins = 0;
-		let soldCount = 0;
-		for (const c of CRYPTO_CURRENCIES) {
-			if (unlockedCount < c.unlockFloor) continue;
-			if (!getCryptoExchangePreview(next, c.id, now).canSell) continue;
-			const res = exchangeCryptoToCoins(next, c.id, 1);
-			if (res.coinsReceived > 0) {
-				next = res.state;
-				totalCoins += res.coinsReceived;
-				soldCount += 1;
-			}
-		}
-		if (totalCoins > 0) {
-			soundEngine.playClaim();
-			setState(next);
-			gameRepository.save(next, now);
-			scheduleCloudSync();
-			showToast(`Sold ${soldCount} crypto for +${formatNumber(totalCoins)} coins!`);
-		}
-	}, [scheduleCloudSync, showToast]);
 	const handleStartResearch = import_react$1.useCallback((researchId) => {
 		soundEngine.playClick();
 		setState((prev) => {
@@ -63646,10 +65440,6 @@ function App() {
 		showToast
 	]);
 	const claimableMissionsCount = import_react$1.useMemo(() => MISSIONS.filter((m) => !state.claimedMissions.includes(m.id) && getMissionProgress(state, m) >= m.target).length, [state]);
-	const hasCryptoReadyToSell = import_react$1.useMemo(() => {
-		const unlockedCount = getUnlockedFloorCount(state);
-		return CRYPTO_CURRENCIES.some((c) => unlockedCount >= c.unlockFloor && getCryptoExchangePreview(state, c.id, nowMs).canSell);
-	}, [state, nowMs]);
 	const canStartAnyResearch = import_react$1.useMemo(() => RESEARCH_NODES.some((n) => canStartResearch(state, n.id)), [state]);
 	const canRecruitWorker = import_react$1.useMemo(() => WORKERS.some((w) => !state.workers[w.id] && state.coins >= w.hireCostCoins && state.gems >= w.hireCostGems), [state]);
 	const canPrestige = calculatePrestigeTokensEarned(state) > 0;
@@ -63683,7 +65473,7 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
 				className: "relative flex-1 min-h-0 overflow-hidden",
 				children: [
-					activeTab === "mine" && /* @__PURE__ */ import_jsx_runtime.jsx(MineView, {
+					(activeTab === "mine" || activeTab === "upgrades") && /* @__PURE__ */ import_jsx_runtime.jsx(MineView, {
 						state,
 						nowMs,
 						pulseCounters,
@@ -63706,13 +65496,6 @@ function App() {
 							mode: "rewarded",
 							placement
 						})
-					}),
-					activeTab === "upgrades" && /* @__PURE__ */ import_jsx_runtime.jsx(UpgradesExchangeView, {
-						state,
-						nowMs,
-						onUpgradeFloor: handleUpgradeFloor,
-						onExchangeCrypto: handleExchangeCrypto,
-						onExchangeAllCrypto: handleExchangeAllCrypto
 					}),
 					activeTab === "research" && /* @__PURE__ */ import_jsx_runtime.jsx(ResearchView, {
 						state,
@@ -63776,7 +65559,6 @@ function App() {
 				claimableMissionsCount,
 				hasActiveResearch: Boolean(state.activeResearch),
 				canStartAnyResearch,
-				hasCryptoReadyToSell,
 				canPrestige,
 				canRecruitWorker,
 				theme: state.settings.activeTheme,
@@ -63880,16 +65662,50 @@ function App() {
 						placement: "sat_drop"
 					});
 				},
-				onRequestWithdraw: (method, address) => {
+				onRequestWithdraw: async (method, address) => {
 					const now = Date.now();
-					const res = requestSatWithdrawal(stateRef.current, method, address, now);
+					const currentUser = userRef.current;
+					let initialStatus = "pending_review";
+					if (method === "ZBD" && runtimeConfig?.zbdLive) {
+						if (!currentUser?.emailVerified) {
+							showToast("Sign in with a verified Google account for live ZBD payouts.");
+							return false;
+						}
+						const amountSat = Math.floor(stateRef.current.satPoints);
+						try {
+							const idToken = await currentUser.getIdToken();
+							const idempotencyKey = `zbd_${now}_${Math.random().toString(36).slice(2, 10)}`;
+							const resp = await fetch("/api/payouts/zbd/send", {
+								method: "POST",
+								headers: {
+									"Content-Type": "application/json",
+									Authorization: `Bearer ${idToken}`
+								},
+								body: JSON.stringify({
+									destination: address,
+									amountSat,
+									idempotencyKey
+								})
+							});
+							const json = await resp.json().catch(() => null);
+							if (resp.status === 503 && json?.zbdLive === false) initialStatus = "pending_review";
+							else if (!resp.ok || !json?.ok) {
+								showToast(json?.error || "ZBD payout failed. Your SAT balance was kept.");
+								return false;
+							} else initialStatus = json.status === "paid" ? "paid" : "pending_review";
+						} catch {
+							showToast("Network error reaching ZBD server. Your SAT balance was kept.");
+							return false;
+						}
+					}
+					const res = requestSatWithdrawal(stateRef.current, method, address, now, initialStatus);
 					showToast(res.message);
-					if (!res.ok) return;
+					if (!res.ok) return false;
 					setState(res.state);
 					gameRepository.save(res.state, now);
 					const lastReq = res.state.withdrawHistory[0];
-					if (userRef.current?.emailVerified && lastReq) {
-						const uid = userRef.current.uid;
+					if (currentUser?.emailVerified && lastReq) {
+						const uid = currentUser.uid;
 						(async () => {
 							try {
 								await createCloudWithdrawalRequest(uid, lastReq.method, lastReq.address, lastReq.amountSat, lastReq.amountEur);
@@ -63901,6 +65717,7 @@ function App() {
 							}
 						})();
 					}
+					return true;
 				}
 			}),
 			showTutorial && !offlineReport && !pendingAd && !showSettings && !showChangelog && !showStats && !showCashOut && !showLeaderboard && /* @__PURE__ */ import_jsx_runtime.jsx(TutorialOverlay, {

@@ -183,10 +183,10 @@ export const ShopView: React.FC<ShopViewProps> = ({
   const lang = state.settings.language;
 
   return (
-    <div className="w-full h-full overflow-y-auto mine-scroll p-3 sm:p-5 gui-shop-bg">
-      <div className="max-w-6xl mx-auto space-y-5 pb-6">
-        {/* Header + SAT Wallet Summary Plaque (matches reference right panel top!) */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div className="w-full h-full overflow-y-auto mine-scroll p-4 sm:p-6 gui-shop-bg">
+      <div className="max-w-6xl mx-auto space-y-8 pb-10">
+        {/* Header + SAT Wallet Summary Plaque */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display font-bold text-base sm:text-xl tracking-wide text-[#FFF9E6] gui-text-outline">
               {t(lang, 'shop_title')}
@@ -256,10 +256,10 @@ export const ShopView: React.FC<ShopViewProps> = ({
           ))}
         </div>
 
-        {/* Illustrated Free AdMob Reward Cards (Reference Glossy Arcade Styling!) */}
+        {/* Illustrated Free AdMob Reward Cards */}
         {showAds && (
-          <section className="space-y-4">
-            <div className="gui-shop-ribbon px-4 py-2 flex items-center justify-between gap-2">
+          <section className="space-y-5">
+            <div className="gui-shop-ribbon px-4 py-2.5 flex items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide">
                 Popular · Free Rewards
               </h3>
@@ -268,7 +268,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 pt-3">
               {adCards.map((card) => {
                 const isMega = card.id === 'overdrive';
                 const isSky = card.id === 'double_production' || card.id === 'gem_drop';
@@ -316,7 +316,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                         }
                       />
                     </div>
-                    <div className="p-3 sm:p-3.5 flex flex-col flex-1 gap-2.5">
+                    <div className="p-4 sm:p-5 flex flex-col flex-1 gap-3.5">
                       <div className="text-center">
                         <div className="text-xs sm:text-sm font-pixel font-bold text-[#FFF9E6] gui-text-outline leading-tight">
                           {card.title}
@@ -377,21 +377,21 @@ export const ShopView: React.FC<ShopViewProps> = ({
 
         {/* Illustrated Store Packages */}
         {showOffers && (
-          <section className="space-y-4">
-            <div className="gui-shop-ribbon px-4 py-2">
+          <section className="space-y-5 pt-2">
+            <div className="gui-shop-ribbon px-4 py-2.5">
               <h3 className="text-sm sm:text-base font-pixel font-bold text-[#FFF9E6] gui-text-outline tracking-wide">
                 Store Packages
               </h3>
             </div>
 
             {!runtimeConfig?.billingLive && (
-              <div className="p-3 rounded-xl bg-[#1A0D2E]/92 border-2 border-[#F59E0B] text-xs text-[#FFE29A] flex items-start gap-2 leading-snug">
+              <div className="p-3.5 rounded-xl bg-[#1A0D2E]/92 border-2 border-[#F59E0B] text-xs text-[#FFE29A] flex items-start gap-2.5 leading-snug">
                 <Lock className="w-4 h-4 text-[#FB923C] shrink-0 mt-0.5" />
                 <span>{t(lang, 'shop_billing_locked')}</span>
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredOffers.map((offer) => {
                 const ownedCosmetic = Boolean(
                   offer.cosmeticId && state.ownedCosmetics.includes(offer.cosmeticId)
@@ -471,7 +471,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     <div className="overflow-hidden rounded-t-[15px]">
                       <ShopImageFrame src={imgSrc} alt={offer.title} className="h-28 sm:h-32" />
                     </div>
-                    <div className="p-3.5 flex flex-col flex-1 gap-2">
+                    <div className="p-4 sm:p-5 flex flex-col flex-1 gap-3.5">
                       <div>
                         <div className="text-xs sm:text-sm font-pixel font-bold text-[#FFF9E6] gui-text-outline">
                           {offer.title}
